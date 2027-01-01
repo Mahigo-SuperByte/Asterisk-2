@@ -189,7 +189,10 @@ export function MusicLoungeView({
             </div>
           </div>
 
-          <div className="flex h-36 items-end gap-2.5 rounded-3xl p-5" style={{ backgroundColor: theme.ink }}>
+          <div
+            className="flex h-36 items-end gap-2.5 rounded-3xl p-5"
+            style={{ backgroundColor: theme.consoleBg, border: `1px solid ${theme.surfaceBorder}` }}
+          >
             {levels.map((lv, idx) => (
               <div
                 key={idx}
@@ -234,8 +237,8 @@ export function MusicLoungeView({
               }}
               className="flex items-center justify-between rounded-2xl p-4 text-left"
               style={{
-                backgroundColor: preferences.musicTrack === track.id ? theme.ink : theme.bg,
-                color: preferences.musicTrack === track.id ? theme.secondary : theme.ink,
+                backgroundColor: preferences.musicTrack === track.id ? theme.activeChipBg : theme.bg,
+                color: preferences.musicTrack === track.id ? theme.activeChipInk : theme.ink,
               }}
             >
               <div>
@@ -370,7 +373,7 @@ export function CitrusSketchView({
               type="button"
               onClick={savePng}
               className="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
-              style={{ backgroundColor: theme.ink, color: theme.secondary }}
+              style={{ backgroundColor: theme.activeChipBg, color: theme.activeChipInk }}
             >
               <Download className="h-3.5 w-3.5" />
               Save PNG
@@ -518,30 +521,34 @@ export function CitrusCalcView({ theme, onClose }: { theme: ThemePalette; onClos
       >
         <div
           className="font-mono-code mb-4 overflow-x-auto rounded-2xl p-5 text-right text-3xl font-bold"
-          style={{ backgroundColor: theme.ink, color: theme.secondary }}
+          style={{
+            backgroundColor: theme.consoleBg,
+            color: theme.consoleInk,
+            border: `1px solid ${theme.surfaceBorder}`,
+          }}
         >
           {expr}
         </div>
         <div className="grid grid-cols-4 gap-2.5">
-          {keys.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => press(k)}
-              className="rounded-2xl py-4 font-display text-lg font-bold transition-transform active:scale-95"
-              style={{
-                backgroundColor:
-                  k === '='
-                    ? theme.accent
-                    : ['/', '*', '-', '+'].includes(k)
-                      ? theme.tertiary
-                      : theme.bg,
-                color: k === '=' ? theme.accentContrast : '#141619',
-              }}
-            >
-              {k}
-            </button>
-          ))}
+          {keys.map((k) => {
+            const isEquals = k === '=';
+            const isOp = ['/', '*', '-', '+'].includes(k);
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => press(k)}
+                className="rounded-2xl py-4 font-display text-lg font-bold transition-transform active:scale-95"
+                style={{
+                  backgroundColor: isEquals ? theme.accent : isOp ? theme.tertiary : theme.bg,
+                  color: isEquals ? theme.accentContrast : isOp ? '#141619' : theme.ink,
+                  border: `1px solid ${theme.surfaceBorder}`,
+                }}
+              >
+                {k}
+              </button>
+            );
+          })}
         </div>
       </div>
     </AppFrame>
@@ -581,9 +588,13 @@ export function ClockTimerView({ theme, onClose }: { theme: ThemePalette; onClos
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div
           className="flex flex-col items-center justify-center rounded-[32px] p-10 text-center"
-          style={{ backgroundColor: theme.ink, color: theme.secondary }}
+          style={{
+            backgroundColor: theme.consoleBg,
+            color: theme.consoleInk,
+            border: `1px solid ${theme.surfaceBorder}`,
+          }}
         >
-          <div className="text-xs font-semibold text-white/60">
+          <div className="text-xs font-semibold opacity-75">
             {now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
           </div>
           <div className="font-display mt-2 text-6xl font-extrabold tabular-nums">
@@ -812,8 +823,11 @@ export function ChannelManagerView({
                     type="button"
                     aria-label={`Delete ${ch.title}`}
                     onClick={() => onDeleteChannel(ch.id)}
-                    className="rounded-xl p-2 text-[#C94312] transition-opacity hover:opacity-80"
-                    style={{ backgroundColor: theme.bg }}
+                    className="rounded-xl p-2 transition-opacity hover:opacity-80"
+                    style={{
+                      backgroundColor: theme.bg,
+                      color: theme.isDark ? '#FF8A5B' : '#C94312',
+                    }}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

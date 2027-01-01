@@ -45,6 +45,10 @@ export interface ThemePalette {
   accentContrast: string;
   secondary: string;
   tertiary: string;
+  consoleBg: string;
+  consoleInk: string;
+  activeChipBg: string;
+  activeChipInk: string;
   dockBg: string;
   wallpaperOverlay: string;
   swatch: [string, string, string, string];
@@ -66,6 +70,10 @@ export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
     accentContrast: '#FFFFFF',
     secondary: '#F4D03F',
     tertiary: '#9FD33C',
+    consoleBg: '#121417',
+    consoleInk: '#F4D03F',
+    activeChipBg: '#121417',
+    activeChipInk: '#F4D03F',
     dockBg: 'rgba(255, 255, 255, 0.84)',
     wallpaperOverlay: 'linear-gradient(180deg, rgba(244,246,238,0.45) 0%, rgba(244,246,238,0.78) 100%)',
     swatch: ['#FF6B1A', '#121417', '#F4D03F', '#9FD33C'],
@@ -85,6 +93,10 @@ export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
     accentContrast: '#0E1013',
     secondary: '#F6D94C',
     tertiary: '#B1E04C',
+    consoleBg: '#080A0D',
+    consoleInk: '#F6D94C',
+    activeChipBg: '#F6F7F2',
+    activeChipInk: '#121417',
     dockBg: 'rgba(18, 20, 24, 0.88)',
     wallpaperOverlay: 'linear-gradient(180deg, rgba(14,16,19,0.78) 0%, rgba(14,16,19,0.92) 100%)',
     swatch: ['#0E1013', '#FF7A2F', '#F6D94C', '#B1E04C'],
@@ -104,6 +116,10 @@ export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
     accentContrast: '#FFFFFF',
     secondary: '#FFD147',
     tertiary: '#A8D84E',
+    consoleBg: '#100B08',
+    consoleInk: '#FFD147',
+    activeChipBg: '#FFF6EA',
+    activeChipInk: '#18120F',
     dockBg: 'rgba(26, 19, 16, 0.88)',
     wallpaperOverlay: 'linear-gradient(180deg, rgba(24,18,15,0.72) 0%, rgba(24,18,15,0.88) 100%)',
     swatch: ['#18120F', '#FF6B1A', '#FFD147', '#A8D84E'],
@@ -123,6 +139,10 @@ export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
     accentContrast: '#FFFFFF',
     secondary: '#FF6B1A',
     tertiary: '#F2CC35',
+    consoleBg: '#162013',
+    consoleInk: '#F2CC35',
+    activeChipBg: '#162013',
+    activeChipInk: '#F2CC35',
     dockBg: 'rgba(249, 254, 243, 0.88)',
     wallpaperOverlay: 'linear-gradient(180deg, rgba(238,246,228,0.52) 0%, rgba(238,246,228,0.82) 100%)',
     swatch: ['#9FD33C', '#162013', '#FF6B1A', '#F2CC35'],
@@ -142,6 +162,10 @@ export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
     accentContrast: '#F4D03F',
     secondary: '#FF6B1A',
     tertiary: '#8FC22B',
+    consoleBg: '#19160E',
+    consoleInk: '#F4D03F',
+    activeChipBg: '#19160E',
+    activeChipInk: '#F4D03F',
     dockBg: 'rgba(255, 253, 240, 0.90)',
     wallpaperOverlay: 'linear-gradient(180deg, rgba(251,247,223,0.52) 0%, rgba(251,247,223,0.84) 100%)',
     swatch: ['#F4D03F', '#19160E', '#FF6B1A', '#8FC22B'],

@@ -1,6 +1,7 @@
-import { MousePointer2, Music2, Palette, Volume2, X } from 'lucide-react';
+import { Moon, MousePointer2, Music2, Palette, Sun, Volume2, X } from 'lucide-react';
 import type { CursorStyleId, OsPreferences, ThemeId } from '../types/os';
 import { THEME_PALETTES, type ThemePalette } from '../data/defaults';
+import { buildThemePatch, toggleDarkModePatch } from '../utils/themeMode';
 import { MUSIC_TRACKS, soundEngine } from '../audio/soundEngine';
 
 interface ThemesSoundViewProps {
@@ -51,10 +52,53 @@ export function ThemesSoundView({ theme, preferences, onChange, onClose }: Theme
           className="rounded-[30px] p-6 md:p-8"
           style={{ backgroundColor: theme.surfaceElevated, border: `1px solid ${theme.surfaceBorder}` }}
         >
-          <div className="mb-4 flex items-center gap-2 font-display text-xl font-bold">
-            <Palette className="h-5 w-5" style={{ color: theme.accent }} />
-            Citrus OS Themes
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 font-display text-xl font-bold">
+              <Palette className="h-5 w-5" style={{ color: theme.accent }} />
+              Citrus OS Themes
+            </div>
+
+            <div
+              role="group"
+              aria-label="Appearance Mode"
+              className="flex items-center gap-1 rounded-xl p-1"
+              style={{ backgroundColor: theme.bg, border: `1px solid ${theme.surfaceBorder}` }}
+            >
+              <button
+                type="button"
+                aria-pressed={!theme.isDark}
+                onClick={() => {
+                  soundEngine.playPop();
+                  onChange(toggleDarkModePatch(preferences, false));
+                }}
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: !theme.isDark ? theme.activeChipBg : 'transparent',
+                  color: !theme.isDark ? theme.activeChipInk : theme.inkMuted,
+                }}
+              >
+                <Sun className="h-3.5 w-3.5" />
+                Light Mode
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme.isDark}
+                onClick={() => {
+                  soundEngine.playPop();
+                  onChange(toggleDarkModePatch(preferences, true));
+                }}
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: theme.isDark ? theme.activeChipBg : 'transparent',
+                  color: theme.isDark ? theme.activeChipInk : theme.inkMuted,
+                }}
+              >
+                <Moon className="h-3.5 w-3.5" />
+                Dark Mode
+              </button>
+            </div>
           </div>
+
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {(Object.keys(THEME_PALETTES) as ThemeId[]).map((id) => {
               const p = THEME_PALETTES[id];
@@ -65,7 +109,7 @@ export function ThemesSoundView({ theme, preferences, onChange, onClose }: Theme
                   type="button"
                   onClick={() => {
                     soundEngine.playSelect();
-                    onChange({ theme: id });
+                    onChange(buildThemePatch(preferences, id));
                   }}
                   className="flex flex-col gap-3 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5"
                   style={{
@@ -74,16 +118,21 @@ export function ThemesSoundView({ theme, preferences, onChange, onClose }: Theme
                     border: active ? `3px solid ${p.accent}` : `1px solid ${theme.surfaceBorder}`,
                   }}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-display text-base font-extrabold">{p.name}</span>
-                    {active && <span className="text-xs font-bold" style={{ color: p.accent }}>Active</span>}
+                    <span className="text-xs font-bold" style={{ color: active ? p.accent : p.inkMuted }}>
+                      {active ? 'Active' : p.isDark ? 'Dark' : 'Light'}
+                    </span>
                   </div>
                   <div className="flex gap-1.5">
                     {p.swatch.map((hex) => (
                       <span
                         key={hex}
-                        className="h-6 flex-1 rounded-lg border border-black/10"
-                        style={{ backgroundColor: hex }}
+                        className="h-6 flex-1 rounded-lg"
+                        style={{
+                          backgroundColor: hex,
+                          border: `1px solid ${p.surfaceBorder}`,
+                        }}
                       />
                     ))}
                   </div>
@@ -156,8 +205,8 @@ export function ThemesSoundView({ theme, preferences, onChange, onClose }: Theme
                   }}
                   className="rounded-xl p-3 text-left"
                   style={{
-                    backgroundColor: preferences.musicTrack === track.id ? theme.ink : theme.bg,
-                    color: preferences.musicTrack === track.id ? theme.secondary : theme.ink,
+                    backgroundColor: preferences.musicTrack === track.id ? theme.activeChipBg : theme.bg,
+                    color: preferences.musicTrack === track.id ? theme.activeChipInk : theme.ink,
                     border: `1px solid ${theme.surfaceBorder}`,
                   }}
                 >
@@ -242,8 +291,8 @@ export function ThemesSoundView({ theme, preferences, onChange, onClose }: Theme
                   }}
                   className="flex w-full items-center justify-between rounded-2xl p-3.5 text-left"
                   style={{
-                    backgroundColor: preferences.cursorStyle === cs.id ? theme.ink : theme.bg,
-                    color: preferences.cursorStyle === cs.id ? theme.secondary : theme.ink,
+                    backgroundColor: preferences.cursorStyle === cs.id ? theme.activeChipBg : theme.bg,
+                    color: preferences.cursorStyle === cs.id ? theme.activeChipInk : theme.ink,
                     border: `1px solid ${theme.surfaceBorder}`,
                   }}
                 >

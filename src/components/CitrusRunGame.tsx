@@ -895,8 +895,8 @@ export function CitrusRunGame({
                   }}
                   className="rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap"
                   style={{
-                    backgroundColor: theme.ink,
-                    color: theme.secondary,
+                    backgroundColor: theme.activeChipBg,
+                    color: theme.activeChipInk,
                   }}
                 >
                   Use My Asty
@@ -991,7 +991,7 @@ export function CitrusRunGame({
                 type="button"
                 onClick={startGame}
                 className="rounded-2xl py-3 text-sm font-bold"
-                style={{ backgroundColor: theme.ink, color: theme.secondary }}
+                style={{ backgroundColor: theme.activeChipBg, color: theme.activeChipInk }}
               >
                 Restart
               </button>

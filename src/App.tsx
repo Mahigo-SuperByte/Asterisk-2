@@ -7,7 +7,9 @@ import {
   Coins,
   Download,
   LayoutGrid,
+  Moon,
   Play,
+  Sun,
   Trash2,
   Upload,
   Volume2,
@@ -54,6 +56,7 @@ import {
 import { serializeAsterArchive } from './utils/asterFormat';
 import { moveChannelToPageEnd, swapChannelSlots } from './utils/channelOrder';
 import { isExternalFileDrag, parseDroppedOsFiles } from './utils/fileDrop';
+import { toggleDarkModePatch } from './utils/themeMode';
 import { soundEngine } from './audio/soundEngine';
 import { AstyAvatarSvg } from './components/AstyAvatar';
 import { AstyPhotoBoothView } from './components/AstyPhotoBoothView';
@@ -753,6 +756,11 @@ export default function App() {
     });
   };
 
+  const handleToggleDarkMode = () => {
+    soundEngine.playPop();
+    updatePreferences(toggleDarkModePatch(user.preferences));
+  };
+
   const handleSaveAstyAndBrand = (data: {
     asty: AstyAvatar;
     displayName: string;
@@ -853,6 +861,7 @@ export default function App() {
           onLogin={handleLogin}
           onResumeOffline={handleResumeOffline}
           onEnterGuest={handleEnterGuest}
+          onToggleDarkMode={handleToggleDarkMode}
         />
       )}
 
@@ -1462,12 +1471,12 @@ export default function App() {
                       }`}
                       style={{
                         backgroundColor:
-                          dragOverPage === i ? theme.accent : page === i ? theme.ink : 'transparent',
+                          dragOverPage === i ? theme.accent : page === i ? theme.activeChipBg : 'transparent',
                         color:
                           dragOverPage === i
                             ? theme.accentContrast
                             : page === i
-                              ? theme.secondary
+                              ? theme.activeChipInk
                               : theme.inkMuted,
                       }}
                     >
@@ -1491,6 +1500,21 @@ export default function App() {
                 >
                   <LayoutGrid className="h-4 w-4" />
                   <span className="hidden lg:inline">{arrangeMode ? 'Done' : 'Arrange'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-label={theme.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  aria-pressed={theme.isDark}
+                  title={theme.isDark ? 'Light Mode' : 'Dark Mode'}
+                  onClick={handleToggleDarkMode}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
+                  style={{
+                    backgroundColor: theme.isDark ? theme.activeChipBg : theme.bg,
+                    color: theme.isDark ? theme.activeChipInk : theme.ink,
+                  }}
+                >
+                  {theme.isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
 
                 <button
@@ -1598,8 +1622,11 @@ export default function App() {
                       type="button"
                       onClick={() => deleteChannel(previewChannel.id)}
                       aria-label={`Delete ${previewChannel.title}`}
-                      className="flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold text-[#C94312] transition-opacity hover:opacity-85"
-                      style={{ backgroundColor: theme.bg }}
+                      className="flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold transition-opacity hover:opacity-85"
+                      style={{
+                        backgroundColor: theme.bg,
+                        color: theme.isDark ? '#FF8A5B' : '#C94312',
+                      }}
                     >
                       <Trash2 className="h-4 w-4" />
                       Delete
@@ -1716,7 +1743,11 @@ export default function App() {
         <div
           role="status"
           className="pointer-events-none fixed left-1/2 top-20 z-[100] -translate-x-1/2 rounded-2xl px-5 py-2.5 text-sm font-bold shadow-2xl animate-os-enter"
-          style={{ backgroundColor: theme.ink, color: theme.secondary }}
+          style={{
+            backgroundColor: theme.consoleBg,
+            color: theme.consoleInk,
+            border: `1px solid ${theme.surfaceBorder}`,
+          }}
         >
           {toast}
         </div>

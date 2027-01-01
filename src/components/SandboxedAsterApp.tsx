@@ -305,8 +305,8 @@ export function SandboxedAsterApp({
                   aria-pressed={active}
                   className="flex items-center justify-center rounded-lg px-2 py-1.5 transition-colors whitespace-nowrap shrink-0"
                   style={{
-                    backgroundColor: active ? theme.ink : 'transparent',
-                    color: active ? theme.secondary : theme.inkMuted,
+                    backgroundColor: active ? theme.activeChipBg : 'transparent',
+                    color: active ? theme.activeChipInk : theme.inkMuted,
                   }}
                   title={mode.label}
                 >
@@ -440,9 +440,10 @@ export function SandboxedAsterApp({
                 );
               }
             }}
-            className={`h-full w-full border-0 bg-white transition-opacity duration-500 ${
+            className={`h-full w-full border-0 transition-opacity duration-500 ${
               showLoader ? 'opacity-0' : 'opacity-100'
             }`}
+            style={{ backgroundColor: theme.bg }}
           />
 
           {/* Smooth staged loading overlay */}
@@ -621,7 +622,11 @@ export function SandboxedAsterApp({
         <div
           role="status"
           className="fixed bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-2xl px-4 py-2 text-xs font-bold shadow-xl animate-os-enter"
-          style={{ backgroundColor: theme.ink, color: theme.secondary }}
+          style={{
+            backgroundColor: theme.consoleBg,
+            color: theme.consoleInk,
+            border: `1px solid ${theme.surfaceBorder}`,
+          }}
         >
           {sdkNotice}
         </div>

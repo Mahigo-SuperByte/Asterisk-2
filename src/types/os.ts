@@ -61,6 +61,8 @@ export interface OsPreferences {
   cursorStyle: CursorStyleId;
   cursorScale: number; // 0.8..1.4
   reduceMotion: boolean;
+  lastLightTheme?: ThemeId;
+  lastDarkTheme?: ThemeId;
   osBaseVersion?: string;
   osVersion?: string;
   osCodename?: string;

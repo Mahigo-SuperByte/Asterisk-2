@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, LogIn, Sparkles, UserPlus } from 'lucide-react';
+import { ArrowRight, LogIn, Moon, Sparkles, Sun, UserPlus } from 'lucide-react';
 import type { UserRecord } from '../types/os';
 import { DEFAULT_ASTY, IMAGE_ASSETS, type ThemePalette } from '../data/defaults';
 import { OS_RELEASE, formatOsVersionLabel } from '../data/osRelease';
@@ -16,6 +16,7 @@ interface AuthScreenProps {
   onLogin: (username: string, password: string) => Promise<void>;
   onResumeOffline: (user: UserRecord) => void;
   onEnterGuest: () => void;
+  onToggleDarkMode?: () => void;
 }
 
 export function AuthScreen({
@@ -26,6 +27,7 @@ export function AuthScreen({
   onLogin,
   onResumeOffline,
   onEnterGuest,
+  onToggleDarkMode,
 }: AuthScreenProps) {
   const [mode, setMode] = useState<'login' | 'register'>(
     savedAccounts.length > 0 || indexedAccounts.length > 0 ? 'login' : 'register',
@@ -82,11 +84,30 @@ export function AuthScreen({
           }}
         >
           <div>
-            <div className="flex items-center gap-2.5">
-              <AsteriskLogo size="sm" badgeColor={theme.accent} textColor={theme.ink} />
-              <span className="font-display text-sm font-semibold tracking-wide" style={{ color: theme.accent }}>
-                · {OS_RELEASE.codename} · {formatOsVersionLabel(OS_RELEASE.version)}
-              </span>
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <AsteriskLogo size="sm" badgeColor={theme.accent} textColor={theme.ink} />
+                <span className="font-display text-sm font-semibold tracking-wide" style={{ color: theme.accent }}>
+                  · {OS_RELEASE.codename} · {formatOsVersionLabel(OS_RELEASE.version)}
+                </span>
+              </div>
+              {onToggleDarkMode && (
+                <button
+                  type="button"
+                  onClick={onToggleDarkMode}
+                  aria-label={theme.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  aria-pressed={theme.isDark}
+                  className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                  style={{
+                    backgroundColor: theme.surfaceElevated,
+                    border: `1px solid ${theme.surfaceBorder}`,
+                    color: theme.ink,
+                  }}
+                >
+                  {theme.isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                  {theme.isDark ? 'Light' : 'Dark'}
+                </button>
+              )}
             </div>
             <h1 className="font-display mt-3 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
               Your console home, freshly squeezed.
@@ -186,8 +207,8 @@ export function AuthScreen({
               }}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
               style={{
-                backgroundColor: mode === 'register' ? theme.ink : 'transparent',
-                color: mode === 'register' ? theme.secondary : theme.inkMuted,
+                backgroundColor: mode === 'register' ? theme.activeChipBg : 'transparent',
+                color: mode === 'register' ? theme.activeChipInk : theme.inkMuted,
               }}
             >
               <UserPlus className="h-4 w-4" />
@@ -202,8 +223,8 @@ export function AuthScreen({
               }}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
               style={{
-                backgroundColor: mode === 'login' ? theme.ink : 'transparent',
-                color: mode === 'login' ? theme.secondary : theme.inkMuted,
+                backgroundColor: mode === 'login' ? theme.activeChipBg : 'transparent',
+                color: mode === 'login' ? theme.activeChipInk : theme.inkMuted,
               }}
             >
               <LogIn className="h-4 w-4" />
@@ -290,7 +311,10 @@ export function AuthScreen({
               <div
                 role="alert"
                 className="rounded-2xl px-4 py-3 text-sm font-medium"
-                style={{ backgroundColor: 'rgba(232, 74, 27, 0.12)', color: '#B42A00' }}
+                style={{
+                  backgroundColor: theme.isDark ? 'rgba(232, 74, 27, 0.22)' : 'rgba(232, 74, 27, 0.12)',
+                  color: theme.isDark ? '#FFB49A' : '#B42A00',
+                }}
               >
                 {error}
               </div>

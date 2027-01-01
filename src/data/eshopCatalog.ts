@@ -425,6 +425,310 @@ render();
 </html>`;
 }
 
+function buildAstyPhotoBoothHtml(): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Asty Photo Booth</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --aster-bg: #f4f6ee;
+    --aster-surface: #ffffff;
+    --aster-ink: #121417;
+    --aster-muted: #58606a;
+    --aster-accent: #ff6b1a;
+  }
+  html, body { margin: 0; min-height: 100%; background: var(--aster-bg); color: var(--aster-ink); font-family: system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 18px; }
+  @media (max-width: 780px) { .wrap { grid-template-columns: 1fr; } }
+  .panel { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 24px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+  .flash.on { opacity: 0.92; }
+  .countdown { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); color: #fff; font-size: 68px; font-weight: 900; }
+  .countdown.show { display: flex; }
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aster-muted); margin-bottom: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid rgba(128,128,128,0.22); background: var(--aster-bg); color: var(--aster-ink); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .chip.active { background: var(--aster-accent); color: #fff; border-color: var(--aster-accent); }
+  input[type=text] { width: 100%; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--aster-bg); color: var(--aster-ink); padding: 9px 12px; font-size: 13px; font-weight: 600; outline: none; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { border: 0; border-radius: 14px; padding: 11px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .btn.primary { flex: 1; background: var(--aster-accent); color: #fff; }
+  .btn.dark { background: #141619; color: #f4d03f; }
+  .btn.ghost { background: var(--aster-bg); color: var(--aster-ink); border: 1px solid rgba(128,128,128,0.22); }
+  .roll { max-width: 960px; margin: 0 auto 20px; padding: 0 20px; }
+  .roll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-top: 10px; }
+  .shot { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 16px; padding: 8px; }
+  .shot img { width: 100%; border-radius: 10px; display: block; }
+  .shot-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--aster-muted); }
+  .shot-bar button { border: 0; background: transparent; color: var(--aster-accent); font-weight: 800; cursor: pointer; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="stage">
+        <canvas id="cv" width="760" height="540"></canvas>
+        <div class="flash" id="flash"></div>
+        <div class="countdown" id="cd">3</div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="snap">Snap Photo</button>
+        <button class="btn dark" id="timer">3s Timer</button>
+        <button class="btn ghost" id="dl">PNG</button>
+      </div>
+    </div>
+    <div class="panel controls">
+      <div>
+        <div class="lbl">Backdrop Scene</div>
+        <div class="row" id="bgs"></div>
+      </div>
+      <div>
+        <div class="lbl">Asty Pose</div>
+        <div class="row" id="poses"></div>
+      </div>
+      <div>
+        <div class="lbl">Photo Frame</div>
+        <div class="row" id="frames"></div>
+      </div>
+      <div>
+        <div class="lbl">Stickers</div>
+        <div class="row" id="stickers"></div>
+      </div>
+      <div>
+        <div class="lbl">Caption</div>
+        <input id="cap" type="text" maxlength="38" value="Asty · Star OS" />
+      </div>
+    </div>
+  </div>
+  <div class="roll">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="rollTitle">Photo Roll (0)</strong>
+        <span style="font-size:12px;color:var(--aster-muted);">Powered by Aster SDK</span>
+      </div>
+      <div class="roll-grid" id="rollGrid"></div>
+    </div>
+  </div>
+<script>
+const BGS = [
+  ['citrus', 'Citrus Burst'],
+  ['star', 'Star Plaza'],
+  ['meadow', 'Mosambi Meadow'],
+  ['carbon', 'Carbon Studio'],
+  ['cream', 'Cream Polka'],
+];
+const POSES = [
+  ['classic', 'Classic'],
+  ['cheer', 'Big Cheer'],
+  ['tilt', 'Cool Tilt'],
+  ['wink', 'Starry Wink'],
+];
+const FRAMES = [
+  ['polaroid', 'Polaroid'],
+  ['star-card', 'Star Card'],
+  ['full', 'Full Frame'],
+];
+const STICKERS = [
+  ['stars', '4-Point Stars'],
+  ['badge2', 'Badge 2'],
+  ['slices', 'Citrus Slices'],
+  ['hearts', 'Blush Hearts'],
+];
+let state = { bg: 'citrus', pose: 'classic', frame: 'polaroid', stickers: new Set(['stars', 'badge2']), cap: 'Asty · Star OS' };
+let asty = (window.AsterSDK && AsterSDK.asty.get()) || null;
+let astyImg = null;
+let shots = [];
+
+function refreshAstyImg() {
+  if (!window.AsterSDK) { draw(); return; }
+  const a = Object.assign({}, asty || AsterSDK.asty.get() || {});
+  if (state.pose === 'wink') a.eyeStyle = 'wink';
+  if (state.pose === 'cheer') { a.eyeStyle = 'playful'; a.smirkTilt = 1.3; }
+  const svg = AsterSDK.asty.renderSvg(a, 320, { showBackground: false });
+  const img = new Image();
+  img.onload = () => { astyImg = img; draw(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function drawFourStar(ctx, x, y, r, color) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.28;
+    const ang = (i * Math.PI) / 4;
+    if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+    else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function draw() {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const pad = state.frame === 'full' ? 0 : 28;
+  const bot = state.frame === 'polaroid' ? 86 : state.frame === 'star-card' ? 68 : 0;
+  if (state.frame !== 'full') {
+    ctx.fillStyle = state.frame === 'star-card' ? '#141619' : '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+  }
+  const ix = pad, iy = pad, iw = W - pad * 2, ih = H - pad - bot;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(ix, iy, iw, ih, state.frame === 'full' ? 0 : 18);
+  ctx.clip();
+
+  if (state.bg === 'star') {
+    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+    g.addColorStop(0, '#141726'); g.addColorStop(1, '#262C47');
+    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+  } else if (state.bg === 'meadow') {
+    const g = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+    g.addColorStop(0, '#E9F7D4'); g.addColorStop(1, '#9FD33C');
+    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+  } else if (state.bg === 'carbon') {
+    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+    g.addColorStop(0, '#111317'); g.addColorStop(1, '#232832');
+    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+  } else if (state.bg === 'cream') {
+    ctx.fillStyle = '#FFF7E2'; ctx.fillRect(ix, iy, iw, ih);
+    ctx.fillStyle = 'rgba(255,107,26,0.16)';
+    for (let px = ix + 34; px < ix + iw; px += 64) {
+      for (let py = iy + 34; py < iy + ih; py += 64) {
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  } else {
+    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+    g.addColorStop(0, '#FFE3B3'); g.addColorStop(0.5, '#F4D03F'); g.addColorStop(1, '#FF6B1A');
+    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
+  }
+
+  ctx.save();
+  ctx.translate(ix + iw / 2, iy + ih / 2 + (state.pose === 'cheer' ? -8 : 8));
+  if (state.pose === 'tilt') ctx.rotate(-0.12);
+  if (state.pose === 'cheer') { ctx.scale(1.1, 1.1); ctx.rotate(0.05); }
+  if (astyImg) ctx.drawImage(astyImg, -150, -150, 300, 300);
+  ctx.restore();
+
+  if (state.stickers.has('stars')) {
+    drawFourStar(ctx, ix + 64, iy + 68, 22, '#F4D03F');
+    drawFourStar(ctx, ix + iw - 68, iy + 78, 17, '#FFFFFF');
+  }
+  if (state.stickers.has('slices')) {
+    ctx.fillStyle = '#FF6B1A'; ctx.beginPath(); ctx.arc(ix + 70, iy + ih - 56, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9FD33C'; ctx.beginPath(); ctx.arc(ix + iw - 70, iy + 58, 18, 0, Math.PI * 2); ctx.fill();
+  }
+  if (state.stickers.has('badge2')) {
+    ctx.fillStyle = '#FF6B1A'; ctx.beginPath(); ctx.roundRect(ix + iw - 74, iy + ih - 72, 46, 46, 12); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('2', ix + iw - 51, iy + ih - 48);
+  }
+  if (state.stickers.has('hearts')) {
+    ctx.fillStyle = '#FF4B6E'; ctx.font = '800 32px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('♥', ix + iw - 122, iy + 72);
+    ctx.fillText('♥', ix + 114, iy + ih - 52);
+  }
+  ctx.restore();
+
+  if (state.frame !== 'full') {
+    ctx.fillStyle = state.frame === 'star-card' ? '#FFFFFF' : '#121417';
+    ctx.font = '800 22px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(state.cap || 'Asty · Star OS', ix + 6, H - bot / 2 + 12);
+    ctx.fillStyle = state.frame === 'star-card' ? '#F4D03F' : '#58606A';
+    ctx.font = '700 13px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText('ASTERISK 2 · STAR', ix + iw - 6, H - bot / 2 + 12);
+  }
+}
+
+function renderButtons() {
+  const mk = (id, list, cur, onPick) => {
+    const el = document.getElementById(id); el.innerHTML = '';
+    list.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (cur === k || (cur && cur.has && cur.has(k)) ? ' active' : '');
+      b.textContent = label;
+      b.onclick = () => onPick(k);
+      el.appendChild(b);
+    });
+  };
+  mk('bgs', BGS, state.bg, (k) => { state.bg = k; renderButtons(); draw(); });
+  mk('poses', POSES, state.pose, (k) => { state.pose = k; renderButtons(); refreshAstyImg(); });
+  mk('frames', FRAMES, state.frame, (k) => { state.frame = k; renderButtons(); draw(); });
+  mk('stickers', STICKERS, state.stickers, (k) => {
+    if (state.stickers.has(k)) state.stickers.delete(k); else state.stickers.add(k);
+    renderButtons(); draw();
+  });
+}
+
+function renderRoll() {
+  document.getElementById('rollTitle').textContent = 'Photo Roll (' + shots.length + ')';
+  const grid = document.getElementById('rollGrid'); grid.innerHTML = '';
+  shots.forEach((s, idx) => {
+    const card = document.createElement('div'); card.className = 'shot';
+    const img = document.createElement('img'); img.src = s.url; img.alt = s.cap;
+    const bar = document.createElement('div'); bar.className = 'shot-bar';
+    const cap = document.createElement('span'); cap.textContent = s.cap;
+    const del = document.createElement('button'); del.textContent = 'Remove';
+    del.onclick = () => {
+      shots.splice(idx, 1);
+      if (window.AsterSDK) AsterSDK.memory.set('photos', shots);
+      renderRoll();
+    };
+    bar.append(cap, del); card.append(img, bar); grid.appendChild(card);
+  });
+}
+
+function snapNow() {
+  const fl = document.getElementById('flash'); fl.classList.add('on');
+  setTimeout(() => fl.classList.remove('on'), 180);
+  if (window.AsterSDK && AsterSDK.audio) AsterSDK.audio.playTone(880, 0.08, 'triangle');
+  if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Photo saved to Roll!');
+  const url = document.getElementById('cv').toDataURL('image/png');
+  shots.unshift({ url, cap: state.cap || 'Asty · Star OS' });
+  shots = shots.slice(0, 12);
+  if (window.AsterSDK && AsterSDK.memory) AsterSDK.memory.set('photos', shots);
+  renderRoll();
+}
+
+document.getElementById('snap').onclick = snapNow;
+document.getElementById('timer').onclick = () => {
+  const cd = document.getElementById('cd'); let n = 3; cd.textContent = '3'; cd.classList.add('show');
+  const iv = setInterval(() => {
+    n--;
+    if (n > 0) { cd.textContent = String(n); }
+    else { clearInterval(iv); cd.classList.remove('show'); snapNow(); }
+  }, 850);
+};
+document.getElementById('dl').onclick = () => {
+  const a = document.createElement('a'); a.download = 'asty-photo-booth.png';
+  a.href = document.getElementById('cv').toDataURL('image/png'); a.click();
+};
+document.getElementById('cap').oninput = (e) => { state.cap = e.target.value; draw(); };
+
+renderButtons();
+refreshAstyImg();
+renderRoll();
+if (window.AsterSDK) {
+  if (AsterSDK.asty && AsterSDK.asty.onUpdate) {
+    AsterSDK.asty.onUpdate((next) => { asty = next; refreshAstyImg(); });
+  }
+  if (AsterSDK.memory && AsterSDK.memory.onSync) {
+    AsterSDK.memory.onSync((entries) => { if (Array.isArray(entries.photos)) { shots = entries.photos; renderRoll(); } });
+  }
+}
+</script>
+</body>
+</html>`;
+}
+
 function makeArchive(
   id: string,
   title: string,
@@ -436,6 +740,7 @@ function makeArchive(
   price: number,
   description: string,
   html: string,
+  modules?: string[],
 ): AsterArchive {
   return createAsterArchive({
     metadata: {
@@ -447,6 +752,7 @@ function makeArchive(
       accent,
       icon,
       permissions: ['sandbox-scripts'],
+      ...(modules?.length ? { modules } : {}),
       description,
       price,
     },
@@ -667,6 +973,38 @@ export const ESHOP_CATALOG: EshopItem[] = [
         0,
         'Free handy converter for Celsius/Fahrenheit, km/mi, kg/lb, and px/rem.',
         buildUnitConverterHtml(),
+      ),
+  },
+  {
+    id: 'asty-photo-booth',
+    title: 'Asty Photo Booth',
+    subtitle: 'Snaps, frames & stickers',
+    category: 'app',
+    price: 0,
+    accent: '#FF6B1A',
+    accentSecondary: '#F4D03F',
+    author: 'Asterisk Team',
+    version: '1.0.0',
+    rating: '5.0',
+    sizeLabel: '19 KB .ast',
+    description:
+      'Pose your active Asty with backdrops, frames, stickers, 3s shutter countdown, PNG download, and a saved Photo Roll.',
+    highlights: ['Live Asty SDK sync', 'Dark mode & theme aware', 'Export crisp PNGs'],
+    iconName: 'camera',
+    artworkUrl: IMAGE_ASSETS.sketchArt,
+    buildArchive: () =>
+      makeArchive(
+        'asty-photo-booth',
+        'Asty Photo Booth',
+        'app',
+        '#FF6B1A',
+        'camera',
+        'Asterisk Team',
+        '1.0.0',
+        0,
+        'Pose your active Asty with backdrops, frames, stickers, 3s timer, and PNG export.',
+        buildAstyPhotoBoothHtml(),
+        ['import-asty', 'theme-sync', 'audio-fx', 'app-memory'],
       ),
   },
 ];

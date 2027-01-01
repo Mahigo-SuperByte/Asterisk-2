@@ -159,8 +159,8 @@ export function EshopView({
                 }}
                 className="rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors"
                 style={{
-                  backgroundColor: filter === tab.id ? theme.ink : 'transparent',
-                  color: filter === tab.id ? theme.secondary : theme.inkMuted,
+                  backgroundColor: filter === tab.id ? theme.activeChipBg : 'transparent',
+                  color: filter === tab.id ? theme.activeChipInk : theme.inkMuted,
                 }}
               >
                 {tab.label}
@@ -242,7 +242,7 @@ export function EshopView({
                           onLaunchArchive(item.buildArchive());
                         }}
                         className="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold whitespace-nowrap"
-                        style={{ backgroundColor: theme.ink, color: theme.secondary }}
+                        style={{ backgroundColor: theme.activeChipBg, color: theme.activeChipInk }}
                       >
                         <Play className="h-3.5 w-3.5" />
                         Launch
