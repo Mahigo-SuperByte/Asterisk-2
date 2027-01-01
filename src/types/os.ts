@@ -105,6 +105,7 @@ export type BuiltinChannelId =
   | 'notes'
   | 'calculator'
   | 'music-lounge'
+  | 'photo-booth'
   | 'clock-timer'
   | 'settings';
 

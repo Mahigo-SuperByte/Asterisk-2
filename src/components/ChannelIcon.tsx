@@ -1,6 +1,7 @@
 import {
   Box,
   Calculator,
+  Camera,
   CheckCircle2,
   Clock,
   Compass,
@@ -49,6 +50,8 @@ export function ChannelIcon({
       return <Calculator className={className} strokeWidth={strokeWidth} />;
     case 'clock':
       return <Clock className={className} strokeWidth={strokeWidth} />;
+    case 'camera':
+      return <Camera className={className} strokeWidth={strokeWidth} />;
     case 'settings':
       return <Settings className={className} strokeWidth={strokeWidth} />;
     case 'sparkles':

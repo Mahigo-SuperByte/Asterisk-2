@@ -375,6 +375,18 @@ export const DEFAULT_CHANNELS: ChannelItem[] = [
     order: 3,
     iconName: 'settings',
   },
+  {
+    id: 'photo-booth',
+    title: 'Asty Photo Booth',
+    subtitle: 'Snaps, Frames & Stickers',
+    kind: 'builtin',
+    category: 'app',
+    accent: '#FF6B1A',
+    accentSecondary: '#F4D03F',
+    page: 1,
+    order: 4,
+    iconName: 'camera',
+  },
 ];
 
 export const DEFAULT_NOTES: CitrusNote[] = [

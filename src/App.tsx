@@ -52,9 +52,11 @@ import {
   saveUserToIndexedDb,
 } from './utils/indexedDb';
 import { serializeAsterArchive } from './utils/asterFormat';
+import { moveChannelToPageEnd, swapChannelSlots } from './utils/channelOrder';
 import { isExternalFileDrag, parseDroppedOsFiles } from './utils/fileDrop';
 import { soundEngine } from './audio/soundEngine';
 import { AstyAvatarSvg } from './components/AstyAvatar';
+import { AstyPhotoBoothView } from './components/AstyPhotoBoothView';
 import { AsteriskLogo } from './components/AsteriskLogo';
 import { CustomCursor } from './components/CustomCursor';
 import { ChannelIcon } from './components/ChannelIcon';
@@ -140,11 +142,32 @@ export default function App() {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [dragOverPage, setDragOverPage] = useState<number | null>(null);
+  const [dragFloatPos, setDragFloatPos] = useState<{
+    x: number;
+    y: number;
+    offsetX: number;
+    offsetY: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const [fileDropActive, setFileDropActive] = useState(false);
 
   const syncTimerRef = useRef<number | null>(null);
   const bgmUnlockedRef = useRef(false);
   const suppressClickRef = useRef(false);
+  const pointerDragRef = useRef<{
+    channelId: string;
+    startX: number;
+    startY: number;
+    offsetX: number;
+    offsetY: number;
+    width: number;
+    height: number;
+    active: boolean;
+    hoverChannelId: string | null;
+    hoverEmpty: boolean;
+    hoverPage: number | null;
+  } | null>(null);
 
   const theme = THEME_PALETTES[user.preferences.theme] ?? THEME_PALETTES['citrus-daylight'];
   const activeRelease = useMemo(() => resolveActiveOsRelease(user.preferences), [user.preferences]);
@@ -606,45 +629,122 @@ export default function App() {
     persistUser({ ...user, channels: nextChannels });
   };
 
-  const moveChannelToPage = (channelId: string, targetPage: number) => {
-    const targetOrder = user.channels.filter((c) => c.page === targetPage).length;
-    const nextChannels = user.channels.map((c) =>
-      c.id === channelId ? { ...c, page: targetPage, order: targetOrder } : c,
-    );
-    persistUser({ ...user, channels: nextChannels });
-    showToast(`Moved channel to Page ${targetPage + 1}.`);
-  };
+  const moveChannelToPage = useCallback(
+    (channelId: string, targetPage: number) => {
+      const nextChannels = moveChannelToPageEnd(user.channels, channelId, targetPage);
+      persistUser({
+        ...user,
+        channels: nextChannels,
+        updatedAt: new Date().toISOString(),
+      });
+      if (targetPage !== page) {
+        showToast(`Moved channel to Page ${targetPage + 1}.`);
+      }
+    },
+    [page, persistUser, showToast, user],
+  );
 
-  const reorderChannelDrop = (sourceId: string, targetId?: string) => {
-    if (!sourceId || sourceId === targetId) return;
-    const sourceChannel = user.channels.find((c) => c.id === sourceId);
-    if (!sourceChannel) return;
-    const pageList = user.channels
-      .filter((c) => c.page === page)
-      .sort((a, b) => a.order - b.order);
+  const swapChannelDrop = useCallback(
+    (sourceId: string, targetId?: string) => {
+      if (!sourceId) return;
+      const nextChannels = targetId
+        ? swapChannelSlots(user.channels, sourceId, targetId)
+        : moveChannelToPageEnd(user.channels, sourceId, page);
+      soundEngine.playPop();
+      persistUser({
+        ...user,
+        channels: nextChannels,
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [page, persistUser, user],
+  );
 
-    const targetOrigIdx = targetId ? pageList.findIndex((c) => c.id === targetId) : pageList.length - 1;
-    const withoutSource = pageList.filter((c) => c.id !== sourceId);
-    const insertIdx =
-      targetId && targetOrigIdx !== -1
-        ? Math.max(0, Math.min(withoutSource.length, targetOrigIdx))
-        : withoutSource.length;
-    const nextPageList = [
-      ...withoutSource.slice(0, insertIdx),
-      { ...sourceChannel, page },
-      ...withoutSource.slice(insertIdx),
-    ];
-    const orderMap = new Map(nextPageList.map((c, i) => [c.id, i]));
-    const nextChannels = user.channels.map((c) =>
-      orderMap.has(c.id) ? { ...c, page, order: orderMap.get(c.id)! } : c,
-    );
-    soundEngine.playPop();
-    persistUser({
-      ...user,
-      channels: nextChannels,
-      updatedAt: new Date().toISOString(),
-    });
-  };
+  const dragHandlersRef = useRef({ swapChannelDrop, moveChannelToPage, page });
+  dragHandlersRef.current = { swapChannelDrop, moveChannelToPage, page };
+
+  // Pointer-event channel dragging (keeps CustomCursor active with zero system drag cursor)
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      const drag = pointerDragRef.current;
+      if (!drag) return;
+
+      const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+      if (!drag.active) {
+        if (dist < 7) return;
+        drag.active = true;
+        suppressClickRef.current = true;
+        soundEngine.playPop();
+        setDraggingId(drag.channelId);
+      }
+
+      setDragFloatPos({
+        x: e.clientX,
+        y: e.clientY,
+        offsetX: drag.offsetX,
+        offsetY: drag.offsetY,
+        width: drag.width,
+        height: drag.height,
+      });
+
+      const els = document.elementsFromPoint(e.clientX, e.clientY);
+      let hoverCh: string | null = null;
+      let hoverEmptyKey: string | null = null;
+      let hoverPg: number | null = null;
+
+      for (const el of els) {
+        const chAttr = el.getAttribute('data-drop-channel');
+        if (chAttr && !hoverCh) hoverCh = chAttr;
+        const emptyAttr = el.getAttribute('data-drop-empty');
+        if (emptyAttr && !hoverEmptyKey) hoverEmptyKey = emptyAttr;
+        const pageAttr = el.getAttribute('data-drop-page');
+        if (pageAttr !== null && hoverPg === null) {
+          hoverPg = Number(pageAttr);
+        }
+      }
+
+      drag.hoverChannelId = hoverCh;
+      drag.hoverEmpty = Boolean(hoverEmptyKey);
+      drag.hoverPage = hoverPg;
+      setDragOverId(hoverCh || hoverEmptyKey);
+      setDragOverPage(hoverPg);
+    };
+
+    const finishDrag = () => {
+      const drag = pointerDragRef.current;
+      if (!drag) return;
+      pointerDragRef.current = null;
+
+      if (drag.active) {
+        const { swapChannelDrop: swapFn, moveChannelToPage: moveFn, page: curPage } =
+          dragHandlersRef.current;
+        if (drag.hoverChannelId && drag.hoverChannelId !== drag.channelId) {
+          swapFn(drag.channelId, drag.hoverChannelId);
+        } else if (drag.hoverPage !== null && drag.hoverPage !== curPage) {
+          moveFn(drag.channelId, drag.hoverPage);
+        } else if (drag.hoverEmpty) {
+          swapFn(drag.channelId);
+        }
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 90);
+      }
+
+      setDraggingId(null);
+      setDragOverId(null);
+      setDragOverPage(null);
+      setDragFloatPos(null);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+    };
+  }, []);
 
   const updatePreferences = (patch: Partial<OsPreferences>) => {
     persistUser({
@@ -862,6 +962,15 @@ export default function App() {
         />
       )}
 
+      {screen.type === 'app' && screen.appId === 'photo-booth' && (
+        <AstyPhotoBoothView
+          theme={theme}
+          asty={user.asty}
+          userId={user.id}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
       {screen.type === 'app' && screen.appId === 'notes' && (
         <CitrusNotesView
           theme={theme}
@@ -1051,46 +1160,31 @@ export default function App() {
                 return (
                   <div
                     key={ch.id}
-                    draggable
                     data-channel-id={ch.id}
-                    onDragStart={(e) => {
-                      setDraggingId(ch.id);
-                      suppressClickRef.current = true;
-                      e.dataTransfer.effectAllowed = 'move';
-                      e.dataTransfer.setData('text/plain', ch.id);
-                    }}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      if (dragOverId !== ch.id) setDragOverId(ch.id);
-                    }}
-                    onDragLeave={() => {
-                      if (dragOverId === ch.id) setDragOverId(null);
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const sourceId = e.dataTransfer.getData('text/plain') || draggingId;
-                      if (sourceId) reorderChannelDrop(sourceId, ch.id);
-                      setDraggingId(null);
-                      setDragOverId(null);
-                      setDragOverPage(null);
-                      window.setTimeout(() => {
-                        suppressClickRef.current = false;
-                      }, 80);
-                    }}
-                    onDragEnd={() => {
-                      setDraggingId(null);
-                      setDragOverId(null);
-                      setDragOverPage(null);
-                      window.setTimeout(() => {
-                        suppressClickRef.current = false;
-                      }, 80);
+                    data-drop-channel={ch.id}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      if ((e.target as HTMLElement).closest('[data-arrange-control]')) return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      pointerDragRef.current = {
+                        channelId: ch.id,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        offsetX: e.clientX - rect.left,
+                        offsetY: e.clientY - rect.top,
+                        width: rect.width,
+                        height: rect.height,
+                        active: false,
+                        hoverChannelId: null,
+                        hoverEmpty: false,
+                        hoverPage: null,
+                      };
                     }}
                     className={`relative rounded-[28px] transition-all duration-150 ${
-                      arrangeMode && !isDragging ? 'animate-channel-edit' : ''
-                    } ${isDragging ? 'opacity-45 scale-95' : ''} ${
-                      isDragOver ? 'scale-[1.03] ring-4 ring-offset-2' : ''
-                    }`}
+                      draggingId ? 'select-none' : ''
+                    } ${arrangeMode && !isDragging ? 'animate-channel-edit' : ''} ${
+                      isDragging ? 'opacity-35 scale-95' : ''
+                    } ${isDragOver ? 'scale-[1.03] ring-4 ring-offset-2' : ''}`}
                     style={
                       isDragOver
                         ? ({ '--tw-ring-color': theme.accent } as React.CSSProperties)
@@ -1163,7 +1257,10 @@ export default function App() {
 
                     {/* Arrange Mode Controls */}
                     {arrangeMode && (
-                      <div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between gap-1 rounded-2xl bg-[#141619]/92 p-1.5 text-white">
+                      <div
+                        data-arrange-control="true"
+                        className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between gap-1 rounded-2xl bg-[#141619]/92 p-1.5 text-white"
+                      >
                         <button
                           type="button"
                           aria-label={`Move ${ch.title} left`}
@@ -1263,22 +1360,7 @@ export default function App() {
                   <button
                     key={`empty-${i}`}
                     type="button"
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      setDragOverId(`empty-${i}`);
-                    }}
-                    onDragLeave={() => {
-                      if (dragOverId === `empty-${i}`) setDragOverId(null);
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const sourceId = e.dataTransfer.getData('text/plain') || draggingId;
-                      if (sourceId) reorderChannelDrop(sourceId);
-                      setDraggingId(null);
-                      setDragOverId(null);
-                      setDragOverPage(null);
-                    }}
+                    data-drop-empty={`empty-${i}`}
                     onClick={() => {
                       soundEngine.playSelect();
                       setScreen({ type: 'app', appId: i % 2 === 0 ? 'eshop' : 'aster-importer' });
@@ -1369,25 +1451,8 @@ export default function App() {
                     <button
                       key={i}
                       type="button"
+                      data-drop-page={i}
                       aria-label={`Channel Page ${i + 1}`}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        e.dataTransfer.dropEffect = 'move';
-                        setDragOverPage(i);
-                      }}
-                      onDragLeave={() => {
-                        if (dragOverPage === i) setDragOverPage(null);
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        const sourceId = e.dataTransfer.getData('text/plain') || draggingId;
-                        if (sourceId && i !== page) {
-                          moveChannelToPage(sourceId, i);
-                        }
-                        setDraggingId(null);
-                        setDragOverId(null);
-                        setDragOverPage(null);
-                      }}
                       onClick={() => {
                         soundEngine.playPop();
                         setPage(i);
@@ -1567,6 +1632,68 @@ export default function App() {
           )}
         </div>
       )}
+
+      {/* Floating pointer-dragged channel tile (preserves custom cursor with zero native OS drag ghost) */}
+      {draggingId && dragFloatPos && (() => {
+        const draggedCh = user.channels.find((c) => c.id === draggingId);
+        if (!draggedCh) return null;
+        const isAstyCard = draggedCh.id === 'esty-studio' || draggedCh.id === 'profile';
+        return (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed z-[80] overflow-hidden rounded-[28px] p-5 shadow-2xl"
+            style={{
+              left: dragFloatPos.x - dragFloatPos.offsetX,
+              top: dragFloatPos.y - dragFloatPos.offsetY,
+              width: dragFloatPos.width,
+              height: dragFloatPos.height,
+              transform: 'scale(1.04) rotate(-1.2deg)',
+              backgroundColor: draggedCh.artworkUrl ? draggedCh.accent : theme.surfaceElevated,
+              color: draggedCh.artworkUrl ? '#FFFFFF' : theme.ink,
+              border: `2px solid ${theme.accent}`,
+            }}
+          >
+            {draggedCh.artworkUrl && (
+              <>
+                <img
+                  src={draggedCh.artworkUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover opacity-80"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+              </>
+            )}
+            <div className="relative z-10 flex h-full flex-col justify-between">
+              <div>
+                {isAstyCard ? (
+                  <AstyAvatarSvg asty={user.asty} size={58} showBackground={false} />
+                ) : (
+                  <div
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                    style={{
+                      backgroundColor: draggedCh.artworkUrl ? 'rgba(20,22,25,0.52)' : draggedCh.accent,
+                      color: '#FFFFFF',
+                    }}
+                  >
+                    <ChannelIcon name={draggedCh.iconName} className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+              <div>
+                <div className="font-display text-lg font-extrabold leading-tight truncate">
+                  {draggedCh.title}
+                </div>
+                <div
+                  className="mt-0.5 text-xs font-medium truncate"
+                  style={{ color: draggedCh.artworkUrl ? 'rgba(255,255,255,0.82)' : theme.inkMuted }}
+                >
+                  {draggedCh.subtitle}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {fileDropActive && (
         <div className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-6 backdrop-blur-sm">
