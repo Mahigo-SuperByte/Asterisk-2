@@ -1,9 +1,39 @@
 import type { AsterArchive, ChannelItem, UserRecord } from '../types/os';
 
-let memoryToken: string | null = null;
+const AUTH_TOKEN_KEY = 'asterisk:session-token';
+
+function readStoredToken(): string | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage.getItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+  return null;
+}
+
+let memoryToken: string | null = readStoredToken();
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 export function setAuthToken(token: string | null): void {
   memoryToken = token;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      if (token) window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+      else window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage restriction
+  }
 }
 
 function buildHeaders(hasJson = true): HeadersInit {
@@ -15,9 +45,19 @@ function buildHeaders(hasJson = true): HeadersInit {
 
 async function parseJson<T>(res: Response): Promise<T> {
   const text = await res.text();
-  const data = text ? (JSON.parse(text) as T & { error?: string }) : ({} as T & { error?: string });
+  let data: T & { error?: string } = {} as T & { error?: string };
+  if (text) {
+    try {
+      data = JSON.parse(text) as T & { error?: string };
+    } catch {
+      if (!res.ok) {
+        throw new ApiError(res.statusText || `Request failed (${res.status})`, res.status);
+      }
+      throw new ApiError('Invalid server JSON response', res.status);
+    }
+  }
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    throw new ApiError(data.error || `Request failed (${res.status})`, res.status);
   }
   return data;
 }
@@ -88,8 +128,14 @@ export async function apiMe(): Promise<UserRecord | null> {
     credentials: 'same-origin',
     headers: buildHeaders(false),
   });
-  if (res.status === 401) return null;
-  const data = await parseJson<{ user: UserRecord }>(res);
+  if (res.status === 401) {
+    setAuthToken(null);
+    return null;
+  }
+  const data = await parseJson<{ user: UserRecord | null }>(res);
+  if (!data.user && memoryToken) {
+    setAuthToken(null);
+  }
   return data.user;
 }
 

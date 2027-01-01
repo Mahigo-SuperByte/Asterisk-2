@@ -4,20 +4,48 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { createServer as createViteServer } from "vite";
-var PORT = Number(process.env.PORT || 3e3);
-var DATA_DIR = path.resolve(process.cwd(), "data");
-var DB_FILE = path.join(DATA_DIR, "asterisk-db.json");
-var SESSION_COOKIE = "asterisk_session";
-var SESSION_TTL_MS = 1e3 * 60 * 60 * 24 * 30;
-var ESHOP_PRICE_TABLE = /* @__PURE__ */ new Map([
+
+// src/data/eshopPrices.ts
+var ESHOP_PRICES = [
   ["tangy-snake", 200],
   ["orbit-dodge", 250],
   ["mosambi-synth", 300],
   ["pomodoro-press", 150],
   ["habit-grove", 0],
   ["contrast-lab", 120],
-  ["unit-converter", 0]
-]);
+  ["unit-converter", 0],
+  ["asty-photo-booth", 0]
+];
+var ESHOP_PRICE_MAP = new Map(ESHOP_PRICES);
+
+// src/utils/sessionCookie.ts
+function isSecureHttpRequest(secureFlag, forwardedProto) {
+  if (secureFlag) return true;
+  if (!forwardedProto) return false;
+  const proto = Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto;
+  return proto.split(",")[0]?.trim().toLowerCase() === "https";
+}
+function buildSessionCookieHeader(cookieName, token, ttlMs, isHttps) {
+  const maxAgeSec = Math.max(0, Math.floor(ttlMs / 1e3));
+  const encoded = encodeURIComponent(token);
+  if (isHttps) {
+    return `${cookieName}=${encoded}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAgeSec}`;
+  }
+  return `${cookieName}=${encoded}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`;
+}
+function buildClearSessionCookieHeader(cookieName, isHttps) {
+  if (isHttps) {
+    return `${cookieName}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`;
+  }
+  return `${cookieName}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
+}
+
+// server.ts
+var PORT = Number(process.env.PORT || 3e3);
+var DATA_DIR = path.resolve(process.cwd(), "data");
+var DB_FILE = path.join(DATA_DIR, "asterisk-db.json");
+var SESSION_COOKIE = "asterisk_session";
+var SESSION_TTL_MS = 1e3 * 60 * 60 * 24 * 30;
 function ensureDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(DB_FILE)) {
@@ -91,18 +119,13 @@ function parseCookies(cookieHeader) {
   }
   return out;
 }
-function setSessionCookie(res, token) {
-  const maxAgeSec = Math.floor(SESSION_TTL_MS / 1e3);
-  res.setHeader(
-    "Set-Cookie",
-    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAgeSec}`
-  );
+function setSessionCookie(req, res, token) {
+  const isHttps = isSecureHttpRequest(req.secure, req.headers["x-forwarded-proto"]);
+  res.setHeader("Set-Cookie", buildSessionCookieHeader(SESSION_COOKIE, token, SESSION_TTL_MS, isHttps));
 }
-function clearSessionCookie(res) {
-  res.setHeader(
-    "Set-Cookie",
-    `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`
-  );
+function clearSessionCookie(req, res) {
+  const isHttps = isSecureHttpRequest(req.secure, req.headers["x-forwarded-proto"]);
+  res.setHeader("Set-Cookie", buildClearSessionCookieHeader(SESSION_COOKIE, isHttps));
 }
 function extractToken(req) {
   const auth = req.headers.authorization;
@@ -233,7 +256,7 @@ async function startServer() {
       expiresAt: Date.now() + SESSION_TTL_MS
     });
     saveDb(db);
-    setSessionCookie(res, token);
+    setSessionCookie(req, res, token);
     res.status(201).json({ token, user: sanitizeUser(newUser) });
   });
   app.post("/api/auth/login", (req, res) => {
@@ -258,7 +281,7 @@ async function startServer() {
       expiresAt: Date.now() + SESSION_TTL_MS
     });
     saveDb(db);
-    setSessionCookie(res, token);
+    setSessionCookie(req, res, token);
     res.json({ token, user: sanitizeUser(user) });
   });
   app.post("/api/auth/logout", (req, res) => {
@@ -269,7 +292,7 @@ async function startServer() {
       db.sessions = db.sessions.filter((s) => s.tokenHash !== targetHash);
       saveDb(db);
     }
-    clearSessionCookie(res);
+    clearSessionCookie(req, res);
     res.json({ ok: true });
   });
   app.get("/api/auth/me", (req, res) => {
@@ -326,7 +349,7 @@ async function startServer() {
     const db = req.db;
     const body = req.body;
     const itemId = String(body.itemId || "").trim();
-    const serverPrice = ESHOP_PRICE_TABLE.get(itemId);
+    const serverPrice = ESHOP_PRICE_MAP.get(itemId);
     if (serverPrice === void 0) {
       res.status(404).json({ error: "eShop item not found." });
       return;

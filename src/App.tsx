@@ -36,6 +36,7 @@ import {
 } from './data/defaults';
 import { OS_RELEASE, formatOsVersionLabel, resolveActiveOsRelease } from './data/osRelease';
 import {
+  ApiError,
   apiListAccounts,
   apiLogin,
   apiLogout,
@@ -44,6 +45,7 @@ import {
   apiRegister,
   apiRewardGame,
   apiSyncUser,
+  setAuthToken,
   type ServerAccountSummary,
 } from './utils/api';
 import {
@@ -135,6 +137,7 @@ export default function App() {
   const [screen, setScreen] = useState<ScreenState>({ type: 'loading' });
   const [user, setUser] = useState<UserRecord>(buildGuestUser);
   const [isGuest, setIsGuest] = useState(true);
+  const [hasServerSession, setHasServerSession] = useState(false);
   const [savedServerAccounts, setSavedServerAccounts] = useState<ServerAccountSummary[]>([]);
   const [indexedAccounts, setIndexedAccounts] = useState<UserRecord[]>([]);
   const [page, setPage] = useState(0);
@@ -260,6 +263,7 @@ export default function App() {
         const normalized = normalizeUser(serverMe);
         setUser(normalized);
         setIsGuest(false);
+        setHasServerSession(true);
         await saveUserToIndexedDb(normalized);
         setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
         return;
@@ -269,6 +273,7 @@ export default function App() {
         const guest = idbLast ? normalizeUser(idbLast) : buildGuestUser();
         setUser(guest);
         setIsGuest(guest.id === 'guest-local');
+        setHasServerSession(false);
         setScreen({ type: 'home' });
         return;
       }
@@ -277,10 +282,12 @@ export default function App() {
         const normalized = normalizeUser(idbLast);
         setUser(normalized);
         setIsGuest(false);
+        setHasServerSession(false);
         setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
         return;
       }
 
+      setHasServerSession(false);
       setScreen({ type: 'auth' });
     };
     void boot();
@@ -293,7 +300,7 @@ export default function App() {
     (next: UserRecord, immediateServer = false) => {
       setUser(next);
       void saveUserToIndexedDb(next);
-      if (isGuest || next.id === 'guest-local') return;
+      if (!hasServerSession || isGuest || next.id === 'guest-local') return;
 
       const push = () => {
         void apiSyncUser({
@@ -305,7 +312,12 @@ export default function App() {
           channels: next.channels,
           installedAsters: next.installedAsters,
           notes: next.notes,
-        }).catch(() => {});
+        }).catch((err) => {
+          if (err instanceof ApiError && err.status === 401) {
+            setHasServerSession(false);
+            setAuthToken(null);
+          }
+        });
       };
 
       if (syncTimerRef.current) {
@@ -317,7 +329,7 @@ export default function App() {
         syncTimerRef.current = window.setTimeout(push, 450);
       }
     },
-    [isGuest],
+    [hasServerSession, isGuest],
   );
 
   // Auth handlers
@@ -344,6 +356,7 @@ export default function App() {
     const normalized = normalizeUser(res.user);
     setUser(normalized);
     setIsGuest(false);
+    setHasServerSession(true);
     await saveUserToIndexedDb(normalized);
     // Launch Asty Setup right after account creation!
     setScreen({ type: 'onboarding' });
@@ -354,6 +367,7 @@ export default function App() {
     const normalized = normalizeUser(res.user);
     setUser(normalized);
     setIsGuest(false);
+    setHasServerSession(true);
     await saveUserToIndexedDb(normalized);
     setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
   };
@@ -362,6 +376,7 @@ export default function App() {
     const normalized = normalizeUser(acc);
     setUser(normalized);
     setIsGuest(normalized.id === 'guest-local');
+    setHasServerSession(false);
     setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
   };
 
@@ -369,6 +384,7 @@ export default function App() {
     const guest = buildGuestUser();
     setUser(guest);
     setIsGuest(true);
+    setHasServerSession(false);
     setScreen({ type: 'home' });
   };
 
@@ -383,6 +399,7 @@ export default function App() {
     setSavedServerAccounts(serverList);
     setIndexedAccounts(idbList);
     setIsGuest(true);
+    setHasServerSession(false);
     setPreviewChannel(null);
     setScreen({ type: 'auth' });
   };
@@ -565,13 +582,21 @@ export default function App() {
       iconName: item.iconName,
     };
 
-    if (!isGuest && user.id !== 'guest-local') {
-      const updated = await apiPurchaseEshopItem({ itemId: item.id, archive, channel });
-      const normalized = normalizeUser(updated);
-      setUser(normalized);
-      void saveUserToIndexedDb(normalized);
-      void saveAsterArchiveToIndexedDb(normalized.id, archive);
-      return;
+    if (hasServerSession && !isGuest && user.id !== 'guest-local') {
+      try {
+        const updated = await apiPurchaseEshopItem({ itemId: item.id, archive, channel });
+        const normalized = normalizeUser(updated);
+        setUser(normalized);
+        void saveUserToIndexedDb(normalized);
+        void saveAsterArchiveToIndexedDb(normalized.id, archive);
+        return;
+      } catch (err) {
+        if (!(err instanceof ApiError) || err.status !== 401) {
+          throw err;
+        }
+        setHasServerSession(false);
+        setAuthToken(null);
+      }
     }
 
     if (!user.ownedEshopIds.includes(item.id)) {
@@ -599,14 +624,27 @@ export default function App() {
   };
 
   const handleBankGameReward = (coinsEarned: number, score: number) => {
-    if (!isGuest && user.id !== 'guest-local') {
+    if (hasServerSession && !isGuest && user.id !== 'guest-local') {
       void apiRewardGame({ coinsEarned, score })
         .then((res) => {
           const normalized = normalizeUser(res.user);
           setUser(normalized);
           void saveUserToIndexedDb(normalized);
         })
-        .catch(() => {});
+        .catch((err) => {
+          if (err instanceof ApiError && err.status === 401) {
+            setHasServerSession(false);
+            setAuthToken(null);
+            const nextUser: UserRecord = {
+              ...user,
+              coins: user.coins + coinsEarned,
+              highScore: Math.max(user.highScore, score),
+              updatedAt: new Date().toISOString(),
+            };
+            setUser(nextUser);
+            void saveUserToIndexedDb(nextUser);
+          }
+        });
     } else {
       persistUser({
         ...user,

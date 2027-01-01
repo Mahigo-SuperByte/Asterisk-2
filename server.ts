@@ -3,6 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
+import { ESHOP_PRICE_MAP } from './src/data/eshopPrices';
+import {
+  buildClearSessionCookieHeader,
+  buildSessionCookieHeader,
+  isSecureHttpRequest,
+} from './src/utils/sessionCookie';
 
 interface StoredUser {
   id: string;
@@ -40,16 +46,6 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'asterisk-db.json');
 const SESSION_COOKIE = 'asterisk_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
-
-const ESHOP_PRICE_TABLE = new Map<string, number>([
-  ['tangy-snake', 200],
-  ['orbit-dodge', 250],
-  ['mosambi-synth', 300],
-  ['pomodoro-press', 150],
-  ['habit-grove', 0],
-  ['contrast-lab', 120],
-  ['unit-converter', 0],
-]);
 
 function ensureDb(): DatabaseSchema {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -131,19 +127,14 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
   return out;
 }
 
-function setSessionCookie(res: Response, token: string): void {
-  const maxAgeSec = Math.floor(SESSION_TTL_MS / 1000);
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAgeSec}`,
-  );
+function setSessionCookie(req: Request, res: Response, token: string): void {
+  const isHttps = isSecureHttpRequest(req.secure, req.headers['x-forwarded-proto']);
+  res.setHeader('Set-Cookie', buildSessionCookieHeader(SESSION_COOKIE, token, SESSION_TTL_MS, isHttps));
 }
 
-function clearSessionCookie(res: Response): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`,
-  );
+function clearSessionCookie(req: Request, res: Response): void {
+  const isHttps = isSecureHttpRequest(req.secure, req.headers['x-forwarded-proto']);
+  res.setHeader('Set-Cookie', buildClearSessionCookieHeader(SESSION_COOKIE, isHttps));
 }
 
 function extractToken(req: Request): { token: string | null; viaCookie: boolean } {
@@ -311,7 +302,7 @@ async function startServer(): Promise<void> {
       expiresAt: Date.now() + SESSION_TTL_MS,
     });
     saveDb(db);
-    setSessionCookie(res, token);
+    setSessionCookie(req, res, token);
     res.status(201).json({ token, user: sanitizeUser(newUser) });
   });
 
@@ -340,7 +331,7 @@ async function startServer(): Promise<void> {
       expiresAt: Date.now() + SESSION_TTL_MS,
     });
     saveDb(db);
-    setSessionCookie(res, token);
+    setSessionCookie(req, res, token);
     res.json({ token, user: sanitizeUser(user) });
   });
 
@@ -352,7 +343,7 @@ async function startServer(): Promise<void> {
       db.sessions = db.sessions.filter((s) => s.tokenHash !== targetHash);
       saveDb(db);
     }
-    clearSessionCookie(res);
+    clearSessionCookie(req, res);
     res.json({ ok: true });
   });
 
@@ -422,7 +413,7 @@ async function startServer(): Promise<void> {
     const db = req.db!;
     const body = req.body as { itemId?: string; archive?: unknown; channel?: unknown };
     const itemId = String(body.itemId || '').trim();
-    const serverPrice = ESHOP_PRICE_TABLE.get(itemId);
+    const serverPrice = ESHOP_PRICE_MAP.get(itemId);
 
     if (serverPrice === undefined) {
       res.status(404).json({ error: 'eShop item not found.' });

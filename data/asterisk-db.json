@@ -250,6 +250,388 @@
           "updatedAt": "2027-01-01T11:43:32.019Z"
         }
       ]
+    },
+    {
+      "id": "1668a335-d56e-4997-97a3-4b9ddccdc159",
+      "username": "localbuyer_311395",
+      "displayName": "Local Buyer",
+      "passwordSalt": "1df1f7a32c31e10fd545e219b50c9b41",
+      "passwordHash": "737421a40065511d2acf388d20390ec938345696ec50896c3ac8904b68416e87f8ccc667af9ddb66774867e430e12f7ccb80796409dedcecc4a69475767d9684",
+      "coins": 1500,
+      "highScore": 0,
+      "setupCompleted": true,
+      "createdAt": "2027-01-01T15:45:11.551Z",
+      "updatedAt": "2027-01-01T15:45:12.102Z",
+      "branding": {
+        "handle": "@localbuyer_311395",
+        "bio": "Creator on Asterisk 2: Star.",
+        "website": "",
+        "location": "Star OS",
+        "role": "Creator",
+        "favoriteCitrus": "Orange"
+      },
+      "asty": {
+        "name": "Asty",
+        "bodyColor": "#FF6B1A",
+        "faceColor": "#141619",
+        "outlineColor": "#141619",
+        "bgColor": "#FFF4D8",
+        "accessory": "asterisk",
+        "accessoryColor": "#141619",
+        "secondaryAccessoryColor": "#F4D03F",
+        "eyeStyle": "classic",
+        "eyeSpacing": 1,
+        "smirkTilt": 0.95,
+        "blush": true,
+        "cornerRadius": 26,
+        "showAsteriskPin": true
+      },
+      "preferences": {
+        "theme": "citrus-daylight",
+        "musicEnabled": true,
+        "musicVolume": 0.35,
+        "sfxEnabled": true,
+        "sfxVolume": 0.55,
+        "musicTrack": "citrus-wii",
+        "customCursor": true,
+        "cursorStyle": "citrus-reticle",
+        "cursorScale": 1,
+        "reduceMotion": false
+      },
+      "channels": [],
+      "ownedEshopIds": [],
+      "installedAsters": [],
+      "notes": []
+    },
+    {
+      "id": "75f4b514-5811-4a91-9ef5-9df0d322e7b4",
+      "username": "localbuyer_325893",
+      "displayName": "Local Buyer",
+      "passwordSalt": "f3a394d80241a467044e458c091261fa",
+      "passwordHash": "a0d79c9a0b7a52f594301e73b5f93d5f213e9389178d957f9d2c02411f1e30ca37d85c0f0f93135784bdadb273eff3d55f798bcb20b0cca75fd04694f1d4b8f4",
+      "coins": 1500,
+      "highScore": 0,
+      "setupCompleted": true,
+      "createdAt": "2027-01-01T15:45:26.062Z",
+      "updatedAt": "2027-01-01T15:45:26.654Z",
+      "branding": {
+        "handle": "@localbuyer_325893",
+        "bio": "Creator on Asterisk 2: Star.",
+        "website": "",
+        "location": "Star OS",
+        "role": "Creator",
+        "favoriteCitrus": "Orange"
+      },
+      "asty": {
+        "name": "Asty",
+        "bodyColor": "#FF6B1A",
+        "faceColor": "#141619",
+        "outlineColor": "#141619",
+        "bgColor": "#FFF4D8",
+        "accessory": "asterisk",
+        "accessoryColor": "#141619",
+        "secondaryAccessoryColor": "#F4D03F",
+        "eyeStyle": "classic",
+        "eyeSpacing": 1,
+        "smirkTilt": 0.95,
+        "blush": true,
+        "cornerRadius": 26,
+        "showAsteriskPin": true
+      },
+      "preferences": {
+        "theme": "citrus-daylight",
+        "musicEnabled": true,
+        "musicVolume": 0.35,
+        "sfxEnabled": true,
+        "sfxVolume": 0.55,
+        "musicTrack": "citrus-wii",
+        "customCursor": true,
+        "cursorStyle": "citrus-reticle",
+        "cursorScale": 1,
+        "reduceMotion": false
+      },
+      "channels": [],
+      "ownedEshopIds": [],
+      "installedAsters": [],
+      "notes": []
+    },
+    {
+      "id": "44dbea20-fdd8-4ce5-9b6a-bd7f56f27b57",
+      "username": "localbuyer_364787",
+      "displayName": "Local Buyer",
+      "passwordSalt": "95b88610e6538a12a54f2766b96183a8",
+      "passwordHash": "0b1c5146bdeaa6c7aeb664d5b8c567116be992e1df672ed8a3bcd506cf82ab9752fb172a9666aeb05bd366743fac09bafd16382acbc34d24d53ddfde88b50930",
+      "coins": 1300,
+      "highScore": 0,
+      "setupCompleted": true,
+      "createdAt": "2027-01-01T15:46:04.912Z",
+      "updatedAt": "2027-01-01T15:46:13.159Z",
+      "branding": {
+        "handle": "@localbuyer_364787",
+        "bio": "Creator on Asterisk 2: Star.",
+        "website": "",
+        "location": "Star OS",
+        "role": "Creator",
+        "favoriteCitrus": "Orange"
+      },
+      "asty": {
+        "name": "Asty",
+        "bodyColor": "#FF6B1A",
+        "faceColor": "#141619",
+        "outlineColor": "#141619",
+        "bgColor": "#FFF4D8",
+        "accessory": "asterisk",
+        "accessoryColor": "#141619",
+        "secondaryAccessoryColor": "#F4D03F",
+        "eyeStyle": "classic",
+        "eyeSpacing": 1,
+        "smirkTilt": 0.95,
+        "blush": true,
+        "cornerRadius": 26,
+        "showAsteriskPin": true
+      },
+      "preferences": {
+        "theme": "citrus-daylight",
+        "musicEnabled": true,
+        "musicVolume": 0.35,
+        "sfxEnabled": true,
+        "sfxVolume": 0.55,
+        "musicTrack": "citrus-wii",
+        "customCursor": true,
+        "cursorStyle": "citrus-reticle",
+        "cursorScale": 1,
+        "reduceMotion": false
+      },
+      "channels": [
+        {
+          "id": "aster-tangy-snake",
+          "title": "Tangy Snake",
+          "subtitle": "game · .ast",
+          "kind": "aster",
+          "category": "game",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#9FD33C",
+          "page": 0,
+          "order": 0,
+          "asterId": "tangy-snake",
+          "artworkUrl": "/src/assets/images/game_backdrop_meadow_1798803482629.jpg",
+          "iconName": "gamepad"
+        },
+        {
+          "id": "aster-asty-photo-booth",
+          "title": "Asty Photo Booth",
+          "subtitle": "app · .ast",
+          "kind": "aster",
+          "category": "app",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#F4D03F",
+          "page": 0,
+          "order": 1,
+          "asterId": "asty-photo-booth",
+          "artworkUrl": "/src/assets/images/channel_art_sketch_1798803484767.jpg",
+          "iconName": "camera"
+        }
+      ],
+      "ownedEshopIds": [
+        "tangy-snake",
+        "asty-photo-booth"
+      ],
+      "installedAsters": [
+        {
+          "format": "ASTER-AST/1.0",
+          "metadata": {
+            "id": "tangy-snake",
+            "title": "Tangy Snake",
+            "version": "1.4.0",
+            "author": "Citrus Play Lab",
+            "category": "game",
+            "accent": "#FF6B1A",
+            "icon": "gamepad",
+            "permissions": [
+              "sandbox-scripts"
+            ],
+            "description": "Glide smoothly through a matte-carbon arena harvesting bright mosambi slices.",
+            "price": 200,
+            "createdAt": "2027-01-01T15:46:13.041Z"
+          },
+          "amdRaw": "# AsterMetadata (.amd) v1\n@id: tangy-snake\n@title: Tangy Snake\n@version: 1.4.0\n@author: Citrus Play Lab\n@category: game\n@accent: #FF6B1A\n@icon: gamepad\n@permissions: sandbox-scripts\n@description: Glide smoothly through a matte-carbon arena harvesting bright mosambi slices.\n@price: 200\n@createdAt: 2027-01-01T15:46:13.041Z",
+          "entry": "index.html",
+          "data": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Tangy Snake</title>\n<style>\n  * { box-sizing: border-box; }\n  html, body { margin: 0; height: 100%; background: #121417; color: #f6f7f2; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: hidden; }\n  .bar { display: flex; gap: 18px; align-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }\n  .score { color: #f4d03f; font-size: 20px; }\n  canvas { border-radius: 18px; background: #1b1f25; border: 2px solid #ff6b1a; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }\n  button { background: #ff6b1a; color: #111315; border: 0; border-radius: 12px; padding: 8px 18px; font-weight: 800; cursor: pointer; }\n  small { color: #9ea6b2; }\n</style>\n</head>\n<body>\n  <div class=\"bar\">\n    <span>Tangy Snake</span>\n    <span class=\"score\" id=\"score\">Score: 0</span>\n    <button id=\"restart\">Restart</button>\n  </div>\n  <canvas id=\"c\" width=\"380\" height=\"380\"></canvas>\n  <small>Use Arrow keys or WASD to glide and collect mosambi slices.</small>\n<script>\nconst c = document.getElementById('c');\nconst ctx = c.getContext('2d');\nconst scoreEl = document.getElementById('score');\nconst size = 20, cells = 19;\nlet snake, dir, nextDir, food, score, alive, timer;\nfunction reset() {\n  snake = [{x: 9, y: 9}, {x: 8, y: 9}, {x: 7, y: 9}];\n  dir = {x: 1, y: 0}; nextDir = {x: 1, y: 0};\n  score = 0; alive = true;\n  placeFood();\n  scoreEl.textContent = 'Score: 0';\n  clearInterval(timer);\n  timer = setInterval(tick, 115);\n  draw();\n}\nfunction placeFood() {\n  food = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };\n  if (snake.some(s => s.x === food.x && s.y === food.y)) placeFood();\n}\nfunction tick() {\n  if (!alive) return;\n  dir = nextDir;\n  const head = { x: (snake[0].x + dir.x + cells) % cells, y: (snake[0].y + dir.y + cells) % cells };\n  if (snake.some(s => s.x === head.x && s.y === head.y)) { alive = false; draw(); return; }\n  snake.unshift(head);\n  if (head.x === food.x && head.y === food.y) {\n    score += 10;\n    scoreEl.textContent = 'Score: ' + score;\n    placeFood();\n  } else snake.pop();\n  draw();\n}\nfunction draw() {\n  ctx.fillStyle = '#1b1f25'; ctx.fillRect(0, 0, c.width, c.height);\n  ctx.fillStyle = '#232830';\n  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) if ((x + y) % 2 === 0) ctx.fillRect(x * size, y * size, size, size);\n  ctx.fillStyle = '#9fd33c';\n  ctx.beginPath(); ctx.arc(food.x * size + 10, food.y * size + 10, 7.5, 0, Math.PI * 2); ctx.fill();\n  ctx.fillStyle = '#f4d03f';\n  ctx.beginPath(); ctx.arc(food.x * size + 10, food.y * size + 10, 4, 0, Math.PI * 2); ctx.fill();\n  snake.forEach((seg, i) => {\n    ctx.fillStyle = i === 0 ? '#ff6b1a' : (i % 2 === 0 ? '#f4d03f' : '#ff944d');\n    ctx.beginPath(); ctx.roundRect(seg.x * size + 1.5, seg.y * size + 1.5, size - 3, size - 3, 6); ctx.fill();\n  });\n  if (!alive) {\n    ctx.fillStyle = 'rgba(18,20,23,0.78)'; ctx.fillRect(0, 0, c.width, c.height);\n    ctx.fillStyle = '#f6f7f2'; ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';\n    ctx.fillText('Run Complete!', 190, 180);\n    ctx.fillStyle = '#f4d03f'; ctx.font = 'bold 18px system-ui';\n    ctx.fillText('Final Score: ' + score, 190, 212);\n  }\n}\nwindow.addEventListener('keydown', e => {\n  const k = e.key.toLowerCase();\n  if ((k === 'arrowup' || k === 'w') && dir.y === 0) nextDir = {x: 0, y: -1};\n  if ((k === 'arrowdown' || k === 's') && dir.y === 0) nextDir = {x: 0, y: 1};\n  if ((k === 'arrowleft' || k === 'a') && dir.x === 0) nextDir = {x: -1, y: 0};\n  if ((k === 'arrowright' || k === 'd') && dir.x === 0) nextDir = {x: 1, y: 0};\n});\ndocument.getElementById('restart').onclick = reset;\nreset();\n</script>\n</body>\n</html>",
+          "checksum": "ast-8b062b56276bb595",
+          "installedAt": "2027-01-01T15:46:13.042Z",
+          "source": "eshop"
+        },
+        {
+          "format": "ASTER-AST/1.0",
+          "metadata": {
+            "id": "asty-photo-booth",
+            "title": "Asty Photo Booth",
+            "version": "1.0.0",
+            "author": "Asterisk Team",
+            "category": "app",
+            "accent": "#FF6B1A",
+            "icon": "camera",
+            "permissions": [
+              "sandbox-scripts"
+            ],
+            "modules": [
+              "import-asty",
+              "theme-sync",
+              "audio-fx",
+              "app-memory"
+            ],
+            "description": "Pose your active Asty with backdrops, frames, stickers, 3s timer, and PNG export.",
+            "price": 0,
+            "createdAt": "2027-01-01T15:46:13.154Z"
+          },
+          "amdRaw": "# AsterMetadata (.amd) v1\n@id: asty-photo-booth\n@title: Asty Photo Booth\n@version: 1.0.0\n@author: Asterisk Team\n@category: app\n@accent: #FF6B1A\n@icon: camera\n@permissions: sandbox-scripts\n@modules: import-asty, theme-sync, audio-fx, app-memory\n@description: Pose your active Asty with backdrops, frames, stickers, 3s timer, and PNG export.\n@price: 0\n@createdAt: 2027-01-01T15:46:13.154Z",
+          "entry": "index.html",
+          "data": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Asty Photo Booth</title>\n<style>\n  * { box-sizing: border-box; }\n  :root {\n    --aster-bg: #f4f6ee;\n    --aster-surface: #ffffff;\n    --aster-ink: #121417;\n    --aster-muted: #58606a;\n    --aster-accent: #ff6b1a;\n  }\n  html, body { margin: 0; min-height: 100%; background: var(--aster-bg); color: var(--aster-ink); font-family: system-ui, -apple-system, sans-serif; }\n  .wrap { max-width: 960px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 18px; }\n  @media (max-width: 780px) { .wrap { grid-template-columns: 1fr; } }\n  .panel { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 24px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.08); }\n  .stage { position: relative; border-radius: 18px; overflow: hidden; }\n  canvas { display: block; width: 100%; height: auto; border-radius: 16px; }\n  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }\n  .flash.on { opacity: 0.92; }\n  .countdown { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); color: #fff; font-size: 68px; font-weight: 900; }\n  .countdown.show { display: flex; }\n  .controls { display: flex; flex-direction: column; gap: 14px; }\n  .lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aster-muted); margin-bottom: 6px; }\n  .row { display: flex; flex-wrap: wrap; gap: 6px; }\n  .chip { border: 1px solid rgba(128,128,128,0.22); background: var(--aster-bg); color: var(--aster-ink); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }\n  .chip.active { background: var(--aster-accent); color: #fff; border-color: var(--aster-accent); }\n  input[type=text] { width: 100%; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--aster-bg); color: var(--aster-ink); padding: 9px 12px; font-size: 13px; font-weight: 600; outline: none; }\n  .actions { display: flex; gap: 8px; margin-top: 12px; }\n  .btn { border: 0; border-radius: 14px; padding: 11px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }\n  .btn.primary { flex: 1; background: var(--aster-accent); color: #fff; }\n  .btn.dark { background: #141619; color: #f4d03f; }\n  .btn.ghost { background: var(--aster-bg); color: var(--aster-ink); border: 1px solid rgba(128,128,128,0.22); }\n  .roll { max-width: 960px; margin: 0 auto 20px; padding: 0 20px; }\n  .roll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-top: 10px; }\n  .shot { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 16px; padding: 8px; }\n  .shot img { width: 100%; border-radius: 10px; display: block; }\n  .shot-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--aster-muted); }\n  .shot-bar button { border: 0; background: transparent; color: var(--aster-accent); font-weight: 800; cursor: pointer; font-size: 11px; }\n</style>\n</head>\n<body>\n  <div class=\"wrap\">\n    <div class=\"panel\">\n      <div class=\"stage\">\n        <canvas id=\"cv\" width=\"760\" height=\"540\"></canvas>\n        <div class=\"flash\" id=\"flash\"></div>\n        <div class=\"countdown\" id=\"cd\">3</div>\n      </div>\n      <div class=\"actions\">\n        <button class=\"btn primary\" id=\"snap\">Snap Photo</button>\n        <button class=\"btn dark\" id=\"timer\">3s Timer</button>\n        <button class=\"btn ghost\" id=\"dl\">PNG</button>\n      </div>\n    </div>\n    <div class=\"panel controls\">\n      <div>\n        <div class=\"lbl\">Backdrop Scene</div>\n        <div class=\"row\" id=\"bgs\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Asty Pose</div>\n        <div class=\"row\" id=\"poses\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Photo Frame</div>\n        <div class=\"row\" id=\"frames\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Stickers</div>\n        <div class=\"row\" id=\"stickers\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Caption</div>\n        <input id=\"cap\" type=\"text\" maxlength=\"38\" value=\"Asty · Star OS\" />\n      </div>\n    </div>\n  </div>\n  <div class=\"roll\">\n    <div class=\"panel\">\n      <div style=\"display:flex;justify-content:space-between;align-items:center;\">\n        <strong id=\"rollTitle\">Photo Roll (0)</strong>\n        <span style=\"font-size:12px;color:var(--aster-muted);\">Powered by Aster SDK</span>\n      </div>\n      <div class=\"roll-grid\" id=\"rollGrid\"></div>\n    </div>\n  </div>\n<script>\nconst BGS = [\n  ['citrus', 'Citrus Burst'],\n  ['star', 'Star Plaza'],\n  ['meadow', 'Mosambi Meadow'],\n  ['carbon', 'Carbon Studio'],\n  ['cream', 'Cream Polka'],\n];\nconst POSES = [\n  ['classic', 'Classic'],\n  ['cheer', 'Big Cheer'],\n  ['tilt', 'Cool Tilt'],\n  ['wink', 'Starry Wink'],\n];\nconst FRAMES = [\n  ['polaroid', 'Polaroid'],\n  ['star-card', 'Star Card'],\n  ['full', 'Full Frame'],\n];\nconst STICKERS = [\n  ['stars', '4-Point Stars'],\n  ['badge2', 'Badge 2'],\n  ['slices', 'Citrus Slices'],\n  ['hearts', 'Blush Hearts'],\n];\nlet state = { bg: 'citrus', pose: 'classic', frame: 'polaroid', stickers: new Set(['stars', 'badge2']), cap: 'Asty · Star OS' };\nlet asty = (window.AsterSDK && AsterSDK.asty.get()) || null;\nlet astyImg = null;\nlet shots = [];\n\nfunction refreshAstyImg() {\n  if (!window.AsterSDK) { draw(); return; }\n  const a = Object.assign({}, asty || AsterSDK.asty.get() || {});\n  if (state.pose === 'wink') a.eyeStyle = 'wink';\n  if (state.pose === 'cheer') { a.eyeStyle = 'playful'; a.smirkTilt = 1.3; }\n  const svg = AsterSDK.asty.renderSvg(a, 320, { showBackground: false });\n  const img = new Image();\n  img.onload = () => { astyImg = img; draw(); };\n  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);\n}\n\nfunction drawFourStar(ctx, x, y, r, color) {\n  ctx.save(); ctx.translate(x, y); ctx.fillStyle = color;\n  ctx.beginPath();\n  for (let i = 0; i < 8; i++) {\n    const rad = i % 2 === 0 ? r : r * 0.28;\n    const ang = (i * Math.PI) / 4;\n    if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);\n    else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);\n  }\n  ctx.closePath(); ctx.fill(); ctx.restore();\n}\n\nfunction draw() {\n  const cv = document.getElementById('cv');\n  const ctx = cv.getContext('2d');\n  const W = cv.width, H = cv.height;\n  ctx.clearRect(0, 0, W, H);\n  const pad = state.frame === 'full' ? 0 : 28;\n  const bot = state.frame === 'polaroid' ? 86 : state.frame === 'star-card' ? 68 : 0;\n  if (state.frame !== 'full') {\n    ctx.fillStyle = state.frame === 'star-card' ? '#141619' : '#FFFFFF';\n    ctx.fillRect(0, 0, W, H);\n  }\n  const ix = pad, iy = pad, iw = W - pad * 2, ih = H - pad - bot;\n  ctx.save();\n  ctx.beginPath();\n  ctx.roundRect(ix, iy, iw, ih, state.frame === 'full' ? 0 : 18);\n  ctx.clip();\n\n  if (state.bg === 'star') {\n    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);\n    g.addColorStop(0, '#141726'); g.addColorStop(1, '#262C47');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  } else if (state.bg === 'meadow') {\n    const g = ctx.createLinearGradient(ix, iy, ix, iy + ih);\n    g.addColorStop(0, '#E9F7D4'); g.addColorStop(1, '#9FD33C');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  } else if (state.bg === 'carbon') {\n    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);\n    g.addColorStop(0, '#111317'); g.addColorStop(1, '#232832');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  } else if (state.bg === 'cream') {\n    ctx.fillStyle = '#FFF7E2'; ctx.fillRect(ix, iy, iw, ih);\n    ctx.fillStyle = 'rgba(255,107,26,0.16)';\n    for (let px = ix + 34; px < ix + iw; px += 64) {\n      for (let py = iy + 34; py < iy + ih; py += 64) {\n        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();\n      }\n    }\n  } else {\n    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);\n    g.addColorStop(0, '#FFE3B3'); g.addColorStop(0.5, '#F4D03F'); g.addColorStop(1, '#FF6B1A');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  }\n\n  ctx.save();\n  ctx.translate(ix + iw / 2, iy + ih / 2 + (state.pose === 'cheer' ? -8 : 8));\n  if (state.pose === 'tilt') ctx.rotate(-0.12);\n  if (state.pose === 'cheer') { ctx.scale(1.1, 1.1); ctx.rotate(0.05); }\n  if (astyImg) ctx.drawImage(astyImg, -150, -150, 300, 300);\n  ctx.restore();\n\n  if (state.stickers.has('stars')) {\n    drawFourStar(ctx, ix + 64, iy + 68, 22, '#F4D03F');\n    drawFourStar(ctx, ix + iw - 68, iy + 78, 17, '#FFFFFF');\n  }\n  if (state.stickers.has('slices')) {\n    ctx.fillStyle = '#FF6B1A'; ctx.beginPath(); ctx.arc(ix + 70, iy + ih - 56, 22, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#9FD33C'; ctx.beginPath(); ctx.arc(ix + iw - 70, iy + 58, 18, 0, Math.PI * 2); ctx.fill();\n  }\n  if (state.stickers.has('badge2')) {\n    ctx.fillStyle = '#FF6B1A'; ctx.beginPath(); ctx.roundRect(ix + iw - 74, iy + ih - 72, 46, 46, 12); ctx.fill();\n    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';\n    ctx.fillText('2', ix + iw - 51, iy + ih - 48);\n  }\n  if (state.stickers.has('hearts')) {\n    ctx.fillStyle = '#FF4B6E'; ctx.font = '800 32px system-ui'; ctx.textAlign = 'center';\n    ctx.fillText('♥', ix + iw - 122, iy + 72);\n    ctx.fillText('♥', ix + 114, iy + ih - 52);\n  }\n  ctx.restore();\n\n  if (state.frame !== 'full') {\n    ctx.fillStyle = state.frame === 'star-card' ? '#FFFFFF' : '#121417';\n    ctx.font = '800 22px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';\n    ctx.fillText(state.cap || 'Asty · Star OS', ix + 6, H - bot / 2 + 12);\n    ctx.fillStyle = state.frame === 'star-card' ? '#F4D03F' : '#58606A';\n    ctx.font = '700 13px system-ui'; ctx.textAlign = 'right';\n    ctx.fillText('ASTERISK 2 · STAR', ix + iw - 6, H - bot / 2 + 12);\n  }\n}\n\nfunction renderButtons() {\n  const mk = (id, list, cur, onPick) => {\n    const el = document.getElementById(id); el.innerHTML = '';\n    list.forEach(([k, label]) => {\n      const b = document.createElement('button');\n      b.className = 'chip' + (cur === k || (cur && cur.has && cur.has(k)) ? ' active' : '');\n      b.textContent = label;\n      b.onclick = () => onPick(k);\n      el.appendChild(b);\n    });\n  };\n  mk('bgs', BGS, state.bg, (k) => { state.bg = k; renderButtons(); draw(); });\n  mk('poses', POSES, state.pose, (k) => { state.pose = k; renderButtons(); refreshAstyImg(); });\n  mk('frames', FRAMES, state.frame, (k) => { state.frame = k; renderButtons(); draw(); });\n  mk('stickers', STICKERS, state.stickers, (k) => {\n    if (state.stickers.has(k)) state.stickers.delete(k); else state.stickers.add(k);\n    renderButtons(); draw();\n  });\n}\n\nfunction renderRoll() {\n  document.getElementById('rollTitle').textContent = 'Photo Roll (' + shots.length + ')';\n  const grid = document.getElementById('rollGrid'); grid.innerHTML = '';\n  shots.forEach((s, idx) => {\n    const card = document.createElement('div'); card.className = 'shot';\n    const img = document.createElement('img'); img.src = s.url; img.alt = s.cap;\n    const bar = document.createElement('div'); bar.className = 'shot-bar';\n    const cap = document.createElement('span'); cap.textContent = s.cap;\n    const del = document.createElement('button'); del.textContent = 'Remove';\n    del.onclick = () => {\n      shots.splice(idx, 1);\n      if (window.AsterSDK) AsterSDK.memory.set('photos', shots);\n      renderRoll();\n    };\n    bar.append(cap, del); card.append(img, bar); grid.appendChild(card);\n  });\n}\n\nfunction snapNow() {\n  const fl = document.getElementById('flash'); fl.classList.add('on');\n  setTimeout(() => fl.classList.remove('on'), 180);\n  if (window.AsterSDK && AsterSDK.audio) AsterSDK.audio.playTone(880, 0.08, 'triangle');\n  if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Photo saved to Roll!');\n  const url = document.getElementById('cv').toDataURL('image/png');\n  shots.unshift({ url, cap: state.cap || 'Asty · Star OS' });\n  shots = shots.slice(0, 12);\n  if (window.AsterSDK && AsterSDK.memory) AsterSDK.memory.set('photos', shots);\n  renderRoll();\n}\n\ndocument.getElementById('snap').onclick = snapNow;\ndocument.getElementById('timer').onclick = () => {\n  const cd = document.getElementById('cd'); let n = 3; cd.textContent = '3'; cd.classList.add('show');\n  const iv = setInterval(() => {\n    n--;\n    if (n > 0) { cd.textContent = String(n); }\n    else { clearInterval(iv); cd.classList.remove('show'); snapNow(); }\n  }, 850);\n};\ndocument.getElementById('dl').onclick = () => {\n  const a = document.createElement('a'); a.download = 'asty-photo-booth.png';\n  a.href = document.getElementById('cv').toDataURL('image/png'); a.click();\n};\ndocument.getElementById('cap').oninput = (e) => { state.cap = e.target.value; draw(); };\n\nrenderButtons();\nrefreshAstyImg();\nrenderRoll();\nif (window.AsterSDK) {\n  if (AsterSDK.asty && AsterSDK.asty.onUpdate) {\n    AsterSDK.asty.onUpdate((next) => { asty = next; refreshAstyImg(); });\n  }\n  if (AsterSDK.memory && AsterSDK.memory.onSync) {\n    AsterSDK.memory.onSync((entries) => { if (Array.isArray(entries.photos)) { shots = entries.photos; renderRoll(); } });\n  }\n}\n</script>\n</body>\n</html>",
+          "checksum": "ast-519e4a1af76e7a0a",
+          "installedAt": "2027-01-01T15:46:13.154Z",
+          "source": "eshop"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "9f24a4a4-80f8-4390-8be0-4d2adef1919a",
+      "username": "localbuyer_389301",
+      "displayName": "Local Buyer",
+      "passwordSalt": "a6c86c000a8eeee40b80e52f913382ca",
+      "passwordHash": "5b5a42706cc8a18d48dd129f149521692b06cadc31519e49ba26ed6c5f67e33607092d147a8d863220c4bdf2e4d3eadfd9fbbb207aa8a9f1b46fb606c1a1b7b8",
+      "coins": 1300,
+      "highScore": 0,
+      "setupCompleted": true,
+      "createdAt": "2027-01-01T15:46:29.436Z",
+      "updatedAt": "2027-01-01T15:46:36.998Z",
+      "branding": {
+        "handle": "@localbuyer_389301",
+        "bio": "Creator on Asterisk 2: Star.",
+        "website": "",
+        "location": "Star OS",
+        "role": "Creator",
+        "favoriteCitrus": "Orange"
+      },
+      "asty": {
+        "name": "Asty",
+        "bodyColor": "#FF6B1A",
+        "faceColor": "#141619",
+        "outlineColor": "#141619",
+        "bgColor": "#FFF4D8",
+        "accessory": "asterisk",
+        "accessoryColor": "#141619",
+        "secondaryAccessoryColor": "#F4D03F",
+        "eyeStyle": "classic",
+        "eyeSpacing": 1,
+        "smirkTilt": 0.95,
+        "blush": true,
+        "cornerRadius": 26,
+        "showAsteriskPin": true
+      },
+      "preferences": {
+        "theme": "citrus-daylight",
+        "musicEnabled": true,
+        "musicVolume": 0.35,
+        "sfxEnabled": true,
+        "sfxVolume": 0.55,
+        "musicTrack": "citrus-wii",
+        "customCursor": true,
+        "cursorStyle": "citrus-reticle",
+        "cursorScale": 1,
+        "reduceMotion": false
+      },
+      "channels": [
+        {
+          "id": "aster-tangy-snake",
+          "title": "Tangy Snake",
+          "subtitle": "game · .ast",
+          "kind": "aster",
+          "category": "game",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#9FD33C",
+          "page": 0,
+          "order": 0,
+          "asterId": "tangy-snake",
+          "artworkUrl": "/src/assets/images/game_backdrop_meadow_1798803482629.jpg",
+          "iconName": "gamepad"
+        },
+        {
+          "id": "aster-asty-photo-booth",
+          "title": "Asty Photo Booth",
+          "subtitle": "app · .ast",
+          "kind": "aster",
+          "category": "app",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#F4D03F",
+          "page": 0,
+          "order": 1,
+          "asterId": "asty-photo-booth",
+          "artworkUrl": "/src/assets/images/channel_art_sketch_1798803484767.jpg",
+          "iconName": "camera"
+        }
+      ],
+      "ownedEshopIds": [
+        "tangy-snake",
+        "asty-photo-booth"
+      ],
+      "installedAsters": [
+        {
+          "format": "ASTER-AST/1.0",
+          "metadata": {
+            "id": "tangy-snake",
+            "title": "Tangy Snake",
+            "version": "1.4.0",
+            "author": "Citrus Play Lab",
+            "category": "game",
+            "accent": "#FF6B1A",
+            "icon": "gamepad",
+            "permissions": [
+              "sandbox-scripts"
+            ],
+            "description": "Glide smoothly through a matte-carbon arena harvesting bright mosambi slices.",
+            "price": 200,
+            "createdAt": "2027-01-01T15:46:36.888Z"
+          },
+          "amdRaw": "# AsterMetadata (.amd) v1\n@id: tangy-snake\n@title: Tangy Snake\n@version: 1.4.0\n@author: Citrus Play Lab\n@category: game\n@accent: #FF6B1A\n@icon: gamepad\n@permissions: sandbox-scripts\n@description: Glide smoothly through a matte-carbon arena harvesting bright mosambi slices.\n@price: 200\n@createdAt: 2027-01-01T15:46:36.888Z",
+          "entry": "index.html",
+          "data": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Tangy Snake</title>\n<style>\n  * { box-sizing: border-box; }\n  html, body { margin: 0; height: 100%; background: #121417; color: #f6f7f2; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: hidden; }\n  .bar { display: flex; gap: 18px; align-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }\n  .score { color: #f4d03f; font-size: 20px; }\n  canvas { border-radius: 18px; background: #1b1f25; border: 2px solid #ff6b1a; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }\n  button { background: #ff6b1a; color: #111315; border: 0; border-radius: 12px; padding: 8px 18px; font-weight: 800; cursor: pointer; }\n  small { color: #9ea6b2; }\n</style>\n</head>\n<body>\n  <div class=\"bar\">\n    <span>Tangy Snake</span>\n    <span class=\"score\" id=\"score\">Score: 0</span>\n    <button id=\"restart\">Restart</button>\n  </div>\n  <canvas id=\"c\" width=\"380\" height=\"380\"></canvas>\n  <small>Use Arrow keys or WASD to glide and collect mosambi slices.</small>\n<script>\nconst c = document.getElementById('c');\nconst ctx = c.getContext('2d');\nconst scoreEl = document.getElementById('score');\nconst size = 20, cells = 19;\nlet snake, dir, nextDir, food, score, alive, timer;\nfunction reset() {\n  snake = [{x: 9, y: 9}, {x: 8, y: 9}, {x: 7, y: 9}];\n  dir = {x: 1, y: 0}; nextDir = {x: 1, y: 0};\n  score = 0; alive = true;\n  placeFood();\n  scoreEl.textContent = 'Score: 0';\n  clearInterval(timer);\n  timer = setInterval(tick, 115);\n  draw();\n}\nfunction placeFood() {\n  food = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };\n  if (snake.some(s => s.x === food.x && s.y === food.y)) placeFood();\n}\nfunction tick() {\n  if (!alive) return;\n  dir = nextDir;\n  const head = { x: (snake[0].x + dir.x + cells) % cells, y: (snake[0].y + dir.y + cells) % cells };\n  if (snake.some(s => s.x === head.x && s.y === head.y)) { alive = false; draw(); return; }\n  snake.unshift(head);\n  if (head.x === food.x && head.y === food.y) {\n    score += 10;\n    scoreEl.textContent = 'Score: ' + score;\n    placeFood();\n  } else snake.pop();\n  draw();\n}\nfunction draw() {\n  ctx.fillStyle = '#1b1f25'; ctx.fillRect(0, 0, c.width, c.height);\n  ctx.fillStyle = '#232830';\n  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) if ((x + y) % 2 === 0) ctx.fillRect(x * size, y * size, size, size);\n  ctx.fillStyle = '#9fd33c';\n  ctx.beginPath(); ctx.arc(food.x * size + 10, food.y * size + 10, 7.5, 0, Math.PI * 2); ctx.fill();\n  ctx.fillStyle = '#f4d03f';\n  ctx.beginPath(); ctx.arc(food.x * size + 10, food.y * size + 10, 4, 0, Math.PI * 2); ctx.fill();\n  snake.forEach((seg, i) => {\n    ctx.fillStyle = i === 0 ? '#ff6b1a' : (i % 2 === 0 ? '#f4d03f' : '#ff944d');\n    ctx.beginPath(); ctx.roundRect(seg.x * size + 1.5, seg.y * size + 1.5, size - 3, size - 3, 6); ctx.fill();\n  });\n  if (!alive) {\n    ctx.fillStyle = 'rgba(18,20,23,0.78)'; ctx.fillRect(0, 0, c.width, c.height);\n    ctx.fillStyle = '#f6f7f2'; ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';\n    ctx.fillText('Run Complete!', 190, 180);\n    ctx.fillStyle = '#f4d03f'; ctx.font = 'bold 18px system-ui';\n    ctx.fillText('Final Score: ' + score, 190, 212);\n  }\n}\nwindow.addEventListener('keydown', e => {\n  const k = e.key.toLowerCase();\n  if ((k === 'arrowup' || k === 'w') && dir.y === 0) nextDir = {x: 0, y: -1};\n  if ((k === 'arrowdown' || k === 's') && dir.y === 0) nextDir = {x: 0, y: 1};\n  if ((k === 'arrowleft' || k === 'a') && dir.x === 0) nextDir = {x: -1, y: 0};\n  if ((k === 'arrowright' || k === 'd') && dir.x === 0) nextDir = {x: 1, y: 0};\n});\ndocument.getElementById('restart').onclick = reset;\nreset();\n</script>\n</body>\n</html>",
+          "checksum": "ast-8b062b56276bb595",
+          "installedAt": "2027-01-01T15:46:36.889Z",
+          "source": "eshop"
+        },
+        {
+          "format": "ASTER-AST/1.0",
+          "metadata": {
+            "id": "asty-photo-booth",
+            "title": "Asty Photo Booth",
+            "version": "1.0.0",
+            "author": "Asterisk Team",
+            "category": "app",
+            "accent": "#FF6B1A",
+            "icon": "camera",
+            "permissions": [
+              "sandbox-scripts"
+            ],
+            "modules": [
+              "import-asty",
+              "theme-sync",
+              "audio-fx",
+              "app-memory"
+            ],
+            "description": "Pose your active Asty with backdrops, frames, stickers, 3s timer, and PNG export.",
+            "price": 0,
+            "createdAt": "2027-01-01T15:46:36.994Z"
+          },
+          "amdRaw": "# AsterMetadata (.amd) v1\n@id: asty-photo-booth\n@title: Asty Photo Booth\n@version: 1.0.0\n@author: Asterisk Team\n@category: app\n@accent: #FF6B1A\n@icon: camera\n@permissions: sandbox-scripts\n@modules: import-asty, theme-sync, audio-fx, app-memory\n@description: Pose your active Asty with backdrops, frames, stickers, 3s timer, and PNG export.\n@price: 0\n@createdAt: 2027-01-01T15:46:36.994Z",
+          "entry": "index.html",
+          "data": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Asty Photo Booth</title>\n<style>\n  * { box-sizing: border-box; }\n  :root {\n    --aster-bg: #f4f6ee;\n    --aster-surface: #ffffff;\n    --aster-ink: #121417;\n    --aster-muted: #58606a;\n    --aster-accent: #ff6b1a;\n  }\n  html, body { margin: 0; min-height: 100%; background: var(--aster-bg); color: var(--aster-ink); font-family: system-ui, -apple-system, sans-serif; }\n  .wrap { max-width: 960px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 18px; }\n  @media (max-width: 780px) { .wrap { grid-template-columns: 1fr; } }\n  .panel { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 24px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.08); }\n  .stage { position: relative; border-radius: 18px; overflow: hidden; }\n  canvas { display: block; width: 100%; height: auto; border-radius: 16px; }\n  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }\n  .flash.on { opacity: 0.92; }\n  .countdown { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); color: #fff; font-size: 68px; font-weight: 900; }\n  .countdown.show { display: flex; }\n  .controls { display: flex; flex-direction: column; gap: 14px; }\n  .lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aster-muted); margin-bottom: 6px; }\n  .row { display: flex; flex-wrap: wrap; gap: 6px; }\n  .chip { border: 1px solid rgba(128,128,128,0.22); background: var(--aster-bg); color: var(--aster-ink); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }\n  .chip.active { background: var(--aster-accent); color: #fff; border-color: var(--aster-accent); }\n  input[type=text] { width: 100%; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--aster-bg); color: var(--aster-ink); padding: 9px 12px; font-size: 13px; font-weight: 600; outline: none; }\n  .actions { display: flex; gap: 8px; margin-top: 12px; }\n  .btn { border: 0; border-radius: 14px; padding: 11px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }\n  .btn.primary { flex: 1; background: var(--aster-accent); color: #fff; }\n  .btn.dark { background: #141619; color: #f4d03f; }\n  .btn.ghost { background: var(--aster-bg); color: var(--aster-ink); border: 1px solid rgba(128,128,128,0.22); }\n  .roll { max-width: 960px; margin: 0 auto 20px; padding: 0 20px; }\n  .roll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-top: 10px; }\n  .shot { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 16px; padding: 8px; }\n  .shot img { width: 100%; border-radius: 10px; display: block; }\n  .shot-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--aster-muted); }\n  .shot-bar button { border: 0; background: transparent; color: var(--aster-accent); font-weight: 800; cursor: pointer; font-size: 11px; }\n</style>\n</head>\n<body>\n  <div class=\"wrap\">\n    <div class=\"panel\">\n      <div class=\"stage\">\n        <canvas id=\"cv\" width=\"760\" height=\"540\"></canvas>\n        <div class=\"flash\" id=\"flash\"></div>\n        <div class=\"countdown\" id=\"cd\">3</div>\n      </div>\n      <div class=\"actions\">\n        <button class=\"btn primary\" id=\"snap\">Snap Photo</button>\n        <button class=\"btn dark\" id=\"timer\">3s Timer</button>\n        <button class=\"btn ghost\" id=\"dl\">PNG</button>\n      </div>\n    </div>\n    <div class=\"panel controls\">\n      <div>\n        <div class=\"lbl\">Backdrop Scene</div>\n        <div class=\"row\" id=\"bgs\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Asty Pose</div>\n        <div class=\"row\" id=\"poses\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Photo Frame</div>\n        <div class=\"row\" id=\"frames\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Stickers</div>\n        <div class=\"row\" id=\"stickers\"></div>\n      </div>\n      <div>\n        <div class=\"lbl\">Caption</div>\n        <input id=\"cap\" type=\"text\" maxlength=\"38\" value=\"Asty · Star OS\" />\n      </div>\n    </div>\n  </div>\n  <div class=\"roll\">\n    <div class=\"panel\">\n      <div style=\"display:flex;justify-content:space-between;align-items:center;\">\n        <strong id=\"rollTitle\">Photo Roll (0)</strong>\n        <span style=\"font-size:12px;color:var(--aster-muted);\">Powered by Aster SDK</span>\n      </div>\n      <div class=\"roll-grid\" id=\"rollGrid\"></div>\n    </div>\n  </div>\n<script>\nconst BGS = [\n  ['citrus', 'Citrus Burst'],\n  ['star', 'Star Plaza'],\n  ['meadow', 'Mosambi Meadow'],\n  ['carbon', 'Carbon Studio'],\n  ['cream', 'Cream Polka'],\n];\nconst POSES = [\n  ['classic', 'Classic'],\n  ['cheer', 'Big Cheer'],\n  ['tilt', 'Cool Tilt'],\n  ['wink', 'Starry Wink'],\n];\nconst FRAMES = [\n  ['polaroid', 'Polaroid'],\n  ['star-card', 'Star Card'],\n  ['full', 'Full Frame'],\n];\nconst STICKERS = [\n  ['stars', '4-Point Stars'],\n  ['badge2', 'Badge 2'],\n  ['slices', 'Citrus Slices'],\n  ['hearts', 'Blush Hearts'],\n];\nlet state = { bg: 'citrus', pose: 'classic', frame: 'polaroid', stickers: new Set(['stars', 'badge2']), cap: 'Asty · Star OS' };\nlet asty = (window.AsterSDK && AsterSDK.asty.get()) || null;\nlet astyImg = null;\nlet shots = [];\n\nfunction refreshAstyImg() {\n  if (!window.AsterSDK) { draw(); return; }\n  const a = Object.assign({}, asty || AsterSDK.asty.get() || {});\n  if (state.pose === 'wink') a.eyeStyle = 'wink';\n  if (state.pose === 'cheer') { a.eyeStyle = 'playful'; a.smirkTilt = 1.3; }\n  const svg = AsterSDK.asty.renderSvg(a, 320, { showBackground: false });\n  const img = new Image();\n  img.onload = () => { astyImg = img; draw(); };\n  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);\n}\n\nfunction drawFourStar(ctx, x, y, r, color) {\n  ctx.save(); ctx.translate(x, y); ctx.fillStyle = color;\n  ctx.beginPath();\n  for (let i = 0; i < 8; i++) {\n    const rad = i % 2 === 0 ? r : r * 0.28;\n    const ang = (i * Math.PI) / 4;\n    if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);\n    else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);\n  }\n  ctx.closePath(); ctx.fill(); ctx.restore();\n}\n\nfunction draw() {\n  const cv = document.getElementById('cv');\n  const ctx = cv.getContext('2d');\n  const W = cv.width, H = cv.height;\n  ctx.clearRect(0, 0, W, H);\n  const pad = state.frame === 'full' ? 0 : 28;\n  const bot = state.frame === 'polaroid' ? 86 : state.frame === 'star-card' ? 68 : 0;\n  if (state.frame !== 'full') {\n    ctx.fillStyle = state.frame === 'star-card' ? '#141619' : '#FFFFFF';\n    ctx.fillRect(0, 0, W, H);\n  }\n  const ix = pad, iy = pad, iw = W - pad * 2, ih = H - pad - bot;\n  ctx.save();\n  ctx.beginPath();\n  ctx.roundRect(ix, iy, iw, ih, state.frame === 'full' ? 0 : 18);\n  ctx.clip();\n\n  if (state.bg === 'star') {\n    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);\n    g.addColorStop(0, '#141726'); g.addColorStop(1, '#262C47');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  } else if (state.bg === 'meadow') {\n    const g = ctx.createLinearGradient(ix, iy, ix, iy + ih);\n    g.addColorStop(0, '#E9F7D4'); g.addColorStop(1, '#9FD33C');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  } else if (state.bg === 'carbon') {\n    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);\n    g.addColorStop(0, '#111317'); g.addColorStop(1, '#232832');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  } else if (state.bg === 'cream') {\n    ctx.fillStyle = '#FFF7E2'; ctx.fillRect(ix, iy, iw, ih);\n    ctx.fillStyle = 'rgba(255,107,26,0.16)';\n    for (let px = ix + 34; px < ix + iw; px += 64) {\n      for (let py = iy + 34; py < iy + ih; py += 64) {\n        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();\n      }\n    }\n  } else {\n    const g = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);\n    g.addColorStop(0, '#FFE3B3'); g.addColorStop(0.5, '#F4D03F'); g.addColorStop(1, '#FF6B1A');\n    ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);\n  }\n\n  ctx.save();\n  ctx.translate(ix + iw / 2, iy + ih / 2 + (state.pose === 'cheer' ? -8 : 8));\n  if (state.pose === 'tilt') ctx.rotate(-0.12);\n  if (state.pose === 'cheer') { ctx.scale(1.1, 1.1); ctx.rotate(0.05); }\n  if (astyImg) ctx.drawImage(astyImg, -150, -150, 300, 300);\n  ctx.restore();\n\n  if (state.stickers.has('stars')) {\n    drawFourStar(ctx, ix + 64, iy + 68, 22, '#F4D03F');\n    drawFourStar(ctx, ix + iw - 68, iy + 78, 17, '#FFFFFF');\n  }\n  if (state.stickers.has('slices')) {\n    ctx.fillStyle = '#FF6B1A'; ctx.beginPath(); ctx.arc(ix + 70, iy + ih - 56, 22, 0, Math.PI * 2); ctx.fill();\n    ctx.fillStyle = '#9FD33C'; ctx.beginPath(); ctx.arc(ix + iw - 70, iy + 58, 18, 0, Math.PI * 2); ctx.fill();\n  }\n  if (state.stickers.has('badge2')) {\n    ctx.fillStyle = '#FF6B1A'; ctx.beginPath(); ctx.roundRect(ix + iw - 74, iy + ih - 72, 46, 46, 12); ctx.fill();\n    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';\n    ctx.fillText('2', ix + iw - 51, iy + ih - 48);\n  }\n  if (state.stickers.has('hearts')) {\n    ctx.fillStyle = '#FF4B6E'; ctx.font = '800 32px system-ui'; ctx.textAlign = 'center';\n    ctx.fillText('♥', ix + iw - 122, iy + 72);\n    ctx.fillText('♥', ix + 114, iy + ih - 52);\n  }\n  ctx.restore();\n\n  if (state.frame !== 'full') {\n    ctx.fillStyle = state.frame === 'star-card' ? '#FFFFFF' : '#121417';\n    ctx.font = '800 22px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';\n    ctx.fillText(state.cap || 'Asty · Star OS', ix + 6, H - bot / 2 + 12);\n    ctx.fillStyle = state.frame === 'star-card' ? '#F4D03F' : '#58606A';\n    ctx.font = '700 13px system-ui'; ctx.textAlign = 'right';\n    ctx.fillText('ASTERISK 2 · STAR', ix + iw - 6, H - bot / 2 + 12);\n  }\n}\n\nfunction renderButtons() {\n  const mk = (id, list, cur, onPick) => {\n    const el = document.getElementById(id); el.innerHTML = '';\n    list.forEach(([k, label]) => {\n      const b = document.createElement('button');\n      b.className = 'chip' + (cur === k || (cur && cur.has && cur.has(k)) ? ' active' : '');\n      b.textContent = label;\n      b.onclick = () => onPick(k);\n      el.appendChild(b);\n    });\n  };\n  mk('bgs', BGS, state.bg, (k) => { state.bg = k; renderButtons(); draw(); });\n  mk('poses', POSES, state.pose, (k) => { state.pose = k; renderButtons(); refreshAstyImg(); });\n  mk('frames', FRAMES, state.frame, (k) => { state.frame = k; renderButtons(); draw(); });\n  mk('stickers', STICKERS, state.stickers, (k) => {\n    if (state.stickers.has(k)) state.stickers.delete(k); else state.stickers.add(k);\n    renderButtons(); draw();\n  });\n}\n\nfunction renderRoll() {\n  document.getElementById('rollTitle').textContent = 'Photo Roll (' + shots.length + ')';\n  const grid = document.getElementById('rollGrid'); grid.innerHTML = '';\n  shots.forEach((s, idx) => {\n    const card = document.createElement('div'); card.className = 'shot';\n    const img = document.createElement('img'); img.src = s.url; img.alt = s.cap;\n    const bar = document.createElement('div'); bar.className = 'shot-bar';\n    const cap = document.createElement('span'); cap.textContent = s.cap;\n    const del = document.createElement('button'); del.textContent = 'Remove';\n    del.onclick = () => {\n      shots.splice(idx, 1);\n      if (window.AsterSDK) AsterSDK.memory.set('photos', shots);\n      renderRoll();\n    };\n    bar.append(cap, del); card.append(img, bar); grid.appendChild(card);\n  });\n}\n\nfunction snapNow() {\n  const fl = document.getElementById('flash'); fl.classList.add('on');\n  setTimeout(() => fl.classList.remove('on'), 180);\n  if (window.AsterSDK && AsterSDK.audio) AsterSDK.audio.playTone(880, 0.08, 'triangle');\n  if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Photo saved to Roll!');\n  const url = document.getElementById('cv').toDataURL('image/png');\n  shots.unshift({ url, cap: state.cap || 'Asty · Star OS' });\n  shots = shots.slice(0, 12);\n  if (window.AsterSDK && AsterSDK.memory) AsterSDK.memory.set('photos', shots);\n  renderRoll();\n}\n\ndocument.getElementById('snap').onclick = snapNow;\ndocument.getElementById('timer').onclick = () => {\n  const cd = document.getElementById('cd'); let n = 3; cd.textContent = '3'; cd.classList.add('show');\n  const iv = setInterval(() => {\n    n--;\n    if (n > 0) { cd.textContent = String(n); }\n    else { clearInterval(iv); cd.classList.remove('show'); snapNow(); }\n  }, 850);\n};\ndocument.getElementById('dl').onclick = () => {\n  const a = document.createElement('a'); a.download = 'asty-photo-booth.png';\n  a.href = document.getElementById('cv').toDataURL('image/png'); a.click();\n};\ndocument.getElementById('cap').oninput = (e) => { state.cap = e.target.value; draw(); };\n\nrenderButtons();\nrefreshAstyImg();\nrenderRoll();\nif (window.AsterSDK) {\n  if (AsterSDK.asty && AsterSDK.asty.onUpdate) {\n    AsterSDK.asty.onUpdate((next) => { asty = next; refreshAstyImg(); });\n  }\n  if (AsterSDK.memory && AsterSDK.memory.onSync) {\n    AsterSDK.memory.onSync((entries) => { if (Array.isArray(entries.photos)) { shots = entries.photos; renderRoll(); } });\n  }\n}\n</script>\n</body>\n</html>",
+          "checksum": "ast-519e4a1af76e7a0a",
+          "installedAt": "2027-01-01T15:46:36.994Z",
+          "source": "eshop"
+        }
+      ],
+      "notes": []
     }
   ],
   "sessions": [
@@ -257,6 +639,26 @@
       "tokenHash": "c4d178900dfafb2855c1a660a65c87a45bcf1f2742eb673f2cd2495a26fed70c",
       "userId": "38a90cc0-2299-44b4-a864-ed995803ac7d",
       "expiresAt": 1801395826430
+    },
+    {
+      "tokenHash": "ed1ef0b54cfc61b84e70b7956a928ffe27848ef1832a3a2c94a28d77c0ae6c7f",
+      "userId": "1668a335-d56e-4997-97a3-4b9ddccdc159",
+      "expiresAt": 1801410311664
+    },
+    {
+      "tokenHash": "16971f93db579eec854bc3bec6ae6995e74716225ff3f16a0bda017f78523cda",
+      "userId": "75f4b514-5811-4a91-9ef5-9df0d322e7b4",
+      "expiresAt": 1801410326172
+    },
+    {
+      "tokenHash": "932695afcf0879b47f547955e8ae379ea880acc47c89ce497e04f1caf47810f5",
+      "userId": "44dbea20-fdd8-4ce5-9b6a-bd7f56f27b57",
+      "expiresAt": 1801410364988
+    },
+    {
+      "tokenHash": "57af37f94e831a21d5f8921e9fdc1a47b3de8d5d0025878fa596ab218d462fac",
+      "userId": "9f24a4a4-80f8-4390-8be0-4d2adef1919a",
+      "expiresAt": 1801410389544
     }
   ]
 }
