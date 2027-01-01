@@ -38,7 +38,15 @@ export type ThemeId =
   | 'mosambi-fresh'
   | 'lemon-zest';
 
-export type MusicTrackId = 'citrus-wii' | 'mosambi-breeze' | 'lemon-lounge' | 'carbon-drift';
+export type MusicTrackId =
+  | 'citrus-wii'
+  | 'mosambi-breeze'
+  | 'lemon-lounge'
+  | 'carbon-drift'
+  | 'artisan-chic'
+  | 'market'
+  | 'community-bakery'
+  | 'mahigo-plaza';
 
 export type CursorStyleId = 'citrus-reticle' | 'wii-pointer' | 'asterisk-orbit';
 

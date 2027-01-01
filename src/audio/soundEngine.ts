@@ -1,4 +1,5 @@
 import type { MusicTrackId } from '../types/os';
+import { MidiTrackPlayer } from './midiPlayer';
 
 export interface MusicTrackInfo {
   id: MusicTrackId;
@@ -6,6 +7,7 @@ export interface MusicTrackInfo {
   mood: string;
   bpm: number;
   chords: number[][];
+  midiUrl?: string;
 }
 
 export const MUSIC_TRACKS: MusicTrackInfo[] = [
@@ -57,6 +59,38 @@ export const MUSIC_TRACKS: MusicTrackInfo[] = [
       [146.83, 174.61, 220.0, 261.63],
     ],
   },
+  {
+    id: 'artisan-chic',
+    title: 'Artisan Chic',
+    mood: 'Mahigo MyLife · Artisan Runway (MIDI)',
+    bpm: 122,
+    chords: [],
+    midiUrl: '/assets/aistudio/mahigo-artisan_runway_3af7b61f.mid',
+  },
+  {
+    id: 'market',
+    title: 'Market',
+    mood: 'Mahigo MyLife · Market (MIDI)',
+    bpm: 106,
+    chords: [],
+    midiUrl: '/assets/aistudio/mahigo-market_64e56d42.mid',
+  },
+  {
+    id: 'community-bakery',
+    title: 'Inside of Community Bakery',
+    mood: 'Mahigo MyLife · Bakery Waltz (MIDI)',
+    bpm: 108,
+    chords: [],
+    midiUrl: '/assets/aistudio/mahigo-bakery_waltz_f8fcb016.mid',
+  },
+  {
+    id: 'mahigo-plaza',
+    title: 'Mahigo MyLife Plaza',
+    mood: 'Mahigo MyLife · Plaza (MIDI)',
+    bpm: 112,
+    chords: [],
+    midiUrl: '/assets/aistudio/mahigo-plaza_3a37f9b0.mid',
+  },
 ];
 
 class CitrusSoundEngine {
@@ -72,6 +106,8 @@ class CitrusSoundEngine {
   private musicVolume = 0.35;
   private sfxVolume = 0.55;
   private visualizerLevels = [0.2, 0.35, 0.25, 0.4, 0.3, 0.22, 0.38, 0.28];
+  private midiPlayer = new MidiTrackPlayer();
+  private visualizerDecayTimer: number | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -137,6 +173,25 @@ class CitrusSoundEngine {
     if (!ctx || this.isPlayingBgm) return;
     this.isPlayingBgm = true;
     const track = MUSIC_TRACKS.find((t) => t.id === this.currentTrack) ?? MUSIC_TRACKS[0];
+
+    if (track.midiUrl && this.bgmGain) {
+      this.visualizerDecayTimer = window.setInterval(() => {
+        this.visualizerLevels = this.visualizerLevels.map((lv) => Math.max(0.12, lv * 0.82));
+      }, 90);
+      void this.midiPlayer
+        .start(track.midiUrl, ctx, this.bgmGain, (band, intensity) => {
+          const idx = Math.max(0, Math.min(7, band));
+          const level = Math.min(1, intensity * (0.45 + this.musicVolume * 0.55));
+          this.visualizerLevels[idx] = Math.max(this.visualizerLevels[idx], level);
+          if (idx > 0) this.visualizerLevels[idx - 1] = Math.max(this.visualizerLevels[idx - 1], level * 0.6);
+          if (idx < 7) this.visualizerLevels[idx + 1] = Math.max(this.visualizerLevels[idx + 1], level * 0.6);
+        })
+        .catch(() => {
+          this.stopBgm();
+        });
+      return;
+    }
+
     const beatMs = Math.round((60 / track.bpm) * 500);
 
     const scheduleStep = () => {
@@ -192,9 +247,14 @@ class CitrusSoundEngine {
 
   public stopBgm(): void {
     this.isPlayingBgm = false;
+    this.midiPlayer.stop();
     if (this.bgmTimer !== null) {
       window.clearInterval(this.bgmTimer);
       this.bgmTimer = null;
+    }
+    if (this.visualizerDecayTimer !== null) {
+      window.clearInterval(this.visualizerDecayTimer);
+      this.visualizerDecayTimer = null;
     }
     this.visualizerLevels = this.visualizerLevels.map(() => 0.1);
   }
