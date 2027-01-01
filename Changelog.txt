@@ -1,0 +1,84 @@
+ASTERISK 2: CITRUS — CHANGELOG
+===============================
+
+[2.4.0] - 2027-01-01
+--------------------
+Added:
+- README.md and Changelog.txt documentation.
+- Drag-and-drop app reordering across the Asterisk Home Menu (drop onto any
+  channel tile, open slot, or page button to reorder or move between pages).
+- Exact slot-index placement when dragging channels forward or backward.
+- Delete support for ALL Asterisk apps (both built-in channels and installed
+  .ast apps) in Arrange mode, the channel preview modal, and Channel Manager.
+- Safe one-click restore via "Install Starter Pack" on empty Home Menu or
+  "Reset Default Channels" inside Channel Manager.
+- Reusable Asterisk [2] brand logo component using Atkinson Hyperlegible Bold
+  with a rounded square white "2" badge across the Home Menu header, splash
+  screen, and sign-in portal.
+- Safe sandboxed iframe pointer bridge inside the Aster Modules runtime so the
+  custom OS cursor moves smoothly, clicks, hovers, and hides the native cursor
+  inside opened .ast apps while keeping strict sandbox="allow-scripts" isolation.
+
+Fixed:
+- Custom cursor freezing at the edge of opened sandboxed .ast app screens.
+- Arrange mode bottom control bar overlapping channel tile titles.
+
+[2.3.0] - Aster Studio & Empty Fresh Accounts
+---------------------------------------------
+Added:
+- 500 unique runnable templates in Aster Studio across 5 families:
+  Asty Apps, Games, Utilities, Creative & Audio, and Brand & Cards.
+- Aster Modules SDK injected into sandboxed .ast frames:
+  * Import Asty to Render (asty-render)
+  * Citrus Audio Synth (audio-synth)
+  * Safe App Memory (local-memory)
+  * Canvas 2D Starter (canvas-2d)
+  * Motion FX & Springs (motion-fx)
+  * OS Theme Sync (theme-sync)
+- Liquid Glass empty Home Menu welcome panel for newly created accounts.
+
+Changed:
+- Newly registered accounts now start clean with zero pre-installed apps so
+  users can personalize their Home Menu with templates, eShop apps, or the
+  optional Citrus Starter Pack.
+
+[2.2.0] - Asty Maker Pro, .aty Format & Liquid Glass UI
+-------------------------------------------------------
+Added:
+- Upgraded Asty mouth from smirk-only to expressive Smile curve with
+  Horizontal Adjust and Mouth Rotation controls.
+- Automatic eye-collision clamping (computeMouthGeometry) so rotated or
+  shifted mouths never collide with Asty's vertical line eyes.
+- Full "All Colors" tab with swatches, color picker, and editable hex inputs
+  for body, backdrop, face, outline, and primary/secondary accessories.
+- Custom checksummed .aty avatar format (ASTERISK-ATY/1.0) with export, import,
+  and legacy JSON import fallback.
+- Apple-inspired Liquid Glass surfaces and tactile 3D pressable buttons across
+  the OS UI.
+
+[2.1.0] - Sandboxed .ast / .amd Runner Upgrade
+----------------------------------------------
+Added:
+- Smooth staged boot loader (parsing .ast -> reading .amd -> verifying CSP).
+- Viewport frame switcher (Full, Desktop 1024px, Handheld 420px) and
+  fullscreen toggle inside the sandbox runner.
+- .amd Metadata & Security Inspector with payload size, checksum verification,
+  detected external URL warnings, and blocked-feature list.
+- "Send Asty" postMessage handoff to pass the active user Asty into running
+  sandboxed apps without exposing same-origin access.
+
+[2.0.0] - Initial Release (Codename: Citrus)
+--------------------------------------------
+Added:
+- Wii and Switch inspired Home Menu OS with Citrus palette (Orange, Black,
+  Lemon, Mosambi), paginated channels, ambient background music, and SFX.
+- Dual persistence syncing accounts, Asty avatars, installed apps, notes, and
+  Citrus Coins to both the Express backend server and browser IndexedDB.
+- Asty Studio onboarding & customization (rounded square avatar, vertical-line
+  eyes, accessories including Asterisk symbol, Hat, Turban, Topi, and more).
+- Asterisk-eShop storefront with Citrus Coins economy.
+- Citrus Run playable platformer featuring the user's live Asty avatar.
+- Custom .ast / .amd archive format parser, exporter, and sandboxed runner.
+- Animated custom cursor system that hides the native pointer on desktop.
+- Built-in apps: Themes & Sound, Music Lounge, Citrus Sketch, Notes,
+  Calculator, Clock & Timer, Profile Branding Card, and Channel Manager.
