@@ -7,7 +7,7 @@ export interface OsReleaseInfo {
 
 export const OS_RELEASE: OsReleaseInfo = {
   name: 'Asterisk 2',
-  version: '2.6.0',
+  version: '2.7.0',
   codename: 'Star',
   buildDate: '2027-01-01',
 };

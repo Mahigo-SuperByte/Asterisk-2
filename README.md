@@ -34,10 +34,17 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
   - Staged boot loader, viewport switcher (`Full` / `Desktop 1024px` / `Handheld 420px`), fullscreen toggle, **Send Asty** bridge, and **`.amd` Metadata & Security Inspector**.
   - Seamless **Custom Cursor** tracking inside opened `.ast` apps via a strictly source-validated `postMessage` pointer bridge (native cursor hidden inside the frame when custom cursor is active, without weakening sandbox isolation).
 
+- **File Manager & OS Photo Storage**
+  - **Bottom Dock Quick Launch**: New **File Manager** button (`FolderOpen`) right in the bottom Liquid Glass quick dock.
+  - **App Photo Storage**: Automatically persists photos snapped in **Asty Photo Booth** (single shots & downloadable Photo Roll contact sheets), artwork exported from **Citrus Sketch**, 512px avatars from **Asty Studio**, and sandboxed **Aster App** exports (`AsterSDK.app.savePhoto`).
+  - **Local Persistence & Privacy**: Files stored locally per user account in **IndexedDB** (`asterisk2-citrus-db` v2 `files` store) with automatic quota computation.
+  - **Filter, Search & Sort**: Filter by source app (**All Files**, **Asty Photo Booth**, **Citrus Sketch**, **Asty Studio**, **Aster Apps**, **Uploads**), real-time name/app search, and sort options (**Newest**, **Oldest**, **Name A–Z**).
+  - **Lightbox Preview & Actions**: Fullscreen preview dialog with inline filename renaming, one-click **PNG Download**, and deletion.
+
 - **Asterisk-eShop & Built-in Apps**
   - **Asterisk-eShop**: Browse and buy games, apps, and utilities with Citrus Coins earned from **Citrus Run**.
   - **Citrus Run**: Fast platformer game starring your custom Asty avatar.
-  - **Music Lounge**, **Citrus Sketch**, **Notes**, **Calculator**, **Clock & Timer**, **Themes & Sound**, **Profile Branding Card**, and **Channel Manager**.
+  - **File Manager**, **Asty Photo Booth**, **Music Lounge**, **Citrus Sketch**, **Notes**, **Calculator**, **Clock & Timer**, **Themes & Sound**, **Profile Branding Card**, and **Channel Manager**.
 
 - **Themes, Sound & Custom Cursor**
   - Citrus-inspired palettes built around **Orange, Black, Lemon, and Mosambi** (plus dark mode support).

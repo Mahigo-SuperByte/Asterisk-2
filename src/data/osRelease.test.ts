@@ -7,10 +7,10 @@ import {
   resolveActiveOsRelease,
 } from './osRelease';
 
-test('OS_RELEASE defaults to 2.6.0 Codename Star', () => {
-  assert.equal(OS_RELEASE.version, '2.6.0');
+test('OS_RELEASE defaults to 2.7.0 Codename Star', () => {
+  assert.equal(OS_RELEASE.version, '2.7.0');
   assert.equal(OS_RELEASE.codename, 'Star');
-  assert.equal(formatOsVersionLabel(OS_RELEASE.version), 'v2.6.0');
+  assert.equal(formatOsVersionLabel(OS_RELEASE.version), 'v2.7.0');
   assert.equal(normalizeOsVersion('  v2.7.1  '), '2.7.1');
 });
 

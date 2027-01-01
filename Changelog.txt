@@ -1,6 +1,28 @@
 ASTERISK 2: STAR — CHANGELOG
 =============================
 
+[2.7.0] - 2027-01-01 (Codename: Star)
+-------------------------------------
+Added:
+- File Manager OS App & Bottom Quick Dock Button:
+  * Added dedicated "File Manager" icon button (FolderOpen) to the bottom console
+    dock strip on the Home Menu.
+  * Full gallery view storing photos and image exports from OS apps (Asty Photo Booth,
+    Citrus Sketch, Asty Studio, Aster Apps) and manual user uploads.
+  * IndexedDB local file persistence (asterisk2-citrus-db v2 `files` store) per user.
+  * Real-time storage stats (Saved Files, Photo Booth Captures, Local Storage Used).
+  * Filter tabs (All Files, Asty Photo Booth, Citrus Sketch, Asty Studio, Aster Apps,
+    Uploads), live text search, and sort order (Newest First, Oldest First, Name A–Z).
+  * Fullscreen Lightbox preview modal with inline renaming, PNG download, and delete.
+  * Direct "Open Asty Photo Booth" and "Upload Photo" shortcuts from empty gallery.
+- Aster App SDK Photo Storage Integration:
+  * Extended AsterSDK.app with `AsterSDK.app.savePhoto(dataUrl, filename)` for sandboxed
+    apps to automatically persist image captures directly into File Manager.
+  * Updated eShop Asty Photo Booth (.ast v1.2.0) and Starter Pack Asty Photo Booth to
+    auto-save both snap photos and downloadable Photo Roll contact sheets to File Manager.
+  * Citrus Sketch and Asty Studio wired to automatically store saved drawings and
+    512px avatar PNG exports into File Manager.
+
 [2.6.0] - 2027-01-01 (Codename: Star)
 -------------------------------------
 Added:
