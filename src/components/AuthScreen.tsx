@@ -3,6 +3,7 @@ import { ArrowRight, LogIn, Sparkles, UserPlus } from 'lucide-react';
 import type { UserRecord } from '../types/os';
 import { DEFAULT_ASTY, IMAGE_ASSETS, type ThemePalette } from '../data/defaults';
 import { AstyAvatarSvg } from './AstyAvatar';
+import { AsteriskLogo } from './AsteriskLogo';
 import { soundEngine } from '../audio/soundEngine';
 import type { ServerAccountSummary } from '../utils/api';
 
@@ -80,8 +81,11 @@ export function AuthScreen({
           }}
         >
           <div>
-            <div className="font-display text-sm font-semibold tracking-wide" style={{ color: theme.accent }}>
-              Asterisk 2 · Citrus
+            <div className="flex items-center gap-2.5">
+              <AsteriskLogo size="sm" badgeColor={theme.accent} textColor={theme.ink} />
+              <span className="font-display text-sm font-semibold tracking-wide" style={{ color: theme.accent }}>
+                · Citrus
+              </span>
             </div>
             <h1 className="font-display mt-3 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
               Your console home, freshly squeezed.

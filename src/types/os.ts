@@ -23,7 +23,9 @@ export interface AstyAvatar {
   secondaryAccessoryColor: string;
   eyeStyle: AstyEyeStyle;
   eyeSpacing: number; // 0.7 to 1.3
-  smirkTilt: number; // 0.2 to 1.4 (controls left-higher rotated smirk curve)
+  smirkTilt: number; // 0.2 to 1.4 (controls smile curve depth & width; key retained for compatibility)
+  mouthOffsetX?: number; // -10 to 10 (horizontal shift; negative pushes left)
+  mouthRotation?: number; // -25 to 25 degrees (positive lifts left side for smirk)
   blush: boolean;
   cornerRadius: number; // 14 to 34
   showAsteriskPin: boolean;
@@ -64,6 +66,7 @@ export interface AsterMetadata {
   accent: string;
   icon: string;
   permissions: string[];
+  modules?: string[];
   description: string;
   price?: number;
   createdAt?: string;

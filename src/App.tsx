@@ -52,6 +52,7 @@ import {
 import { serializeAsterArchive } from './utils/asterFormat';
 import { soundEngine } from './audio/soundEngine';
 import { AstyAvatarSvg } from './components/AstyAvatar';
+import { AsteriskLogo } from './components/AsteriskLogo';
 import { CustomCursor } from './components/CustomCursor';
 import { ChannelIcon } from './components/ChannelIcon';
 import { AuthScreen } from './components/AuthScreen';
@@ -115,10 +116,10 @@ function normalizeUser(raw: Partial<UserRecord>): UserRecord {
     branding: { ...base.branding, ...(raw.branding || {}) },
     asty: { ...base.asty, ...(raw.asty || {}) },
     preferences: { ...base.preferences, ...(raw.preferences || {}) },
-    channels: Array.isArray(raw.channels) && raw.channels.length > 0 ? raw.channels : DEFAULT_CHANNELS,
+    channels: Array.isArray(raw.channels) ? raw.channels : [],
     ownedEshopIds: Array.isArray(raw.ownedEshopIds) ? raw.ownedEshopIds : [],
     installedAsters: Array.isArray(raw.installedAsters) ? raw.installedAsters : [],
-    notes: Array.isArray(raw.notes) ? raw.notes : DEFAULT_NOTES,
+    notes: Array.isArray(raw.notes) ? raw.notes : [],
   };
 }
 
@@ -133,9 +134,13 @@ export default function App() {
   const [previewChannel, setPreviewChannel] = useState<ChannelItem | null>(null);
   const [clock, setClock] = useState(() => new Date());
   const [toast, setToast] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [dragOverPage, setDragOverPage] = useState<number | null>(null);
 
   const syncTimerRef = useRef<number | null>(null);
   const bgmUnlockedRef = useRef(false);
+  const suppressClickRef = useRef(false);
 
   const theme = THEME_PALETTES[user.preferences.theme] ?? THEME_PALETTES['citrus-daylight'];
 
@@ -290,8 +295,8 @@ export default function App() {
         },
         asty: DEFAULT_ASTY,
         preferences: DEFAULT_PREFERENCES,
-        channels: DEFAULT_CHANNELS,
-        notes: DEFAULT_NOTES,
+        channels: [],
+        notes: [],
       },
     });
     const normalized = normalizeUser(res.user);
@@ -374,7 +379,8 @@ export default function App() {
     const existingCh = user.channels.find((c) => c.asterId === archive.metadata.id);
     let nextChannels = user.channels;
     if (!existingCh) {
-      const page1Count = user.channels.filter((c) => c.page === 1).length;
+      const page0Count = user.channels.filter((c) => c.page === 0).length;
+      const targetPage = page0Count < 8 ? 0 : 1;
       const newChannel: ChannelItem = {
         id: `aster-${archive.metadata.id}`,
         title: archive.metadata.title,
@@ -383,8 +389,8 @@ export default function App() {
         category: archive.metadata.category,
         accent: archive.metadata.accent,
         accentSecondary: '#141619',
-        page: page1Count < 8 ? 1 : 0,
-        order: user.channels.filter((c) => c.page === (page1Count < 8 ? 1 : 0)).length,
+        page: targetPage,
+        order: user.channels.filter((c) => c.page === targetPage).length,
         asterId: archive.metadata.id,
         iconName: archive.metadata.icon || 'package',
       };
@@ -413,9 +419,29 @@ export default function App() {
     showToast('Removed Aster channel.');
   };
 
+  const deleteChannel = (channelId: string) => {
+    const target = user.channels.find((c) => c.id === channelId);
+    if (!target) return;
+    soundEngine.playBack();
+    const nextChannels = user.channels.filter((c) => c.id !== channelId);
+    const nextAsters = target.asterId
+      ? user.installedAsters.filter((a) => a.metadata.id !== target.asterId)
+      : user.installedAsters;
+    persistUser({
+      ...user,
+      channels: nextChannels,
+      installedAsters: nextAsters,
+      updatedAt: new Date().toISOString(),
+    });
+    if (nextChannels.length === 0) setPage(0);
+    setPreviewChannel(null);
+    showToast(`Deleted "${target.title}".`);
+  };
+
   const handlePurchaseEshop = async (item: EshopItem) => {
     const archive = item.buildArchive();
-    const page1Count = user.channels.filter((c) => c.page === 1).length;
+    const page0Count = user.channels.filter((c) => c.page === 0).length;
+    const targetPage = page0Count < 8 ? 0 : 1;
     const channel: ChannelItem = {
       id: `aster-${archive.metadata.id}`,
       title: archive.metadata.title,
@@ -424,8 +450,8 @@ export default function App() {
       category: archive.metadata.category,
       accent: item.accent,
       accentSecondary: item.accentSecondary,
-      page: page1Count < 8 ? 1 : 0,
-      order: user.channels.filter((c) => c.page === (page1Count < 8 ? 1 : 0)).length,
+      page: targetPage,
+      order: user.channels.filter((c) => c.page === targetPage).length,
       asterId: archive.metadata.id,
       artworkUrl: item.artworkUrl,
       iconName: item.iconName,
@@ -507,6 +533,37 @@ export default function App() {
     showToast(`Moved channel to Page ${targetPage + 1}.`);
   };
 
+  const reorderChannelDrop = (sourceId: string, targetId?: string) => {
+    if (!sourceId || sourceId === targetId) return;
+    const sourceChannel = user.channels.find((c) => c.id === sourceId);
+    if (!sourceChannel) return;
+    const pageList = user.channels
+      .filter((c) => c.page === page)
+      .sort((a, b) => a.order - b.order);
+
+    const targetOrigIdx = targetId ? pageList.findIndex((c) => c.id === targetId) : pageList.length - 1;
+    const withoutSource = pageList.filter((c) => c.id !== sourceId);
+    const insertIdx =
+      targetId && targetOrigIdx !== -1
+        ? Math.max(0, Math.min(withoutSource.length, targetOrigIdx))
+        : withoutSource.length;
+    const nextPageList = [
+      ...withoutSource.slice(0, insertIdx),
+      { ...sourceChannel, page },
+      ...withoutSource.slice(insertIdx),
+    ];
+    const orderMap = new Map(nextPageList.map((c, i) => [c.id, i]));
+    const nextChannels = user.channels.map((c) =>
+      orderMap.has(c.id) ? { ...c, page, order: orderMap.get(c.id)! } : c,
+    );
+    soundEngine.playPop();
+    persistUser({
+      ...user,
+      channels: nextChannels,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
   const updatePreferences = (patch: Partial<OsPreferences>) => {
     persistUser({
       ...user,
@@ -572,7 +629,12 @@ export default function App() {
           style={{ backgroundColor: theme.bg, color: theme.ink }}
         >
           <AstyAvatarSvg asty={DEFAULT_ASTY} size={96} animated />
-          <div className="font-display text-2xl font-extrabold tracking-tight">Asterisk 2: Citrus</div>
+          <div className="flex flex-col items-center gap-1">
+            <AsteriskLogo size="lg" badgeColor={theme.accent} textColor={theme.ink} />
+            <div className="text-xs font-semibold tracking-wider uppercase" style={{ color: theme.inkMuted }}>
+              Citrus
+            </div>
+          </div>
         </div>
       )}
 
@@ -595,6 +657,7 @@ export default function App() {
           initialDisplayName={user.displayName}
           initialBranding={user.branding}
           isOnboarding
+          isGuest={isGuest}
           onSave={handleSaveAstyAndBrand}
         />
       )}
@@ -603,6 +666,8 @@ export default function App() {
         <SandboxedAsterApp
           archive={screen.archive}
           theme={theme}
+          asty={user.asty}
+          customCursor={user.preferences.customCursor}
           onClose={() => setScreen({ type: 'home' })}
         />
       )}
@@ -613,6 +678,7 @@ export default function App() {
           initialAsty={user.asty}
           initialDisplayName={user.displayName}
           initialBranding={user.branding}
+          isGuest={isGuest}
           onSave={handleSaveAstyAndBrand}
           onClose={() => setScreen({ type: 'home' })}
         />
@@ -711,6 +777,7 @@ export default function App() {
           theme={theme}
           channels={user.channels}
           onMovePage={moveChannelToPage}
+          onDeleteChannel={deleteChannel}
           onResetChannels={() => {
             soundEngine.playSelect();
             persistUser({ ...user, channels: DEFAULT_CHANNELS });
@@ -738,14 +805,16 @@ export default function App() {
             style={{ background: theme.wallpaperOverlay }}
           />
 
-          {/* Clean 3-zone Top Bar */}
-          <header className="relative z-10 flex items-center justify-between gap-8 px-6 pt-5 pb-3 md:px-10">
+          {/* Clean 3-zone Liquid Glass Top Bar */}
+          <header className="relative z-10 px-4 pt-4 pb-2 md:px-8">
+            <div className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass'} mx-auto flex max-w-[1220px] items-center justify-between gap-6 rounded-[26px] px-5 py-3`}>
             <button
               type="button"
               onClick={() => setPage(0)}
-              className="font-display text-xl font-extrabold tracking-tight whitespace-nowrap shrink-0"
+              aria-label="Asterisk 2 Home"
+              className="flex items-center whitespace-nowrap shrink-0 transition-transform hover:scale-[1.03]"
             >
-              Asterisk 2
+              <AsteriskLogo size="md" badgeColor={theme.accent} textColor={theme.ink} />
             </button>
 
             <nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Primary OS navigation">
@@ -813,15 +882,12 @@ export default function App() {
                 setScreen({ type: 'app', appId: 'eshop' });
               }}
               aria-label={`Open Asterisk-eShop, ${user.coins} Citrus Coins`}
-              className="flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold tabular-nums whitespace-nowrap shrink-0"
-              style={{
-                backgroundColor: theme.ink,
-                color: theme.secondary,
-              }}
+              className="btn-3d btn-3d-dark flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold tabular-nums whitespace-nowrap shrink-0"
             >
               <Coins className="h-4 w-4" />
               {user.coins.toLocaleString()}
             </button>
+            </div>
           </header>
 
           {/* Main Wii-Style Paginated Channel Grid */}
@@ -834,12 +900,7 @@ export default function App() {
                 soundEngine.playPop();
                 setPage((p) => Math.max(0, p - 1));
               }}
-              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110 disabled:opacity-30 sm:flex"
-              style={{
-                backgroundColor: theme.surfaceElevated,
-                border: `1px solid ${theme.surfaceBorder}`,
-                boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-              }}
+              className={`${theme.isDark ? 'btn-3d btn-3d-glass-dark' : 'btn-3d btn-3d-glass'} hidden h-12 w-12 shrink-0 items-center justify-center rounded-full disabled:opacity-30 sm:flex`}
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
@@ -847,28 +908,76 @@ export default function App() {
             <div className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-4 md:gap-5 animate-os-enter" key={`page-${page}`}>
               {sortedPageChannels.map((ch) => {
                 const isAstyCard = ch.id === 'esty-studio' || ch.id === 'profile';
+                const isDragging = draggingId === ch.id;
+                const isDragOver = dragOverId === ch.id && draggingId !== ch.id;
                 return (
                   <div
                     key={ch.id}
-                    className={`relative ${arrangeMode ? 'animate-channel-edit' : ''}`}
+                    draggable
+                    data-channel-id={ch.id}
+                    onDragStart={(e) => {
+                      setDraggingId(ch.id);
+                      suppressClickRef.current = true;
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', ch.id);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverId !== ch.id) setDragOverId(ch.id);
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverId === ch.id) setDragOverId(null);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const sourceId = e.dataTransfer.getData('text/plain') || draggingId;
+                      if (sourceId) reorderChannelDrop(sourceId, ch.id);
+                      setDraggingId(null);
+                      setDragOverId(null);
+                      setDragOverPage(null);
+                      window.setTimeout(() => {
+                        suppressClickRef.current = false;
+                      }, 80);
+                    }}
+                    onDragEnd={() => {
+                      setDraggingId(null);
+                      setDragOverId(null);
+                      setDragOverPage(null);
+                      window.setTimeout(() => {
+                        suppressClickRef.current = false;
+                      }, 80);
+                    }}
+                    className={`relative rounded-[28px] transition-all duration-150 ${
+                      arrangeMode && !isDragging ? 'animate-channel-edit' : ''
+                    } ${isDragging ? 'opacity-45 scale-95' : ''} ${
+                      isDragOver ? 'scale-[1.03] ring-4 ring-offset-2' : ''
+                    }`}
+                    style={
+                      isDragOver
+                        ? ({ '--tw-ring-color': theme.accent } as React.CSSProperties)
+                        : undefined
+                    }
                   >
                     <button
                       type="button"
-                      onMouseEnter={() => soundEngine.playHover()}
+                      onMouseEnter={() => {
+                        if (!draggingId) soundEngine.playHover();
+                      }}
                       onClick={() => {
-                        if (arrangeMode) return;
+                        if (arrangeMode || suppressClickRef.current) return;
                         soundEngine.playSelect();
                         setPreviewChannel(ch);
                       }}
                       onDoubleClick={() => {
-                        if (arrangeMode) return;
+                        if (arrangeMode || suppressClickRef.current) return;
                         launchChannel(ch);
                       }}
-                      className="channel-tile flex h-44 w-full flex-col justify-between rounded-[28px] p-5 text-left md:h-52"
+                      className={`channel-tile flex h-44 w-full flex-col justify-between rounded-[28px] p-5 text-left md:h-52 ${arrangeMode ? 'pb-14 md:pb-14' : ''}`}
                       style={{
                         backgroundColor: ch.artworkUrl ? ch.accent : theme.surfaceElevated,
                         color: ch.artworkUrl ? '#FFFFFF' : theme.ink,
-                        border: `1.5px solid ${theme.surfaceBorder}`,
+                        border: `1.5px solid ${isDragOver ? theme.accent : theme.surfaceBorder}`,
                         boxShadow: '0 14px 36px rgba(17, 19, 21, 0.08)',
                       }}
                     >
@@ -877,6 +986,7 @@ export default function App() {
                           <img
                             src={ch.artworkUrl}
                             alt=""
+                            draggable={false}
                             referrerPolicy="no-referrer"
                             className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
                           />
@@ -931,16 +1041,15 @@ export default function App() {
                         >
                           P{ch.page === 0 ? '2' : '1'}
                         </button>
-                        {ch.kind === 'aster' && ch.asterId && (
-                          <button
-                            type="button"
-                            aria-label={`Uninstall ${ch.title}`}
-                            onClick={() => uninstallAster(ch.asterId!)}
-                            className="rounded-lg p-1.5 text-[#FF6B1A] hover:bg-white/15"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          aria-label={`Delete ${ch.title}`}
+                          title={`Delete ${ch.title}`}
+                          onClick={() => deleteChannel(ch.id)}
+                          className="rounded-lg p-1.5 text-[#FF6B1A] hover:bg-white/15"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                         <button
                           type="button"
                           aria-label={`Move ${ch.title} right`}
@@ -955,26 +1064,99 @@ export default function App() {
                 );
               })}
 
-              {/* Open empty Wii-style slots to fill the 4×2 grid cleanly */}
-              {Array.from({ length: Math.max(0, 8 - sortedPageChannels.length) }).map((_, i) => (
-                <button
-                  key={`empty-${i}`}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playSelect();
-                    setScreen({ type: 'app', appId: 'eshop' });
-                  }}
-                  aria-label="Open Asterisk-eShop to add channel"
-                  className="flex h-44 w-full flex-col items-center justify-center rounded-[28px] border border-dashed text-xs font-semibold transition-colors hover:border-[#FF6B1A] md:h-52"
-                  style={{
-                    borderColor: theme.surfaceBorder,
-                    backgroundColor: 'rgba(255,255,255,0.22)',
-                    color: theme.inkMuted,
-                  }}
+              {/* Empty Account Welcome Panel when user has zero channels installed */}
+              {user.channels.length === 0 && (
+                <div
+                  className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass'} col-span-full flex flex-col items-center justify-center gap-5 rounded-[34px] p-8 text-center md:p-12`}
                 >
-                  + Add from eShop
-                </button>
-              ))}
+                  <AstyAvatarSvg asty={user.asty} size={96} animated />
+                  <div className="max-w-lg space-y-1.5">
+                    <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">
+                      Your Home Menu is Ready to Personalize
+                    </h2>
+                    <p className="text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
+                      New accounts start clean with zero pre-installed apps. Pick from 500 Aster Studio templates, grab apps from Asterisk-eShop, or load the built-in Citrus starter pack.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playSelect();
+                        setScreen({ type: 'app', appId: 'aster-importer' });
+                      }}
+                      className="btn-3d btn-3d-accent rounded-2xl px-5 py-3 text-sm font-bold whitespace-nowrap"
+                    >
+                      Open Aster Studio (500 Templates)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playSelect();
+                        setScreen({ type: 'app', appId: 'eshop' });
+                      }}
+                      className="btn-3d btn-3d-dark rounded-2xl px-5 py-3 text-sm font-bold whitespace-nowrap"
+                    >
+                      Browse Asterisk-eShop
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playInstall();
+                        persistUser({
+                          ...user,
+                          channels: DEFAULT_CHANNELS,
+                          notes: user.notes.length ? user.notes : DEFAULT_NOTES,
+                          updatedAt: new Date().toISOString(),
+                        });
+                        showToast('Installed Citrus Starter Pack onto your Home Menu!');
+                      }}
+                      className={`${theme.isDark ? 'btn-3d btn-3d-glass-dark' : 'btn-3d btn-3d-glass'} rounded-2xl px-5 py-3 text-sm font-bold whitespace-nowrap`}
+                    >
+                      Install Starter Pack
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Open empty Wii-style slots to fill the 4×2 grid cleanly */}
+              {user.channels.length > 0 &&
+                Array.from({ length: Math.max(0, 8 - sortedPageChannels.length) }).map((_, i) => (
+                  <button
+                    key={`empty-${i}`}
+                    type="button"
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      setDragOverId(`empty-${i}`);
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverId === `empty-${i}`) setDragOverId(null);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const sourceId = e.dataTransfer.getData('text/plain') || draggingId;
+                      if (sourceId) reorderChannelDrop(sourceId);
+                      setDraggingId(null);
+                      setDragOverId(null);
+                      setDragOverPage(null);
+                    }}
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      setScreen({ type: 'app', appId: i % 2 === 0 ? 'eshop' : 'aster-importer' });
+                    }}
+                    aria-label={i % 2 === 0 ? 'Open Asterisk-eShop to add channel' : 'Open Aster Studio templates to add channel'}
+                    className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass-subtle'} flex h-44 w-full flex-col items-center justify-center rounded-[28px] border border-dashed text-xs font-bold transition-all hover:-translate-y-0.5 md:h-52 ${
+                      dragOverId === `empty-${i}` ? 'scale-[1.02] ring-2' : ''
+                    }`}
+                    style={{
+                      borderColor: dragOverId === `empty-${i}` ? theme.accent : theme.surfaceBorder,
+                      color: dragOverId === `empty-${i}` ? theme.accent : theme.inkMuted,
+                    }}
+                  >
+                    {draggingId ? 'Drop to move here' : i % 2 === 0 ? '+ Add from eShop' : '+ Pick Template (500)'}
+                  </button>
+                ))}
             </div>
 
             <button
@@ -985,25 +1167,16 @@ export default function App() {
                 soundEngine.playPop();
                 setPage((p) => Math.min(totalPages - 1, p + 1));
               }}
-              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110 disabled:opacity-30 sm:flex"
-              style={{
-                backgroundColor: theme.surfaceElevated,
-                border: `1px solid ${theme.surfaceBorder}`,
-                boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-              }}
+              className={`${theme.isDark ? 'btn-3d btn-3d-glass-dark' : 'btn-3d btn-3d-glass'} hidden h-12 w-12 shrink-0 items-center justify-center rounded-full disabled:opacity-30 sm:flex`}
             >
               <ChevronRight className="h-6 w-6" />
             </button>
           </main>
 
-          {/* Wii + Switch Bottom Dock */}
+          {/* Wii + Switch Liquid Glass Bottom Dock */}
           <footer className="relative z-10 px-4 pb-5 pt-2 md:px-8">
             <div
-              className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-4 rounded-[30px] px-4 py-3 shadow-lg md:px-6"
-              style={{
-                backgroundColor: theme.dockBg,
-                border: `1px solid ${theme.surfaceBorder}`,
-              }}
+              className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass'} mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-4 rounded-[30px] px-4 py-3 md:px-6`}
             >
               {/* Left: Active Asty Profile Button */}
               <button
@@ -1044,12 +1217,7 @@ export default function App() {
                       soundEngine.playSelect();
                       setScreen({ type: 'app', appId: dock.id });
                     }}
-                    className="flex h-11 w-11 items-center justify-center rounded-2xl transition-transform hover:-translate-y-1 active:scale-95"
-                    style={{
-                      backgroundColor: theme.surfaceElevated,
-                      border: `1px solid ${theme.surfaceBorder}`,
-                      color: theme.ink,
-                    }}
+                    className={`${theme.isDark ? 'btn-3d btn-3d-glass-dark' : 'btn-3d btn-3d-glass'} flex h-11 w-11 items-center justify-center rounded-2xl`}
                   >
                     <ChannelIcon name={dock.icon} className="h-5 w-5" />
                   </button>
@@ -1064,14 +1232,40 @@ export default function App() {
                       key={i}
                       type="button"
                       aria-label={`Channel Page ${i + 1}`}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        setDragOverPage(i);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverPage === i) setDragOverPage(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const sourceId = e.dataTransfer.getData('text/plain') || draggingId;
+                        if (sourceId && i !== page) {
+                          moveChannelToPage(sourceId, i);
+                        }
+                        setDraggingId(null);
+                        setDragOverId(null);
+                        setDragOverPage(null);
+                      }}
                       onClick={() => {
                         soundEngine.playPop();
                         setPage(i);
                       }}
-                      className="rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums"
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums transition-all ${
+                        dragOverPage === i ? 'scale-110 ring-2' : ''
+                      }`}
                       style={{
-                        backgroundColor: page === i ? theme.ink : 'transparent',
-                        color: page === i ? theme.secondary : theme.inkMuted,
+                        backgroundColor:
+                          dragOverPage === i ? theme.accent : page === i ? theme.ink : 'transparent',
+                        color:
+                          dragOverPage === i
+                            ? theme.accentContrast
+                            : page === i
+                              ? theme.secondary
+                              : theme.inkMuted,
                       }}
                     >
                       {i + 1}
@@ -1182,32 +1376,31 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-between gap-3 p-6">
                   <div className="flex gap-2">
                     {previewChannel.kind === 'aster' && previewChannel.asterId && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const ast = user.installedAsters.find(
-                              (a) => a.metadata.id === previewChannel.asterId,
-                            );
-                            if (ast) handleDownloadAster(ast);
-                          }}
-                          className="flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
-                          style={{ backgroundColor: theme.bg }}
-                        >
-                          <Download className="h-4 w-4" />
-                          Download .ast
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => uninstallAster(previewChannel.asterId!)}
-                          aria-label={`Uninstall ${previewChannel.title}`}
-                          className="rounded-2xl p-3"
-                          style={{ backgroundColor: theme.bg }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ast = user.installedAsters.find(
+                            (a) => a.metadata.id === previewChannel.asterId,
+                          );
+                          if (ast) handleDownloadAster(ast);
+                        }}
+                        className="flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
+                        style={{ backgroundColor: theme.bg }}
+                      >
+                        <Download className="h-4 w-4" />
+                        Download .ast
+                      </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => deleteChannel(previewChannel.id)}
+                      aria-label={`Delete ${previewChannel.title}`}
+                      className="flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold text-[#C94312] transition-opacity hover:opacity-85"
+                      style={{ backgroundColor: theme.bg }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

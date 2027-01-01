@@ -1,4 +1,5 @@
 import type { AsterArchive, AsterCategory, AsterMetadata } from '../types/os';
+import { buildModulesRuntimeScript, VALID_MODULE_IDS } from './asterModules';
 
 const VALID_CATEGORIES = new Set<AsterCategory>(['game', 'app', 'utility']);
 const VALID_PERMISSIONS = new Set<string>(['sandbox-scripts', 'local-memory', 'audio-synth']);
@@ -53,6 +54,9 @@ export function serializeAmd(meta: AsterMetadata): string {
     `@accent: ${sanitizeHexColor(meta.accent)}`,
     `@icon: ${(meta.icon || 'box').replace(/[\r\n]+/g, ' ').trim()}`,
     `@permissions: ${(meta.permissions.length ? meta.permissions : ['sandbox-scripts']).join(', ')}`,
+    ...(meta.modules && meta.modules.length
+      ? [`@modules: ${meta.modules.join(', ')}`]
+      : []),
     `@description: ${meta.description.replace(/[\r\n]+/g, ' ').trim() || 'Custom sandboxed Aster app.'}`,
   ];
   if (typeof meta.price === 'number' && Number.isFinite(meta.price) && meta.price >= 0) {
@@ -97,6 +101,11 @@ export function parseAmd(amdRaw: string): { metadata: AsterMetadata; warnings: s
   const id = sanitizeAsterId(fields.id || title);
   const parsedPrice = fields.price !== undefined ? Number(fields.price) : undefined;
 
+  const rawModules = (fields.modules || '')
+    .split(',')
+    .map((m) => m.trim().toLowerCase())
+    .filter((m) => VALID_MODULE_IDS.has(m));
+
   const metadata: AsterMetadata = {
     id,
     title: title.slice(0, 64),
@@ -106,6 +115,7 @@ export function parseAmd(amdRaw: string): { metadata: AsterMetadata; warnings: s
     accent: sanitizeHexColor(fields.accent, '#FF6B1A'),
     icon: (fields.icon || 'box').slice(0, 32),
     permissions,
+    ...(rawModules.length > 0 ? { modules: rawModules } : {}),
     description: (fields.description || 'Sandboxed HTML application packaged as an Aster archive.').slice(0, 280),
     ...(parsedPrice !== undefined && Number.isFinite(parsedPrice) && parsedPrice >= 0
       ? { price: Math.round(parsedPrice) }
@@ -232,18 +242,66 @@ export function parseAsterArchive(rawText: string): {
   return { archive, error: null, warnings };
 }
 
-export function buildSandboxedSrcDoc(html: string): string {
+export function buildSandboxedSrcDoc(html: string, modules?: string[]): string {
   const csp =
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none';";
   const cspMeta = `<meta http-equiv="Content-Security-Policy" content="${csp}">`;
+  const modulesScript = buildModulesRuntimeScript(modules);
+  const injectBlock = `${cspMeta}\n${modulesScript}`;
   const hasHead = /<head[^>]*>/i.test(html);
   const hasHtml = /<html[^>]*>/i.test(html);
 
   if (hasHead) {
-    return html.replace(/<head[^>]*>/i, (match) => `${match}\n${cspMeta}`);
+    return html.replace(/<head[^>]*>/i, (match) => `${match}\n${injectBlock}`);
   }
   if (hasHtml) {
-    return html.replace(/<html[^>]*>/i, (match) => `${match}\n<head>${cspMeta}</head>`);
+    return html.replace(/<html[^>]*>/i, (match) => `${match}\n<head>${injectBlock}</head>`);
   }
-  return `<!doctype html><html><head><meta charset="UTF-8">${cspMeta}<style>html,body{margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}</style></head><body>${html}</body></html>`;
+  return `<!doctype html><html><head><meta charset="UTF-8">${injectBlock}<style>html,body{margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}</style></head><body>${html}</body></html>`;
 }
+
+export interface AsterSecurityReport {
+  checksumValid: boolean;
+  expectedChecksum: string;
+  payloadBytes: number;
+  payloadSizeLabel: string;
+  permissions: string[];
+  hasInlineScripts: boolean;
+  hasExternalUrls: boolean;
+  externalUrlCount: number;
+  isolationFlags: 'allow-scripts';
+  cspBlockedFeatures: string[];
+}
+
+export function inspectArchiveSecurity(archive: AsterArchive): AsterSecurityReport {
+  const expectedChecksum = computeAsterChecksum(archive.data);
+  const checksumValid = archive.checksum === expectedChecksum;
+  const payloadBytes = new TextEncoder().encode(archive.data).length;
+  const payloadSizeLabel =
+    payloadBytes >= 1024 ? `${(payloadBytes / 1024).toFixed(1)} KB` : `${payloadBytes} B`;
+
+  const hasInlineScripts = /<script\b/i.test(archive.data);
+  const urlMatches = archive.data.match(/https?:\/\/[^\s"'<>)]+/gi) || [];
+  const externalUrlCount = urlMatches.length;
+
+  return {
+    checksumValid,
+    expectedChecksum,
+    payloadBytes,
+    payloadSizeLabel,
+    permissions: archive.metadata.permissions.length
+      ? archive.metadata.permissions
+      : ['sandbox-scripts'],
+    hasInlineScripts,
+    hasExternalUrls: externalUrlCount > 0,
+    externalUrlCount,
+    isolationFlags: 'allow-scripts',
+    cspBlockedFeatures: [
+      'Outbound network requests',
+      'Parent window & cookies',
+      'Top-level navigation',
+      'External scripts & images',
+    ],
+  };
+}
+

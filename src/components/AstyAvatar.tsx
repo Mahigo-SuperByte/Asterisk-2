@@ -1,4 +1,5 @@
 import type { AstyAvatar } from '../types/os';
+import { computeMouthGeometry } from '../utils/astyFormat';
 
 interface AstyAvatarProps {
   asty: AstyAvatar;
@@ -27,13 +28,8 @@ export function AstyAvatarSvg({
 }: AstyAvatarProps) {
   const rx = Math.max(12, Math.min(34, asty.cornerRadius ?? 26));
   const spacing = 14 * Math.max(0.7, Math.min(1.3, asty.eyeSpacing ?? 1));
-  const smirk = Math.max(0.2, Math.min(1.4, asty.smirkTilt ?? 0.95));
-
-  // Signature left-rotated smirk: pulls UP higher on the LEFT side, stays lower on the RIGHT
-  const leftY = 74 - 7 * smirk;
-  const ctrlY = 82 + 2 * (1 - smirk * 0.35);
-  const rightY = 74 + 3.5 * smirk;
-  const mouthPath = `M ${46} ${leftY.toFixed(1)} Q 61 ${ctrlY.toFixed(1)} ${74} ${rightY.toFixed(1)}`;
+  const mouth = computeMouthGeometry(asty);
+  const mouthPath = `M ${mouth.startX.toFixed(1)} ${mouth.startY.toFixed(1)} Q ${mouth.ctrlX.toFixed(1)} ${mouth.ctrlY.toFixed(1)} ${mouth.endX.toFixed(1)} ${mouth.endY.toFixed(1)}`;
 
   const eyeBaseY = 54;
   const leftEyeX = 60 - spacing;
@@ -141,7 +137,7 @@ export function AstyAvatarSvg({
         )}
       </g>
 
-      {/* Signature Left-Higher Rotated Smirk Mouth */}
+      {/* Adjustable Smile / Rotated Smirk Mouth (eye-collision safe) */}
       <path
         d={mouthPath}
         fill="none"
@@ -381,7 +377,7 @@ export function drawAstyOnCanvas(
 
   const rx = Math.max(12, Math.min(34, asty.cornerRadius ?? 26));
   const spacing = 14 * Math.max(0.7, Math.min(1.3, asty.eyeSpacing ?? 1));
-  const smirk = Math.max(0.2, Math.min(1.4, asty.smirkTilt ?? 0.95));
+  const mouth = computeMouthGeometry(asty);
 
   // Headphones behind body sides
   if (asty.accessory === 'headphones') {
@@ -450,13 +446,10 @@ export function drawAstyOnCanvas(
   }
   ctx.stroke();
 
-  // Signature Left-Higher Smirk Mouth
-  const leftY = 74 - 7 * smirk;
-  const ctrlY = 82 + 2 * (1 - smirk * 0.35);
-  const rightY = 74 + 3.5 * smirk;
+  // Adjustable Smile / Rotated Smirk Mouth (eye-collision safe)
   ctx.beginPath();
-  ctx.moveTo(46, leftY);
-  ctx.quadraticCurveTo(61, ctrlY, 74, rightY);
+  ctx.moveTo(mouth.startX, mouth.startY);
+  ctx.quadraticCurveTo(mouth.ctrlX, mouth.ctrlY, mouth.endX, mouth.endY);
   ctx.stroke();
 
   // Accessories

@@ -297,10 +297,10 @@ async function startServer(): Promise<void> {
       },
       asty: body.defaults?.asty || {},
       preferences: body.defaults?.preferences || {},
-      channels: Array.isArray(body.defaults?.channels) ? body.defaults.channels : [],
+      channels: [],
       ownedEshopIds: [],
       installedAsters: [],
-      notes: Array.isArray(body.defaults?.notes) ? body.defaults.notes : [],
+      notes: [],
     };
 
     const token = crypto.randomBytes(32).toString('hex');

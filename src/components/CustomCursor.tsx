@@ -110,10 +110,40 @@ export function CustomCursor({ enabled, style, scale, accent, secondary }: Custo
       onUp();
       startLoop();
     };
+    const onIframeCursor = (e: Event) => {
+      const detail = (e as CustomEvent<{
+        phase: 'move' | 'down' | 'up' | 'leave';
+        x?: number;
+        y?: number;
+        interactive?: boolean;
+      }>).detail;
+      if (!detail) return;
+      if (detail.phase === 'move') {
+        if (typeof detail.x === 'number' && typeof detail.y === 'number') {
+          targetX = detail.x;
+          targetY = detail.y;
+          visible = true;
+          hovering = Boolean(detail.interactive);
+        }
+      } else if (detail.phase === 'down') {
+        if (typeof detail.x === 'number' && typeof detail.y === 'number') {
+          targetX = detail.x;
+          targetY = detail.y;
+          visible = true;
+        }
+        onDown();
+      } else if (detail.phase === 'up') {
+        onUp();
+      } else if (detail.phase === 'leave') {
+        visible = false;
+      }
+      startLoop();
+    };
 
     window.addEventListener('pointermove', onMoveWrapped, { passive: true });
     window.addEventListener('pointerdown', onDownWrapped, { passive: true });
     window.addEventListener('pointerup', onUpWrapped, { passive: true });
+    window.addEventListener('asterisk:cursor', onIframeCursor);
     document.addEventListener('pointerleave', onLeave);
 
     return () => {
@@ -121,6 +151,7 @@ export function CustomCursor({ enabled, style, scale, accent, secondary }: Custo
       window.removeEventListener('pointermove', onMoveWrapped);
       window.removeEventListener('pointerdown', onDownWrapped);
       window.removeEventListener('pointerup', onUpWrapped);
+      window.removeEventListener('asterisk:cursor', onIframeCursor);
       document.removeEventListener('pointerleave', onLeave);
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
     };

@@ -4,6 +4,7 @@ import {
   buildSandboxedSrcDoc,
   computeAsterChecksum,
   createAsterArchive,
+  inspectArchiveSecurity,
   parseAmd,
   parseAsterArchive,
   serializeAmd,
@@ -99,3 +100,54 @@ test('buildSandboxedSrcDoc injects strict CSP meta tag', () => {
   assert.match(wrapped, /connect-src 'none'/);
   assert.match(wrapped, /default-src 'none'/);
 });
+
+test('inspectArchiveSecurity verifies checksum and flags external URLs', () => {
+  const archive = createAsterArchive({
+    metadata: {
+      id: 'sec-test',
+      title: 'Security Test',
+      version: '1.0.0',
+      author: 'QA',
+      category: 'utility',
+      accent: '#FF6B1A',
+      icon: 'shield',
+      permissions: ['sandbox-scripts'],
+      description: 'Inspects archive safety.',
+    },
+    html: '<script>const x = 1;</script><img src="https://example.com/a.png" />',
+  });
+
+  const report = inspectArchiveSecurity(archive);
+  assert.equal(report.checksumValid, true);
+  assert.equal(report.hasInlineScripts, true);
+  assert.equal(report.hasExternalUrls, true);
+  assert.equal(report.externalUrlCount, 1);
+  assert.equal(report.isolationFlags, 'allow-scripts');
+
+  const tamperedReport = inspectArchiveSecurity({ ...archive, data: '<h1>Edited</h1>' });
+  assert.equal(tamperedReport.checksumValid, false);
+});
+
+test('ASTER_TEMPLATES provides 500 unique templates with valid modules including Import Asty', async () => {
+  const { ASTER_TEMPLATES } = await import('../data/asterTemplates.ts');
+  assert.equal(ASTER_TEMPLATES.length, 500);
+  const uniqueIds = new Set(ASTER_TEMPLATES.map((t) => t.id));
+  assert.equal(uniqueIds.size, 500);
+
+  const astyTpl = ASTER_TEMPLATES.find((t) => t.family === 'asty');
+  assert.ok(astyTpl);
+  assert.ok(astyTpl.modules.includes('asty-render'));
+
+  const built = astyTpl.buildArchive();
+  assert.equal(built.format, 'ASTER-AST/1.0');
+  assert.match(built.amdRaw, /@modules:.*asty-render/);
+
+  const reparsed = parseAmd(built.amdRaw);
+  assert.ok(reparsed.metadata.modules?.includes('asty-render'));
+
+  const srcDoc = buildSandboxedSrcDoc(built.data, built.metadata.modules);
+  assert.match(srcDoc, /Content-Security-Policy/);
+  assert.match(srcDoc, /window\.AsteriskModules/);
+});
+
+

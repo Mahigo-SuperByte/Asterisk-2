@@ -643,6 +643,7 @@ export function ChannelManagerView({
   theme,
   channels,
   onMovePage,
+  onDeleteChannel,
   onResetChannels,
   onExportWorkspace,
   onClose,
@@ -650,6 +651,7 @@ export function ChannelManagerView({
   theme: ThemePalette;
   channels: ChannelItem[];
   onMovePage: (channelId: string, targetPage: number) => void;
+  onDeleteChannel?: (channelId: string) => void;
   onResetChannels: () => void;
   onExportWorkspace: () => void;
   onClose: () => void;
@@ -678,31 +680,57 @@ export function ChannelManagerView({
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {channels.map((ch) => (
+        {channels.length === 0 ? (
           <div
-            key={ch.id}
-            className="flex items-center justify-between gap-3 rounded-2xl p-4"
-            style={{ backgroundColor: theme.surfaceElevated, border: `1px solid ${theme.surfaceBorder}` }}
+            className="col-span-full rounded-2xl p-8 text-center text-sm"
+            style={{
+              backgroundColor: theme.surfaceElevated,
+              border: `1px solid ${theme.surfaceBorder}`,
+              color: theme.inkMuted,
+            }}
           >
-            <div>
-              <div className="font-display text-base font-bold">{ch.title}</div>
-              <div className="text-xs" style={{ color: theme.inkMuted }}>
-                {ch.kind === 'aster' ? 'Installed .ast' : 'System Channel'} · Page {ch.page + 1}
+            No apps installed on your Home Menu. Click Reset Default Channels above to bring back the starter apps.
+          </div>
+        ) : (
+          channels.map((ch) => (
+            <div
+              key={ch.id}
+              className="flex items-center justify-between gap-3 rounded-2xl p-4"
+              style={{ backgroundColor: theme.surfaceElevated, border: `1px solid ${theme.surfaceBorder}` }}
+            >
+              <div className="min-w-0">
+                <div className="truncate font-display text-base font-bold">{ch.title}</div>
+                <div className="text-xs" style={{ color: theme.inkMuted }}>
+                  {ch.kind === 'aster' ? 'Installed .ast' : 'Asterisk App'} · Page {ch.page + 1}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPop();
+                    onMovePage(ch.id, ch.page === 0 ? 1 : 0);
+                  }}
+                  className="rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap"
+                  style={{ backgroundColor: theme.bg }}
+                >
+                  Move to Page {ch.page === 0 ? '2' : '1'}
+                </button>
+                {onDeleteChannel && (
+                  <button
+                    type="button"
+                    aria-label={`Delete ${ch.title}`}
+                    onClick={() => onDeleteChannel(ch.id)}
+                    className="rounded-xl p-2 text-[#C94312] transition-opacity hover:opacity-80"
+                    style={{ backgroundColor: theme.bg }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playPop();
-                onMovePage(ch.id, ch.page === 0 ? 1 : 0);
-              }}
-              className="rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap"
-              style={{ backgroundColor: theme.bg }}
-            >
-              Move to Page {ch.page === 0 ? '2' : '1'}
-            </button>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </AppFrame>
   );
