@@ -411,6 +411,18 @@ export const DEFAULT_CHANNELS: ChannelItem[] = [
     order: 4,
     iconName: 'camera',
   },
+  {
+    id: 'game-packager',
+    title: 'Game Packager',
+    subtitle: 'Build .ast & Visual Blocks',
+    kind: 'builtin',
+    category: 'utility',
+    accent: '#FF7A1A',
+    accentSecondary: '#C7DF35',
+    page: 1,
+    order: 5,
+    iconName: 'box',
+  },
 ];
 
 export const DEFAULT_NOTES: CitrusNote[] = [

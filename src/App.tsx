@@ -77,6 +77,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { AstyStudio } from './components/AstyStudio';
 import { AsterStudio } from './components/AsterStudio';
 import { FileManagerView } from './components/FileManagerView';
+import { GamePackagerView } from './components/GamePackagerView';
 import { SandboxedAsterApp } from './components/SandboxedAsterApp';
 import { EshopView } from './components/EshopView';
 import { CitrusRunGame } from './components/CitrusRunGame';
@@ -129,13 +130,37 @@ function buildGuestUser(): UserRecord {
 
 function normalizeUser(raw: Partial<UserRecord>): UserRecord {
   const base = buildGuestUser();
+  const rawChannels = Array.isArray(raw.channels) ? raw.channels : [];
+  let nextChannels = rawChannels;
+  if (
+    rawChannels.length > 0 &&
+    rawChannels.some((c) => c.kind === 'builtin') &&
+    !rawChannels.some((c) => c.id === 'game-packager')
+  ) {
+    const page1Count = rawChannels.filter((c) => c.page === 1).length;
+    const targetPage = page1Count < 8 ? 1 : 0;
+    const targetOrder = rawChannels.filter((c) => c.page === targetPage).length;
+    const packagerChannel: ChannelItem = {
+      id: 'game-packager',
+      title: 'Game Packager',
+      subtitle: 'Build .ast & Visual Blocks',
+      kind: 'builtin',
+      category: 'utility',
+      accent: '#FF7A1A',
+      accentSecondary: '#C7DF35',
+      page: targetPage,
+      order: targetOrder,
+      iconName: 'box',
+    };
+    nextChannels = [...rawChannels, packagerChannel];
+  }
   return {
     ...base,
     ...raw,
     branding: { ...base.branding, ...(raw.branding || {}) },
     asty: { ...base.asty, ...(raw.asty || {}) },
     preferences: { ...base.preferences, ...(raw.preferences || {}) },
-    channels: Array.isArray(raw.channels) ? raw.channels : [],
+    channels: nextChannels,
     ownedEshopIds: Array.isArray(raw.ownedEshopIds) ? raw.ownedEshopIds : [],
     installedAsters: Array.isArray(raw.installedAsters) ? raw.installedAsters : [],
     notes: Array.isArray(raw.notes) ? raw.notes : [],
@@ -1164,6 +1189,20 @@ export default function App() {
 
       {screen.type === 'app' && screen.appId === 'clock-timer' && (
         <ClockTimerView theme={theme} onClose={() => setScreen({ type: 'home' })} />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'game-packager' && (
+        <GamePackagerView
+          theme={theme}
+          asty={user.asty}
+          onInstallArchive={(archive) => installAsterArchive(archive)}
+          onLaunchArchive={(archive) => {
+            installAsterArchive(archive);
+            setScreen({ type: 'aster', archive });
+          }}
+          onNotify={showToast}
+          onClose={() => setScreen({ type: 'home' })}
+        />
       )}
 
       {screen.type === 'app' && screen.appId === 'settings' && (

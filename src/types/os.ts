@@ -109,6 +109,7 @@ export type BuiltinChannelId =
   | 'music-lounge'
   | 'photo-booth'
   | 'file-manager'
+  | 'game-packager'
   | 'clock-timer'
   | 'settings';
 

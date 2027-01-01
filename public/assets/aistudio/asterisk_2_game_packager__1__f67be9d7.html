@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff7a1a">
+<title>Asterisk 2 · Game Packager</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M32 10v44M12.95 21l38.1 22M12.95 43l38.1-22' stroke='%23ff7a1a' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/blockly/blockly.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rete@2.0.5/rete.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rete-area-plugin@2.1.3/rete-area-plugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rete-connection-plugin@2.0.3/rete-connection-plugin.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--panel2:#24272e;--ink:#f7f7f5;--muted:#a6a8ae;--orange:#ff7a1a;--mosambi:#c7df35;--line:#343740;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 80% 0,#38200f 0,transparent 34%),var(--bg);color:var(--ink);font:15px/1.5 "DM Sans",ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px max(22px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);background:#111216d9;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--orange),#ffb14a);display:grid;place-items:center;color:#171717;font-weight:950;font-size:24px;box-shadow:0 8px 30px #ff7a1a35}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.1;margin:0;letter-spacing:-.8px}
+.sub{color:var(--muted);margin:5px 0 0;font-size:13px}
+main{max-width:1120px;margin:28px auto;padding:0 22px 50px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:20px}
+.panel{background:linear-gradient(160deg,#202228,#181a1f);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0003}
+.panel h2{font-size:17px;margin:0 0 17px}
+.section{margin-top:22px;padding-top:19px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#c6c7cb;font-weight:650}
+input,select,textarea{width:100%;background:#111318;border:1px solid #3a3d46;border-radius:10px;padding:11px 12px;color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff7a1a20}
+textarea{min-height:180px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.hint{font-size:11px;color:var(--muted)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.check{display:flex;align-items:center;gap:8px;background:#14161b;border:1px solid #343740;padding:9px;border-radius:10px;font-size:12px}
+.check input{width:auto;accent-color:var(--orange)}
+.drop{border:1px dashed #555963;border-radius:13px;padding:18px;text-align:center;background:#14161b;color:var(--muted);cursor:pointer}
+.drop strong{color:var(--ink);display:block}
+.drop input{display:none}
+.ai-box{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#14161b}
+.ai-box>label{display:block;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #3a3d46;background:#1b1d22;color:var(--ink);border-radius:999px;padding:7px 12px;font:650 12px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.chip:hover{border-color:var(--orange);background:#241b14}
+.chip:active{transform:scale(.97)}
+.win-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;padding:6px;background:#111318;border:1px solid var(--line);border-radius:14px}
+.win-tab{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:8px 13px;font:700 12px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.win-tab:hover{color:var(--ink);background:#1b1e26}
+.win-tab.active{background:var(--orange);color:#171717}
+.win-pane{display:none}
+.win-pane.active{display:block}
+.builder-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#14161b}
+.builder-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.block-palette{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.blk-btn{border:1px solid #3a3d46;background:#1d2028;color:var(--ink);border-radius:10px;padding:6px 10px;font:650 11px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.blk-btn:hover{border-color:var(--orange);background:#251c15}
+.blk-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.block-list{display:flex;flex-direction:column;gap:8px;min-height:70px;padding:10px;border:1px dashed #3d424f;border-radius:12px;background:#0f1116}
+.block-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1b1e26;border:1px solid #333846;border-left:4px solid var(--orange);border-radius:10px;padding:8px 10px;font-size:12px}
+.block-item select,.block-item input{width:auto;padding:5px 8px;font-size:12px;border-radius:7px}
+.block-item .blk-tag{font-weight:800;font-size:11px;min-width:96px;color:#ffd0a8}
+.block-item .blk-del{margin-left:auto;border:0;background:transparent;color:#9ea3b0;cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}
+.block-item .blk-del:hover{background:#2d2020;color:#ff8a8a}
+#blocklyDiv{width:100%;height:340px;border-radius:12px;overflow:hidden;border:1px solid #3d424f;background:#111318}
+#reteDiv{position:relative;width:100%;height:320px;border-radius:12px;overflow:hidden;border:1px solid #3d424f;background:#0e1015;background-image:radial-gradient(#262a35 1px,transparent 1px);background-size:20px 20px}
+.rete-node{position:absolute;min-width:165px;background:#1b1e26;border:1px solid #3c4252;border-top:3px solid var(--orange);border-radius:12px;padding:10px;color:var(--ink);font-size:12px;box-shadow:0 10px 26px #0006;user-select:none;cursor:grab}
+.rete-node:active{cursor:grabbing}
+.rete-node-title{font-weight:800;font-size:12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.rete-node-del{border:0;background:transparent;color:#9ea3b0;cursor:pointer;font-size:12px;padding:0 4px}
+.rete-node-del:hover{color:#ff8a8a}
+.rete-node input,.rete-node select{width:100%;margin-top:4px;padding:5px 7px;font-size:11px;border-radius:7px;background:#111318;border:1px solid #343846;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:750;cursor:pointer;background:var(--orange);color:#171717;font-family:inherit}
+.btn.secondary{background:#30333b;color:var(--ink);border:1px solid #464a55}
+.btn.green{background:var(--mosambi);color:#171717}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.preview{background:#111318;border:1px solid var(--line);border-radius:13px;padding:14px;overflow-wrap:anywhere}
+.preview code{font:11px/1.5 ui-monospace,monospace;color:#d7e2a0;white-space:pre-wrap}
+.status{font-size:12px;color:var(--muted);min-height:20px;margin-top:10px}
+.pill{display:inline-block;background:#302318;color:#ffb06c;border:1px solid #75421e;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;letter-spacing:.4px}
+.small{font-size:11px;color:var(--muted)}
+.sdk{font:11px/1.55 ui-monospace,monospace;white-space:pre-wrap;color:#d8e1c0;max-height:220px;overflow:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.grid,.checks{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">✳</div>
+    <div>
+      <h1>Asterisk 2 Game Packager</h1>
+      <p class="sub">Build installable <b>.ast</b> archives · AsterMetadata (.amd) v1 · AsterSDK v1.0.0 “Star”</p>
+    </div>
+  </div>
+</header>
+<main>
+<section class="panel">
+  <nav class="win-nav" aria-label="Packager windows">
+    <button class="win-tab active" type="button" data-win="payload">Metadata &amp; Payload</button>
+    <button class="win-tab" type="button" data-win="blockly">Blockly</button>
+    <button class="win-tab" type="button" data-win="rete">Rete.js</button>
+    <button class="win-tab" type="button" data-win="blocks">Quick Blocks</button>
+    <button class="win-tab" type="button" data-win="finish">Finish (.AST)</button>
+  </nav>
+
+  <div class="win-pane active" data-win-pane="payload">
+    <h2>App metadata <span class="pill">.amd · v1</span></h2>
+    <div class="grid">
+      <div class="field"><label for="id">App ID (@id)</label><input id="id" value="citrus-greeting-card" maxlength="100"></div>
+      <div class="field"><label for="title">Title (@title)</label><input id="title" value="Citrus Greeting" maxlength="80"></div>
+      <div class="field"><label for="author">Author (@author)</label><input id="author" value="Your Brand" maxlength="80"></div>
+      <div class="field"><label for="version">Version (@version)</label><input id="version" value="1.0.0" maxlength="24"></div>
+      <div class="field"><label for="category">Category (@category)</label>
+        <select id="category">
+          <option value="app">app</option>
+          <option value="game">game</option>
+          <option value="utility">utility</option>
+          <option value="education">education</option>
+          <option value="creative">creative</option>
+          <option value="social">social</option>
+          <option value="other">other</option>
+        </select>
+      </div>
+      <div class="field"><label for="accent">Accent color (@accent)</label><input id="accent" type="color" value="#FF6B1A"></div>
+      <div class="field"><label for="icon">Icon (@icon)</label><input id="icon" value="sparkles" maxlength="40"></div>
+      <div class="field"><label for="permissions">Permissions (@permissions)</label><input id="permissions" value="sandbox-scripts" maxlength="160"></div>
+      <div class="field full"><label for="description">Description (@description)</label><input id="description" value="Editable sample Aster (.ast) app showing .amd metadata and sandboxed HTML." maxlength="220"></div>
+      <div class="field full">
+        <label>Requested Aster modules (@modules)</label>
+        <div class="checks">
+          <label class="check"><input type="checkbox" value="asty-render" checked> Asty renderer</label>
+          <label class="check"><input type="checkbox" value="local-memory" checked> Persistent memory</label>
+          <label class="check"><input type="checkbox" value="audio-synth" checked> Citrus audio synth</label>
+          <label class="check"><input type="checkbox" value="canvas-2d" checked> Canvas 2D</label>
+          <label class="check"><input type="checkbox" value="motion-fx" checked> Motion FX</label>
+          <label class="check"><input type="checkbox" value="theme-sync" checked> Theme sync</label>
+        </div>
+        <span class="hint">Only selected modules are declared in the .amd manifest.</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>HTML app payload <span class="pill">.html</span></h2>
+      <div class="drop" id="dropZone" role="group" aria-label="Import HTML app payload">
+        <strong>Import an HTML file</strong>
+        <span>Drop .html/.htm here, or </span><button class="btn secondary" type="button" id="chooseHtml" style="padding:6px 10px;margin-top:8px">Browse files</button>
+        <div class="hint" id="fileInfo" style="margin-top:8px">No file selected · maximum 5 MB</div>
+        <input id="htmlFile" type="file" accept=".html,.htm,text/html" hidden>
+      </div>
+
+      <div class="ai-box">
+        <label>Ready-made templates <span class="pill">Offline · No AI required</span></label>
+        <div class="chips">
+          <button class="chip" type="button" data-tpl="citrus">Citrus Greeting</button>
+          <button class="chip" type="button" data-tpl="astyCard">Asty Avatar Card</button>
+          <button class="chip" type="button" data-tpl="astyPet">Asty Mood Pet</button>
+          <button class="chip" type="button" data-tpl="astyBaby">Asty is BABY!?</button>
+          <button class="chip" type="button" data-tpl="astyShowcase">Asty SDK Starter</button>
+          <button class="chip" type="button" data-tpl="tap">Tap Rush</button>
+          <button class="chip" type="button" data-tpl="memory">Memory Flip</button>
+          <button class="chip" type="button" data-tpl="catcher">Star Catcher</button>
+          <button class="chip" type="button" data-tpl="reaction">Reaction Timer</button>
+        </div>
+        <div class="hint" style="margin-top:9px">Select a pre-built template to load its .amd metadata and complete sandboxed HTML payload. Asty templates automatically call <code>AsterSDK.asty.mount()</code>.</div>
+      </div>
+
+      <div class="ai-box" id="atyDropZone">
+        <label>Optional Asty (.aty) Avatar Import <span class="pill">ASTERISK-ATY/1.0</span></label>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <button class="btn secondary" type="button" id="chooseAty" style="padding:7px 12px;font-size:12px">Import .aty file</button>
+          <span class="hint" id="atyInfo">Drag &amp; drop an .aty file here or browse to inspect it.</span>
+          <input id="atyFile" type="file" accept=".aty,application/json,text/plain" hidden>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="payload">index.html</label>
+        <textarea id="payload" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="win-pane" data-win-pane="blocks">
+    <div class="builder-box" style="margin-top:0">
+      <div class="builder-head">
+        <label style="margin:0">Easy Visual Game Maker <span class="pill">Scratch-style Blocks · Offline</span></label>
+        <div style="display:flex;gap:6px">
+          <button class="btn green" type="button" id="compileBlocks" style="padding:6px 12px;font-size:12px">⚡ Convert Blocks → HTML</button>
+          <button class="btn secondary" type="button" id="clearBlocks" style="padding:6px 10px;font-size:12px">Clear</button>
+        </div>
+      </div>
+      <div class="block-palette">
+        <button class="blk-btn" type="button" data-add-block="asty"><span class="blk-dot" style="background:#ffb3c6"></span>+ Mount Asty</button>
+        <button class="blk-btn" type="button" data-add-block="button"><span class="blk-dot" style="background:#ff7a1a"></span>+ Button Click</button>
+        <button class="blk-btn" type="button" data-add-block="score"><span class="blk-dot" style="background:#c7df35"></span>+ Add Score</button>
+        <button class="blk-btn" type="button" data-add-block="sound"><span class="blk-dot" style="background:#64dfdf"></span>+ Play Audio</button>
+        <button class="blk-btn" type="button" data-add-block="motion"><span class="blk-dot" style="background:#ffd166"></span>+ Motion FX</button>
+        <button class="blk-btn" type="button" data-add-block="notify"><span class="blk-dot" style="background:#a0c4ff"></span>+ OS Toast</button>
+        <button class="blk-btn" type="button" data-add-block="memory"><span class="blk-dot" style="background:#bdb2ff"></span>+ Save Memory</button>
+        <button class="blk-btn" type="button" data-add-block="burst"><span class="blk-dot" style="background:#ff9f1c"></span>+ Canvas Burst</button>
+      </div>
+      <div class="block-list" id="blockList"></div>
+      <div class="hint" style="margin-top:8px">Stack blocks like Scratch, then click <b>Convert Blocks → HTML</b> to generate a runnable AsterSDK v1.0.0 game right inside <code>index.html</code>.</div>
+    </div>
+  </div>
+
+  <div class="win-pane" data-win-pane="blockly">
+    <div class="builder-box" style="margin-top:0">
+      <div class="builder-head">
+        <label style="margin:0">Blockly (Scratch) Visual Game Maker <span class="pill">CDN · AsterSDK Blocks</span></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn green" type="button" id="compileBlockly" style="padding:6px 12px;font-size:12px">⚡ Convert Blockly → HTML</button>
+          <button class="btn secondary" type="button" id="resetBlockly" style="padding:6px 10px;font-size:12px">Reset Workspace</button>
+        </div>
+      </div>
+      <div id="blocklyDiv"></div>
+      <div class="hint" style="margin-top:8px">Drag &amp; snap real <b>Blockly</b> Scratch-style blocks together, then click <b>Convert Blockly → HTML</b> to compile directly into <code>index.html</code>.</div>
+    </div>
+  </div>
+
+  <div class="win-pane" data-win-pane="rete">
+    <div class="builder-box" style="margin-top:0">
+      <div class="builder-head">
+        <label style="margin:0">Rete.js Visual Workflow <span class="pill">CDN · Rete v2</span></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn green" type="button" id="compileRete" style="padding:6px 12px;font-size:12px">⚡ Convert Workflow → HTML</button>
+          <button class="btn secondary" type="button" id="resetRete" style="padding:6px 10px;font-size:12px">Reset Nodes</button>
+        </div>
+      </div>
+      <div class="block-palette">
+        <button class="blk-btn" type="button" data-add-rete="asty"><span class="blk-dot" style="background:#ffb3c6"></span>+ Asty Node</button>
+        <button class="blk-btn" type="button" data-add-rete="button"><span class="blk-dot" style="background:#ff7a1a"></span>+ Button Node</button>
+        <button class="blk-btn" type="button" data-add-rete="score"><span class="blk-dot" style="background:#c7df35"></span>+ Score Node</button>
+        <button class="blk-btn" type="button" data-add-rete="audio"><span class="blk-dot" style="background:#64dfdf"></span>+ Audio Node</button>
+        <button class="blk-btn" type="button" data-add-rete="toast"><span class="blk-dot" style="background:#a0c4ff"></span>+ Toast Node</button>
+      </div>
+      <div id="reteDiv">
+        <svg id="reteWires" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
+      </div>
+      <div class="hint" id="reteStatus" style="margin-top:8px">Powered by <b>Rete.js v2 CDN</b>. Drag nodes to arrange your workflow, then click <b>Convert Workflow → HTML</b>.</div>
+    </div>
+  </div>
+
+  <div class="win-pane" data-win-pane="finish">
+    <h2>Finish &amp; Export <span class="pill">ASTER-AST/1.0</span></h2>
+    <p class="small">Review your generated <code>index.html</code> and <code># AsterMetadata (.amd) v1</code> manifest, then export your installable archive.</p>
+    <div class="preview" style="margin-top:12px">
+      <div class="small">MANIFEST PREVIEW</div>
+      <code id="finishAmdPreview"></code>
+    </div>
+    <div class="actions">
+      <button class="btn" id="pack">✳ Build &amp; Download .AST</button>
+      <button class="btn green" id="installOs" type="button">⚡ Install to Star OS</button>
+      <button class="btn secondary" id="testSandbox" type="button">▶ Test in Sandbox</button>
+      <button class="btn secondary" id="amd">Download .AMD</button>
+      <button class="btn secondary" id="reset">Reset starter</button>
+    </div>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+
+<aside class="panel">
+  <h2>Archive inspector</h2>
+  <div class="preview">
+    <div class="small">ARCHIVE FORMAT</div>
+    <strong>ASTER-AST/1.0</strong>
+    <p class="small">A self-contained UTF-8 JSON envelope with base64-encoded <code># AsterMetadata (.amd) v1</code> manifest and HTML payload, plus SHA-256 integrity digest.</p>
+    <code id="summary">No archive built yet.</code>
+  </div>
+  <div class="section">
+    <h2>Included SDK surface</h2>
+    <div class="sdk">window.AsterSDK
+window.AsteriskModules // alias
+
+.app
+  getMetadata()
+  onReady(callback)
+  notify(message)
+
+.asty
+  get()
+  onUpdate(callback)
+  renderSvg(asty, size, opts)
+  mount(selectorOrEl, size, opts)
+
+.memory
+  get(key, fallback)
+  set(key, value)
+  remove(key)
+  clear()
+  onSync(callback)
+
+.audio
+  playPop() · playChime()
+  playWin() · playTone(freq,dur,type)
+
+.canvas
+  fit(canvas) · clear(ctx,color)
+  burst(ctx,x,y,color,count)
+
+.motion
+  pop(el) · bounce(el) · wiggle(el)
+
+.theme
+  get() · onSync(callback)
+  --aster-bg / --aster-surface
+  --aster-ink / --aster-accent
+  --aster-secondary</div>
+  </div>
+  <div class="section">
+    <h2>Security contract</h2>
+    <p class="small">The packager records the payload and manifest; the Asterisk 2 host must enforce iframe sandboxing, no-referrer policy, CSP, module permissions, and SDK injection at install/run time.</p>
+    <p class="small">Expected frame: <code>&lt;iframe sandbox="allow-scripts" referrerpolicy="no-referrer"&gt;</code></p>
+    <p class="small">The packager does not execute the app or claim to provide the host SDK.</p>
+  </div>
+  <div class="section">
+    <h2>.AMD v1 preview</h2>
+    <div class="preview"><code id="amdPreview"></code></div>
+  </div>
+</aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const TEMPLATES = {
+  citrus: {
+    id: 'citrus-greeting-card',
+    title: 'Citrus Greeting',
+    author: 'Your Brand',
+    version: '1.0.0',
+    category: 'app',
+    accent: '#FF6B1A',
+    icon: 'sparkles',
+    permissions: 'sandbox-scripts',
+    description: 'Editable sample Aster (.ast) app showing .amd metadata and sandboxed HTML.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Citrus Greeting</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:16px/1.5 system-ui,sans-serif;padding:20px}
+    .card{max-width:420px;width:100%;background:var(--aster-surface,#1d2028);border:1px solid #303440;border-radius:20px;padding:28px;text-align:center;box-shadow:0 18px 50px #0005}
+    .badge{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--aster-accent,#FF6B1A);color:#171717;font-size:28px;font-weight:900;margin-bottom:12px}
+    h1{margin:0 0 8px;font-size:24px}p{margin:0 0 18px;color:#b8bcc8}
+    button{border:0;border-radius:12px;padding:12px 20px;background:var(--aster-accent,#FF6B1A);color:#171717;font-weight:800;font-size:15px;cursor:pointer}
+    .count{margin-top:14px;font-size:13px;color:#d6d9e2}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">✳</div>
+    <h1 id="title">Citrus Greeting</h1>
+    <p id="msg">Welcome! Tap the button to send a sunny greeting.</p>
+    <button id="greet">Send greeting</button>
+    <div class="count" id="count">Greetings sent: 0</div>
+  </div>
+  <${'script'}>
+    let count = 0;
+    const msgs = ['Have a bright day!', 'Citrus vibes only!', 'Keep building cool things!', 'Asterisk says hello!'];
+    if (window.AsterSDK) {
+      AsterSDK.app.onReady((meta) => {
+        document.getElementById('title').textContent = meta.title || 'Citrus Greeting';
+      });
+      count = AsterSDK.memory.get('greetings', 0) || 0;
+      document.getElementById('count').textContent = 'Greetings sent: ' + count;
+    }
+    document.getElementById('greet').addEventListener('click', () => {
+      count++;
+      document.getElementById('msg').textContent = msgs[count % msgs.length];
+      document.getElementById('count').textContent = 'Greetings sent: ' + count;
+      if (window.AsterSDK) {
+        AsterSDK.audio.playChime();
+        AsterSDK.app.notify('Asty says hi!');
+      }
+    });
+  </${'script'}>
+</body>
+</html>`
+  },
+  astyBaby: {
+    id: 'asty-is-baby',
+    title: 'Asty is BABY!?',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'game',
+    accent: '#FFB3C6',
+    icon: 'baby',
+    permissions: 'sandbox-scripts',
+    description: 'Emotional baby Asty pet game! Feed milk, soothe when crying, pat gently, and tuck in for sleep.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Asty is BABY!?</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top,#2b2030,#121318 65%);color:var(--aster-ink,#fff);font:15px/1.45 system-ui,-apple-system,sans-serif;padding:18px}
+    .nursery{width:100%;max-width:410px;background:var(--aster-surface,#1d1b26);border:1px solid #3c344a;border-radius:26px;padding:24px;text-align:center;box-shadow:0 22px 60px #0006}
+    .pill{display:inline-block;background:#3a2736;color:#ffc4d6;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.4px;margin-bottom:8px}
+    h1{margin:0 0 4px;font-size:24px}
+    .mood-line{min-height:22px;font-size:13px;color:#e6c7d2;margin-bottom:10px}
+    .cradle{position:relative;width:170px;height:170px;margin:6px auto 16px;border-radius:50%;background:radial-gradient(circle,#2f2840,#181520);border:3px solid #ffb3c6;display:grid;place-items:center;transition:border-color .25s,box-shadow .25s}
+    .cradle.crying{border-color:#ff6b81;box-shadow:0 0 28px #ff6b8145;animation:shake .35s infinite alternate}
+    .cradle.sleeping{border-color:#8ecae6;box-shadow:0 0 28px #8ecae635}
+    @keyframes shake{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+    .fx{position:absolute;top:10px;right:12px;font-size:26px;pointer-events:none}
+    .meters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+    .meter{background:#14121b;border:1px solid #2f2a3b;border-radius:12px;padding:8px 6px;font-size:11px;color:#c9c3d4}
+    .meter b{display:block;font-size:14px;color:#fff;margin-top:2px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    button{border:0;border-radius:14px;padding:12px 10px;font-weight:800;font-size:13px;cursor:pointer;background:#ffb3c6;color:#1b1520;transition:transform .1s,opacity .15s}
+    button:active{transform:scale(.95)}
+    button.pat{background:#ffe082}
+    button.sleep{background:#a8dadc}
+    button.cry{background:#342d42;color:#ffd6e0;border:1px solid #524666}
+  </style>
+</head>
+<body>
+  <div class="nursery">
+    <div class="pill">NURSERY · ASTY BABY</div>
+    <h1 id="title">Asty is BABY!?</h1>
+    <div class="mood-line" id="moodText">Baby Asty is looking up at you...</div>
+    <div class="cradle" id="cradle">
+      <div id="asty-slot">✳</div>
+      <div class="fx" id="fx">🍼</div>
+    </div>
+    <div class="meters">
+      <div class="meter">Milk<b id="milkVal">65%</b></div>
+      <div class="meter">Love<b id="loveVal">70%</b></div>
+      <div class="meter">Sleep<b id="sleepVal">80%</b></div>
+    </div>
+    <div class="actions">
+      <button id="feedBtn">🍼 Feed Milk</button>
+      <button id="patBtn" class="pat">✋ Gentle Pat</button>
+      <button id="sleepBtn" class="sleep">😴 Lullaby Sleep</button>
+      <button id="cryBtn" class="cry">😭 Oops, Cry!</button>
+    </div>
+  </div>
+  <${'script'}>
+    const cradle = document.getElementById('cradle');
+    const slot = document.getElementById('asty-slot');
+    const fx = document.getElementById('fx');
+    const moodText = document.getElementById('moodText');
+    let state = { milk: 65, love: 70, sleep: 80, crying: false, sleeping: false };
+
+    function clamp(n){ return Math.max(0, Math.min(100, Math.round(n))); }
+
+    function save(){
+      if (window.AsterSDK) AsterSDK.memory.set('astyBabyState', state);
+    }
+
+    function render(msg){
+      state.milk = clamp(state.milk);
+      state.love = clamp(state.love);
+      state.sleep = clamp(state.sleep);
+      document.getElementById('milkVal').textContent = state.milk + '%';
+      document.getElementById('loveVal').textContent = state.love + '%';
+      document.getElementById('sleepVal').textContent = state.sleep + '%';
+      cradle.className = 'cradle' + (state.crying ? ' crying' : state.sleeping ? ' sleeping' : '');
+      if (state.crying) fx.textContent = '😭';
+      else if (state.sleeping) fx.textContent = '💤';
+      else if (state.love > 85) fx.textContent = '💖';
+      else fx.textContent = '✨';
+      if (msg) moodText.textContent = msg;
+      save();
+    }
+
+    function notify(text){
+      if (window.AsterSDK) AsterSDK.app.notify(text);
+    }
+
+    function mountAsty(){
+      if (window.AsterSDK && AsterSDK.asty) AsterSDK.asty.mount('#asty-slot', 112);
+    }
+
+    if (window.AsterSDK) {
+      AsterSDK.app.onReady((meta) => {
+        if (meta && meta.title) document.getElementById('title').textContent = meta.title;
+        mountAsty();
+      });
+      AsterSDK.asty.onUpdate(() => mountAsty());
+      AsterSDK.memory.onSync(() => {
+        const saved = AsterSDK.memory.get('astyBabyState', null);
+        if (saved && typeof saved === 'object') {
+          state = { ...state, ...saved };
+          render();
+        }
+      });
+      mountAsty();
+    }
+
+    document.getElementById('feedBtn').addEventListener('click', () => {
+      state.milk += 22; state.love += 8; state.crying = false; state.sleeping = false;
+      render('Baby Asty drank warm milk... *happy burp* 🍼');
+      if (window.AsterSDK) { AsterSDK.audio.playPop(); AsterSDK.motion.pop(slot); }
+      notify('Baby Asty is full & happy!');
+    });
+
+    document.getElementById('patBtn').addEventListener('click', () => {
+      state.love += 18; state.crying = false; state.sleeping = false;
+      render('Gentle pats... Baby Asty is giggling! HOOHHOO 💖');
+      if (window.AsterSDK) { AsterSDK.audio.playChime(); AsterSDK.motion.bounce(slot); }
+      notify('Baby Asty loves your pats!');
+    });
+
+    document.getElementById('sleepBtn').addEventListener('click', () => {
+      state.sleep = 100; state.crying = false; state.sleeping = true;
+      render('Shhh... Baby Asty fell asleep dreaming of stars 🌙');
+      if (window.AsterSDK) { AsterSDK.audio.playTone(392, 0.25, 'sine'); }
+      notify('Sweet dreams, Baby Asty!');
+    });
+
+    document.getElementById('cryBtn').addEventListener('click', () => {
+      state.crying = true; state.sleeping = false; state.love -= 10; state.milk -= 8;
+      render('WAAAH!! Baby Asty is crying! Give milk or a gentle pat!');
+      if (window.AsterSDK) { AsterSDK.audio.playTone(280, 0.22, 'triangle'); AsterSDK.motion.wiggle(slot); }
+      notify('Baby Asty needs comfort!');
+    });
+
+    setInterval(() => {
+      if (state.sleeping) { state.sleep += 3; state.milk -= 1; }
+      else { state.milk -= 2; state.sleep -= 1; state.love -= 1; }
+      if (!state.sleeping && (state.milk <= 20 || state.love <= 20)) {
+        state.crying = true;
+        render('WAAAH! Baby Asty is hungry or lonely...');
+      } else {
+        render();
+      }
+    }, 6000);
+  </${'script'}>
+</body>
+</html>`
+  },
+  astyPet: {
+    id: 'asty-mood-pet',
+    title: 'Asty Mood Pet',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'game',
+    accent: '#C7DF35',
+    icon: 'heart',
+    permissions: 'sandbox-scripts',
+    description: 'Care for your Asty avatar using persistent AsterSDK.memory and Citrus audio.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Asty Mood Pet</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:15px system-ui,sans-serif;padding:20px}
+    .box{width:100%;max-width:390px;background:var(--aster-surface,#1c1f27);border:1px solid #323643;border-radius:22px;padding:24px;text-align:center}
+    #asty-slot{width:150px;height:150px;margin:10px auto 16px;display:grid;place-items:center;background:#111318;border-radius:50%;border:2px solid var(--aster-accent,#C7DF35)}
+    .stats{display:flex;justify-content:space-around;font-size:13px;color:#cfd3df;margin-bottom:16px}
+    .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    button{border:0;border-radius:11px;padding:10px 14px;background:var(--aster-accent,#C7DF35);color:#171717;font-weight:800;cursor:pointer}
+    button.alt{background:#303440;color:#fff}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Asty Mood Pet</h1>
+    <div id="asty-slot">✳</div>
+    <div class="stats"><div>Energy: <b id="energy">80</b>%</div><div>Mood: <b id="mood">Happy</b></div></div>
+    <div class="row">
+      <button id="feed">🍊 Feed</button>
+      <button id="play" class="alt">🎵 Play</button>
+      <button id="sleep" class="alt">💤 Rest</button>
+    </div>
+  </div>
+  <${'script'}>
+    const slot = document.getElementById('asty-slot');
+    let energy = 80;
+    const energyEl = document.getElementById('energy'), moodEl = document.getElementById('mood');
+    function updateUI(msg) {
+      energy = Math.max(0, Math.min(100, energy));
+      energyEl.textContent = energy;
+      moodEl.textContent = energy >= 75 ? 'Happy' : energy >= 40 ? 'Chill' : 'Sleepy';
+      if (window.AsterSDK) {
+        AsterSDK.memory.set('astyEnergy', energy);
+        if (msg) AsterSDK.app.notify(msg);
+      }
+    }
+    if (window.AsterSDK) {
+      AsterSDK.asty.onUpdate(() => AsterSDK.asty.mount('#asty-slot', 130));
+      AsterSDK.memory.onSync(() => {
+        const saved = AsterSDK.memory.get('astyEnergy', 80);
+        energy = typeof saved === 'number' ? saved : 80;
+        energyEl.textContent = energy;
+      });
+      AsterSDK.asty.mount('#asty-slot', 130);
+    }
+    document.getElementById('feed').addEventListener('click', () => { energy += 15; updateUI('Yum! Citrus snack!'); if (window.AsterSDK) { AsterSDK.audio.playPop(); AsterSDK.motion.pop(slot); } });
+    document.getElementById('play').addEventListener('click', () => { energy -= 10; updateUI('Playtime!'); if (window.AsterSDK) { AsterSDK.audio.playWin(); AsterSDK.motion.wiggle(slot); } });
+    document.getElementById('sleep').addEventListener('click', () => { energy = 100; updateUI('Fully rested!'); if (window.AsterSDK) { AsterSDK.audio.playChime(); AsterSDK.motion.bounce(slot); } });
+  </${'script'}>
+</body>
+</html>`
+  },
+  astyShowcase: {
+    id: 'aster-sdk-starter',
+    title: 'AsterSDK v1.0.0 Starter',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'app',
+    accent: '#FF7A1A',
+    icon: 'code',
+    permissions: 'sandbox-scripts',
+    description: 'Interactive starter demonstrating app, asty, memory, audio, canvas, motion, and theme APIs.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AsterSDK v1.0.0 Starter</title>
+  <style>
+    body{margin:0;min-height:100vh;background:var(--aster-bg,#101217);color:var(--aster-ink,#fff);font:14px/1.45 system-ui,sans-serif;padding:20px;display:grid;place-items:center}
+    .panel{width:100%;max-width:460px;background:var(--aster-surface,#1a1d25);border:1px solid #303440;border-radius:20px;padding:20px}
+    h1{margin:0 0 6px;font-size:20px}
+    .top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+    #asty-slot{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;background:#111318;border-radius:16px;border:1px solid #343844}
+    canvas{width:100%;height:140px;background:#111318;border-radius:14px;border:1px solid #303440;display:block;margin-bottom:12px}
+    .btns{display:flex;flex-wrap:wrap;gap:8px}
+    button{border:0;border-radius:10px;padding:9px 12px;background:var(--aster-accent,#FF7A1A);color:#171717;font-weight:750;cursor:pointer;font-size:12px}
+    button.sec{background:#2d313d;color:#fff}
+    .meta{font-size:12px;color:#b8bcc8;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="top">
+      <div id="asty-slot">✳</div>
+      <div>
+        <h1 id="title">AsterSDK v1.0.0 Starter</h1>
+        <div style="font-size:12px;color:#b8bcc8">Clicks saved: <b id="clicks">0</b></div>
+      </div>
+    </div>
+    <canvas id="stage"></canvas>
+    <div class="btns">
+      <button id="burst">Canvas Burst + Pop</button>
+      <button id="chime" class="sec">Play Chime</button>
+      <button id="toast" class="sec">OS Toast</button>
+    </div>
+    <div class="meta" id="meta">Ready.</div>
+  </div>
+  <${'script'}>
+    const stage = document.getElementById('stage');
+    const ctx = window.AsterSDK ? AsterSDK.canvas.fit(stage) : stage.getContext('2d');
+    let clicks = 0;
+    if (window.AsterSDK) {
+      AsterSDK.app.onReady((m) => {
+        document.getElementById('title').textContent = m.title;
+        document.getElementById('meta').textContent = m.id + ' · v' + m.version;
+        AsterSDK.asty.mount('#asty-slot', 68);
+      });
+      AsterSDK.asty.onUpdate(() => AsterSDK.asty.mount('#asty-slot', 68));
+      AsterSDK.memory.onSync(() => {
+        clicks = AsterSDK.memory.get('clicks', 0) || 0;
+        document.getElementById('clicks').textContent = clicks;
+      });
+      AsterSDK.theme.onSync((t) => {
+        document.body.style.background = t.bg;
+        document.body.style.color = t.ink;
+      });
+    }
+    document.getElementById('burst').addEventListener('click', () => {
+      clicks++;
+      document.getElementById('clicks').textContent = clicks;
+      if (window.AsterSDK) {
+        AsterSDK.memory.set('clicks', clicks);
+        AsterSDK.audio.playPop();
+        AsterSDK.canvas.clear(ctx, '#111318');
+        AsterSDK.canvas.burst(ctx, stage.clientWidth / 2 || 180, 70, '#FF7A1A', 18);
+        AsterSDK.motion.pop(document.getElementById('asty-slot'));
+      }
+    });
+    document.getElementById('chime').addEventListener('click', () => { if (window.AsterSDK) AsterSDK.audio.playChime(); });
+    document.getElementById('toast').addEventListener('click', () => { if (window.AsterSDK) AsterSDK.app.notify('Hello from AsterSDK v1.0.0 “Star”!'); });
+  </${'script'}>
+</body>
+</html>`
+  },
+  tap: {
+    id: 'tap-rush-game',
+    title: 'Tap Rush',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'game',
+    accent: '#FF7A1A',
+    icon: 'zap',
+    permissions: 'sandbox-scripts',
+    description: 'Fast 10-second tapping arcade game with best score tracking.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tap Rush</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:16px system-ui,sans-serif;padding:20px}
+    .box{width:100%;max-width:380px;background:#1c1f27;border:1px solid #323643;border-radius:22px;padding:24px;text-align:center}
+    h1{margin:0 0 6px}.stats{display:flex;justify-content:space-around;margin:16px 0;font-weight:700}
+    .tap{width:150px;height:150px;border-radius:50%;border:0;background:var(--aster-accent,#FF7A1A);color:#171717;font-size:22px;font-weight:900;cursor:pointer;margin:10px auto;display:grid;place-items:center;box-shadow:0 10px 30px #ff7a1a50}
+    .tap:active{transform:scale(.94)}
+    .best{font-size:13px;color:#b8bcc8;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Tap Rush</h1>
+    <div class="stats"><div>Score: <span id="score">0</span></div><div>Time: <span id="time">10</span>s</div></div>
+    <button class="tap" id="tapBtn">START</button>
+    <div class="best" id="best">Best: 0</div>
+  </div>
+  <${'script'}>
+    let score = 0, time = 10, playing = false, timer = null;
+    let best = window.AsterSDK ? (AsterSDK.memory.get('tapBest', 0) || 0) : 0;
+    const scoreEl = document.getElementById('score'), timeEl = document.getElementById('time'), btn = document.getElementById('tapBtn'), bestEl = document.getElementById('best');
+    bestEl.textContent = 'Best: ' + best;
+    btn.addEventListener('click', () => {
+      if (!playing) {
+        playing = true; score = 0; time = 10;
+        scoreEl.textContent = score; timeEl.textContent = time; btn.textContent = 'TAP!';
+        timer = setInterval(() => {
+          time--; timeEl.textContent = time;
+          if (time <= 0) {
+            clearInterval(timer); playing = false; btn.textContent = 'RETRY';
+            if (score > best) { best = score; bestEl.textContent = 'Best: ' + best; if (window.AsterSDK) AsterSDK.memory.set('tapBest', best); }
+            if (window.AsterSDK) AsterSDK.audio.playWin();
+          }
+        }, 1000);
+        return;
+      }
+      score++; scoreEl.textContent = score;
+      if (window.AsterSDK) AsterSDK.audio.playPop();
+    });
+  </${'script'}>
+</body>
+</html>`
+  },
+  memory: {
+    id: 'memory-flip-game',
+    title: 'Memory Flip',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'game',
+    accent: '#C7DF35',
+    icon: 'grid',
+    permissions: 'sandbox-scripts',
+    description: 'Match pairs of citrus symbols in as few moves as possible.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Memory Flip</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:16px system-ui,sans-serif;padding:20px}
+    .wrap{width:100%;max-width:340px;text-align:center}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+    .card{aspect-ratio:1;border-radius:12px;border:1px solid #383d4a;background:#222631;color:#fff;font-size:26px;cursor:pointer}
+    .card.open{background:var(--aster-accent,#C7DF35);color:#171717;border-color:transparent}
+    button.reset{border:0;border-radius:10px;padding:10px 18px;background:#303440;color:#fff;font-weight:700;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Memory Flip</h1>
+    <div>Moves: <b id="moves">0</b></div>
+    <div class="grid" id="grid"></div>
+    <button class="reset" id="reset">New Game</button>
+  </div>
+  <${'script'}>
+    const icons = ['🍊','🍋','✳','⭐','🍊','🍋','✳','⭐'];
+    let first = null, lock = false, moves = 0, matched = 0;
+    const grid = document.getElementById('grid'), movesEl = document.getElementById('moves');
+    function setup() {
+      grid.innerHTML = ''; first = null; lock = false; moves = 0; matched = 0; movesEl.textContent = '0';
+      icons.sort(() => Math.random() - .5).forEach(icon => {
+        const b = document.createElement('button');
+        b.className = 'card'; b.dataset.icon = icon; b.textContent = '?';
+        b.addEventListener('click', () => flip(b));
+        grid.appendChild(b);
+      });
+    }
+    function flip(b) {
+      if (lock || b.classList.contains('open')) return;
+      b.classList.add('open'); b.textContent = b.dataset.icon;
+      if (window.AsterSDK) AsterSDK.audio.playPop();
+      if (!first) { first = b; return; }
+      moves++; movesEl.textContent = moves;
+      if (first.dataset.icon === b.dataset.icon) {
+        matched += 2; first = null;
+        if (matched === icons.length && window.AsterSDK) AsterSDK.audio.playWin();
+      } else {
+        lock = true;
+        setTimeout(() => { first.classList.remove('open'); first.textContent = '?'; b.classList.remove('open'); b.textContent = '?'; first = null; lock = false; }, 650);
+      }
+    }
+    document.getElementById('reset').addEventListener('click', setup);
+    setup();
+  </${'script'}>
+</body>
+</html>`
+  },
+  catcher: {
+    id: 'star-catcher-game',
+    title: 'Star Catcher',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'game',
+    accent: '#FF9F1C',
+    icon: 'star',
+    permissions: 'sandbox-scripts',
+    description: 'Catch falling stars on a responsive HTML5 canvas.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Star Catcher</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101217;color:#fff;font:15px system-ui,sans-serif;padding:16px}
+    .wrap{width:100%;max-width:420px;text-align:center}
+    canvas{width:100%;height:auto;background:#181b23;border:1px solid #303542;border-radius:16px;display:block;touch-action:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="margin-bottom:8px">Score: <b id="score">0</b></div>
+    <canvas id="c" width="360" height="440"></canvas>
+    <p style="font-size:12px;color:#9ea3b0">Drag or move mouse to catch stars</p>
+  </div>
+  <${'script'}>
+    const c = document.getElementById('c'), ctx = c.getContext('2d'), scoreEl = document.getElementById('score');
+    let px = 180, score = 0, stars = [];
+    function move(clientX) { const r = c.getBoundingClientRect(); px = Math.max(30, Math.min(c.width - 30, (clientX - r.left) * (c.width / r.width))); }
+    c.addEventListener('pointermove', e => move(e.clientX));
+    function loop() {
+      ctx.fillStyle = '#181b23'; ctx.fillRect(0, 0, c.width, c.height);
+      if (Math.random() < 0.04) stars.push({ x: 20 + Math.random() * (c.width - 40), y: -10, s: 2.5 + Math.random() * 2 });
+      ctx.fillStyle = '#FF9F1C'; ctx.fillRect(px - 32, c.height - 28, 64, 12);
+      stars = stars.filter(st => {
+        st.y += st.s;
+        ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(st.x, st.y, 7, 0, Math.PI * 2); ctx.fill();
+        if (st.y > c.height - 34 && st.y < c.height - 14 && Math.abs(st.x - px) < 36) {
+          score++; scoreEl.textContent = score;
+          if (window.AsterSDK) AsterSDK.audio.playPop();
+          return false;
+        }
+        return st.y < c.height + 10;
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </${'script'}>
+</body>
+</html>`
+  },
+  reaction: {
+    id: 'reaction-timer-app',
+    title: 'Reaction Timer',
+    author: 'Asterisk Studio',
+    version: '1.0.0',
+    category: 'utility',
+    accent: '#35C759',
+    icon: 'clock',
+    permissions: 'sandbox-scripts',
+    description: 'Measure your reflex speed in milliseconds.',
+    html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reaction Timer</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12141a;color:#fff;font:16px system-ui,sans-serif;padding:20px}
+    button{width:100%;max-width:360px;height:220px;border:0;border-radius:24px;background:#262a35;color:#fff;font-size:22px;font-weight:800;cursor:pointer;padding:20px}
+    button.wait{background:#b83a2d}button.go{background:#35C759;color:#101217}
+  </style>
+</head>
+<body>
+  <button id="pad">Tap to start</button>
+  <${'script'}>
+    const pad = document.getElementById('pad');
+    let state = 'idle', start = 0, t = null;
+    pad.addEventListener('click', () => {
+      if (state === 'idle') {
+        state = 'wait'; pad.className = 'wait'; pad.textContent = 'Wait for green...';
+        t = setTimeout(() => { state = 'go'; start = performance.now(); pad.className = 'go'; pad.textContent = 'TAP NOW!'; }, 1200 + Math.random() * 2200);
+      } else if (state === 'wait') {
+        clearTimeout(t); state = 'idle'; pad.className = ''; pad.textContent = 'Too soon! Tap to retry.';
+      } else if (state === 'go') {
+        const ms = Math.round(performance.now() - start);
+        state = 'idle'; pad.className = ''; pad.textContent = ms + ' ms · Tap again';
+        if (window.AsterSDK) AsterSDK.audio.playChime();
+      }
+    });
+  </${'script'}>
+</body>
+</html>`
+  }
+};
+
+function metadata(){
+  const modules = [...document.querySelectorAll('.check input:checked')].map(x => x.value);
+  return {
+    id: $('id').value.trim(),
+    title: $('title').value.trim(),
+    version: $('version').value.trim(),
+    author: $('author').value.trim(),
+    category: $('category').value,
+    accent: $('accent').value.toUpperCase(),
+    icon: $('icon').value.trim() || 'sparkles',
+    permissions: $('permissions').value.trim() || 'sandbox-scripts',
+    description: $('description').value.trim(),
+    modules,
+    createdAt: new Date().toISOString()
+  };
+}
+
+function formatAmd(m){
+  const lines = [
+    '# AsterMetadata (.amd) v1',
+    `@id: ${m.id}`,
+    `@title: ${m.title}`,
+    `@version: ${m.version}`,
+    `@author: ${m.author}`,
+    `@category: ${m.category}`,
+    `@accent: ${m.accent}`,
+    `@icon: ${m.icon}`,
+    `@permissions: ${m.permissions}`,
+    `@description: ${m.description}`,
+    `@createdAt: ${m.createdAt}`
+  ];
+  if (m.modules.length) lines.push(`@modules: ${m.modules.join(', ')}`);
+  return lines.join('\n') + '\n';
+}
+
+function updateAmdPreview(){
+  const amd = formatAmd(metadata());
+  $('amdPreview').textContent = amd;
+  if ($('finishAmdPreview')) $('finishAmdPreview').textContent = amd;
+}
+
+function switchWindow(winName){
+  document.querySelectorAll('.win-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.win === winName);
+  });
+  document.querySelectorAll('.win-pane').forEach(pane => {
+    pane.classList.toggle('active', pane.dataset.winPane === winName);
+  });
+  if (winName === 'blockly' && blocklyWorkspace && window.Blockly) {
+    Blockly.svgResize(blocklyWorkspace);
+  }
+  if (winName === 'rete') {
+    drawReteWires();
+  }
+  if (winName === 'finish') {
+    updateAmdPreview();
+  }
+}
+
+document.querySelectorAll('.win-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchWindow(tab.dataset.win));
+});
+
+function safeName(s){
+  return s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'aster-app';
+}
+
+function loadTemplate(key){
+  const t = TEMPLATES[key];
+  if (!t) return;
+  $('id').value = t.id;
+  $('title').value = t.title;
+  $('author').value = t.author;
+  $('version').value = t.version;
+  $('category').value = t.category;
+  $('accent').value = t.accent;
+  $('icon').value = t.icon;
+  $('permissions').value = t.permissions;
+  $('description').value = t.description;
+  $('payload').value = t.html;
+  updateAmdPreview();
+  $('status').textContent = `Loaded "${t.title}" template.`;
+}
+
+document.querySelectorAll('.chip').forEach(btn => {
+  btn.addEventListener('click', () => loadTemplate(btn.dataset.tpl));
+});
+
+['id','title','author','version','category','accent','icon','permissions','description'].forEach(id => {
+  $(id).addEventListener('input', updateAmdPreview);
+  $(id).addEventListener('change', updateAmdPreview);
+});
+document.querySelectorAll('.check input').forEach(cb => cb.addEventListener('change', updateAmdPreview));
+
+async function importHtmlFile(file){
+  if (!file) return;
+  const looksHtml = /\.(html?|xhtml)$/i.test(file.name) || /^(text\/html|application\/xhtml\+xml)$/i.test(file.type);
+  if (!looksHtml) { $('status').textContent = 'Please choose an .html or .htm file.'; return; }
+  if (file.size > 5 * 1024 * 1024) { $('status').textContent = 'HTML file is larger than 5 MB.'; return; }
+  try {
+    const source = await file.text();
+    if (!source.trim()) { $('status').textContent = 'That HTML file is empty.'; return; }
+    $('payload').value = source;
+    $('fileInfo').textContent = `Imported: ${file.name} · ${file.size.toLocaleString()} bytes`;
+    $('status').textContent = `Successfully imported ${file.name}. Review the payload, then build your .ast archive.`;
+  } catch (err) {
+    $('status').textContent = 'Could not read that file: ' + err.message;
+  }
+}
+
+$('chooseHtml').addEventListener('click', () => $('htmlFile').click());
+$('htmlFile').addEventListener('change', async e => { await importHtmlFile(e.target.files?.[0]); e.target.value = ''; });
+const dropZone = $('dropZone');
+for (const eventName of ['dragenter','dragover']) dropZone.addEventListener(eventName, e => { e.preventDefault(); dropZone.style.borderColor = 'var(--orange)'; dropZone.style.background = '#211910'; });
+for (const eventName of ['dragleave','drop']) dropZone.addEventListener(eventName, e => { e.preventDefault(); dropZone.style.borderColor = ''; dropZone.style.background = ''; });
+dropZone.addEventListener('drop', e => importHtmlFile(e.dataTransfer?.files?.[0]));
+
+async function importAtyFile(file){
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const firstLine = text.trim().split(/\r?\n/)[0] || '';
+    if (!firstLine.startsWith('ASTERISK-ATY/1.0')) {
+      $('atyInfo').textContent = 'Not a valid ASTERISK-ATY/1.0 file.';
+      return;
+    }
+    const jsonText = text.trim().slice(firstLine.length).trim();
+    const parsed = JSON.parse(jsonText || '{}');
+    const name = parsed.name || parsed.asty?.name || file.name;
+    $('atyInfo').textContent = `Loaded Asty: ${name} (${file.size.toLocaleString()} bytes)`;
+    $('status').textContent = `Imported Asty avatar "${name}" (${file.name}).`;
+  } catch (err) {
+    $('atyInfo').textContent = 'Could not read .aty file: ' + err.message;
+  }
+}
+$('chooseAty').addEventListener('click', () => $('atyFile').click());
+$('atyFile').addEventListener('change', async e => { await importAtyFile(e.target.files?.[0]); e.target.value = ''; });
+const atyDropZone = $('atyDropZone');
+for (const eventName of ['dragenter','dragover']) atyDropZone.addEventListener(eventName, e => { e.preventDefault(); atyDropZone.style.borderColor = 'var(--orange)'; atyDropZone.style.background = '#211910'; });
+for (const eventName of ['dragleave','drop']) atyDropZone.addEventListener(eventName, e => { e.preventDefault(); atyDropZone.style.borderColor = ''; atyDropZone.style.background = ''; });
+atyDropZone.addEventListener('drop', e => importAtyFile(e.dataTransfer?.files?.[0]));
+
+function validate(m, html){
+  if (!m.id) throw new Error('App ID (@id) is required.');
+  if (!m.title) throw new Error('App title (@title) is required.');
+  if (!m.version) throw new Error('App version (@version) is required.');
+  if (!html || !html.trim()) throw new Error('HTML app payload (index.html) cannot be empty.');
+}
+
+function download(filename, blob){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function buildAstObject(){
+  const m = metadata(), html = $('payload').value;
+  validate(m, html);
+  const amdRaw = formatAmd(m).trimEnd();
+  const content = new TextEncoder().encode(amdRaw + '\n' + html);
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', content))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const checksum = 'ast-' + digest.slice(0, 16);
+  const permissions = m.permissions.split(',').map(s => s.trim()).filter(Boolean);
+  return {
+    format: 'ASTER-AST/1.0',
+    metadata: {
+      id: m.id,
+      title: m.title,
+      version: m.version,
+      author: m.author,
+      category: m.category,
+      accent: m.accent,
+      icon: m.icon,
+      permissions: permissions.length ? permissions : ['sandbox-scripts'],
+      description: m.description,
+      createdAt: m.createdAt
+    },
+    amdRaw,
+    entry: 'index.html',
+    data: html,
+    checksum,
+    installedAt: new Date().toISOString(),
+    source: 'studio'
+  };
+}
+
+$('amd').addEventListener('click', () => {
+  try {
+    const m = metadata();
+    validate(m, $('payload').value);
+    download(safeName(m.id) + '.amd', new Blob([formatAmd(m)], { type: 'text/plain;charset=utf-8' }));
+    $('status').textContent = 'Downloaded AsterMetadata (.amd) v1 manifest.';
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+});
+
+$('pack').addEventListener('click', async () => {
+  try {
+    const astObject = await buildAstObject();
+    const json = JSON.stringify(astObject, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    download(safeName(astObject.metadata.id) + '.ast', blob);
+    $('summary').textContent = `${astObject.metadata.title}\n${astObject.metadata.id} · v${astObject.metadata.version}\n${astObject.checksum}\n${blob.size.toLocaleString()} bytes`;
+    $('status').textContent = `Built ${safeName(astObject.metadata.id)}.ast in exact ASTER-AST/1.0 JSON format.`;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'ASTERISK_GAME_PACKAGED', archive: astObject }, '*');
+    }
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+});
+
+if ($('installOs')) {
+  $('installOs').addEventListener('click', async () => {
+    try {
+      const astObject = await buildAstObject();
+      $('status').textContent = `Installing "${astObject.metadata.title}" to Star OS Home Menu...`;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ASTERISK_INSTALL_APP', archive: astObject }, '*');
+      }
+    } catch (e) {
+      $('status').textContent = e.message;
+    }
+  });
+}
+
+if ($('testSandbox')) {
+  $('testSandbox').addEventListener('click', async () => {
+    try {
+      const astObject = await buildAstObject();
+      $('status').textContent = `Launching "${astObject.metadata.title}" in sandbox runner...`;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ASTERISK_TEST_APP', archive: astObject }, '*');
+      }
+    } catch (e) {
+      $('status').textContent = e.message;
+    }
+  });
+}
+
+window.addEventListener('message', (ev) => {
+  if (!ev.data || typeof ev.data !== 'object') return;
+  if (ev.data.type === 'ASTERISK_SET_ACTIVE_ASTY' && ev.data.asty) {
+    const asty = ev.data.asty;
+    const name = asty.name || 'Asty';
+    if ($('atyInfo')) {
+      $('atyInfo').textContent = `Active Star OS Asty: ${name} (${asty.accessory || 'classic'})`;
+    }
+  }
+});
+
+$('reset').addEventListener('click', () => loadTemplate('citrus'));
+
+const BLOCK_DEFS = {
+  asty: { label: 'Mount Asty', color: '#ffb3c6', defaults: { size: 120 } },
+  button: { label: 'Button Click', color: '#ff7a1a', defaults: { text: 'Tap Me!' } },
+  score: { label: 'Add Score', color: '#c7df35', defaults: { amount: 1 } },
+  sound: { label: 'Play Audio', color: '#64dfdf', defaults: { sfx: 'playPop' } },
+  motion: { label: 'Motion FX', color: '#ffd166', defaults: { fx: 'pop' } },
+  notify: { label: 'OS Toast', color: '#a0c4ff', defaults: { msg: 'Nice move!' } },
+  memory: { label: 'Save Memory', color: '#bdb2ff', defaults: { key: 'bestScore' } },
+  burst: { label: 'Canvas Burst', color: '#ff9f1c', defaults: { color: '#ff7a1a' } }
+};
+
+let blocks = [
+  { id: 1, type: 'asty', size: 120 },
+  { id: 2, type: 'button', text: 'Tap Me!' },
+  { id: 3, type: 'score', amount: 1 },
+  { id: 4, type: 'sound', sfx: 'playPop' },
+  { id: 5, type: 'motion', fx: 'pop' }
+];
+let nextBlockId = 6;
+
+function renderBlocks(){
+  const list = $('blockList');
+  if (!blocks.length) {
+    list.innerHTML = '<div class="hint" style="text-align:center;padding:12px">No blocks yet. Click any colored block above to add it.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  blocks.forEach((b, idx) => {
+    const def = BLOCK_DEFS[b.type];
+    const row = document.createElement('div');
+    row.className = 'block-item';
+    row.style.borderLeftColor = def.color;
+    let controls = '';
+    if (b.type === 'asty') {
+      controls = `size <input type="number" min="48" max="200" value="${b.size}" data-k="size" style="width:72px"> px`;
+    } else if (b.type === 'button') {
+      controls = `label <input type="text" value="${b.text.replace(/"/g,'&quot;')}" data-k="text" style="width:140px">`;
+    } else if (b.type === 'score') {
+      controls = `+<input type="number" value="${b.amount}" data-k="amount" style="width:68px"> pts`;
+    } else if (b.type === 'sound') {
+      controls = `<select data-k="sfx"><option value="playPop"${b.sfx==='playPop'?' selected':''}>Pop</option><option value="playChime"${b.sfx==='playChime'?' selected':''}>Chime</option><option value="playWin"${b.sfx==='playWin'?' selected':''}>Win Fanfare</option></select>`;
+    } else if (b.type === 'motion') {
+      controls = `<select data-k="fx"><option value="pop"${b.fx==='pop'?' selected':''}>Pop</option><option value="bounce"${b.fx==='bounce'?' selected':''}>Bounce</option><option value="wiggle"${b.fx==='wiggle'?' selected':''}>Wiggle</option></select>`;
+    } else if (b.type === 'notify') {
+      controls = `<input type="text" value="${b.msg.replace(/"/g,'&quot;')}" data-k="msg" style="width:170px">`;
+    } else if (b.type === 'memory') {
+      controls = `key <input type="text" value="${b.key.replace(/"/g,'&quot;')}" data-k="key" style="width:120px">`;
+    } else if (b.type === 'burst') {
+      controls = `color <input type="color" value="${b.color}" data-k="color" style="width:48px;height:28px;padding:2px">`;
+    }
+    row.innerHTML = `<span class="blk-tag">${idx + 1}. ${def.label}</span>${controls}<button class="blk-del" type="button" title="Remove block">✕</button>`;
+    row.querySelectorAll('input,select').forEach(el => {
+      el.addEventListener('input', () => { b[el.dataset.k] = el.type === 'number' ? Number(el.value) : el.value; });
+      el.addEventListener('change', () => { b[el.dataset.k] = el.type === 'number' ? Number(el.value) : el.value; });
+    });
+    row.querySelector('.blk-del').addEventListener('click', () => {
+      blocks = blocks.filter(x => x.id !== b.id);
+      renderBlocks();
+    });
+    list.appendChild(row);
+  });
+}
+
+function compileBlocksToHtml(){
+  const m = metadata();
+  const hasAsty = blocks.some(b => b.type === 'asty');
+  const astyBlock = blocks.find(b => b.type === 'asty');
+  const btnBlock = blocks.find(b => b.type === 'button');
+  const hasScore = blocks.some(b => b.type === 'score');
+  const hasBurst = blocks.some(b => b.type === 'burst');
+  const memBlock = blocks.find(b => b.type === 'memory');
+  const actions = [];
+
+  blocks.forEach(b => {
+    if (b.type === 'score') {
+      actions.push(`score += ${Number(b.amount) || 1}; document.getElementById('score').textContent = 'Score: ' + score;`);
+    } else if (b.type === 'sound') {
+      actions.push(`if (window.AsterSDK) AsterSDK.audio.${b.sfx}();`);
+    } else if (b.type === 'motion') {
+      actions.push(`if (window.AsterSDK) AsterSDK.motion.${b.fx}(document.getElementById('hero'));`);
+    } else if (b.type === 'notify') {
+      actions.push(`if (window.AsterSDK) AsterSDK.app.notify(${JSON.stringify(b.msg)});`);
+    } else if (b.type === 'memory') {
+      actions.push(`if (window.AsterSDK) AsterSDK.memory.set(${JSON.stringify(b.key || 'score')}, score);`);
+    } else if (b.type === 'burst') {
+      actions.push(`if (window.AsterSDK && ctx) { AsterSDK.canvas.clear(ctx, '#111318'); AsterSDK.canvas.burst(ctx, stage.clientWidth / 2 || 160, 60, ${JSON.stringify(b.color)}, 18); }`);
+    }
+  });
+
+  const btnText = btnBlock ? btnBlock.text : 'Play!';
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${m.title}</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:16px/1.5 system-ui,sans-serif;padding:20px}
+    .card{width:100%;max-width:400px;background:var(--aster-surface,#1c1f27);border:1px solid #323643;border-radius:22px;padding:24px;text-align:center;box-shadow:0 18px 50px #0005}
+    #asty-slot{margin:10px auto;display:grid;place-items:center}
+    canvas{width:100%;height:120px;background:#111318;border-radius:12px;border:1px solid #303440;display:block;margin:10px 0}
+    button{border:0;border-radius:12px;padding:12px 22px;background:var(--aster-accent,${m.accent});color:#171717;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
+    .score{font-size:18px;font-weight:800;margin:8px 0;color:#d8e1c0}
+  </style>
+</head>
+<body>
+  <div class="card" id="hero">
+    <h1 id="title" style="margin:0 0 8px">${m.title}</h1>
+    ${hasAsty ? '<div id="asty-slot">✳</div>' : ''}
+    ${hasBurst ? '<canvas id="stage"></canvas>' : ''}
+    ${hasScore ? '<div class="score" id="score">Score: 0</div>' : ''}
+    <button id="actionBtn">${btnText}</button>
+  </div>
+  <${'script'}>
+    let score = 0;
+    ${hasBurst ? "const stage = document.getElementById('stage'); const ctx = window.AsterSDK ? AsterSDK.canvas.fit(stage) : stage.getContext('2d');" : ''}
+    if (window.AsterSDK) {
+      AsterSDK.app.onReady((meta) => {
+        if (meta && meta.title) document.getElementById('title').textContent = meta.title;
+        ${hasAsty ? `AsterSDK.asty.mount('#asty-slot', ${Number(astyBlock.size) || 120});` : ''}
+      });
+      ${hasAsty ? `AsterSDK.asty.onUpdate(() => AsterSDK.asty.mount('#asty-slot', ${Number(astyBlock.size) || 120}));` : ''}
+      ${memBlock && hasScore ? `AsterSDK.memory.onSync(() => { score = AsterSDK.memory.get(${JSON.stringify(memBlock.key || 'score')}, 0) || 0; document.getElementById('score').textContent = 'Score: ' + score; });` : ''}
+    }
+    document.getElementById('actionBtn').addEventListener('click', () => {
+      ${actions.join('\n      ')}
+    });
+  </${'script'}>
+</body>
+</html>`;
+
+  $('payload').value = html;
+  $('status').textContent = `Converted ${blocks.length} visual blocks into runnable HTML!`;
+}
+
+document.querySelectorAll('[data-add-block]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.addBlock;
+    const def = BLOCK_DEFS[type];
+    blocks.push({ id: nextBlockId++, type, ...def.defaults });
+    renderBlocks();
+  });
+});
+
+$('compileBlocks').addEventListener('click', compileBlocksToHtml);
+$('clearBlocks').addEventListener('click', () => { blocks = []; renderBlocks(); });
+
+renderBlocks();
+loadTemplate('citrus');
+
+// --- Blockly (Scratch) Visual Game Maker via CDN ---
+let blocklyWorkspace = null;
+
+function initBlockly(){
+  if (!window.Blockly) {
+    $('blocklyDiv').innerHTML = '<div class="hint" style="padding:20px;text-align:center">Blockly CDN failed to load. Check your internet connection or use the offline block builder above.</div>';
+    return;
+  }
+
+  Blockly.defineBlocksWithJsonArray([
+    {
+      type: 'aster_on_ready',
+      message0: 'when Aster app ready %1 %2',
+      args0: [
+        { type: 'input_dummy' },
+        { type: 'input_statement', name: 'DO' }
+      ],
+      colour: '#FF7A1A',
+      tooltip: 'Runs when AsterSDK.app.onReady fires'
+    },
+    {
+      type: 'aster_mount_asty',
+      message0: 'mount Asty avatar size %1 px',
+      args0: [{ type: 'field_number', name: 'SIZE', value: 120, min: 48, max: 220 }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#E06C9F',
+      tooltip: 'Mounts the player live Asty avatar SVG'
+    },
+    {
+      type: 'aster_on_button',
+      message0: 'when button %1 clicked %2 %3',
+      args0: [
+        { type: 'field_input', name: 'LABEL', text: 'Tap Me!' },
+        { type: 'input_dummy' },
+        { type: 'input_statement', name: 'DO' }
+      ],
+      colour: '#FF9F1C',
+      tooltip: 'Creates a game button and runs blocks when clicked'
+    },
+    {
+      type: 'aster_add_score',
+      message0: 'add %1 to score',
+      args0: [{ type: 'field_number', name: 'AMOUNT', value: 1 }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8FA81F',
+      tooltip: 'Adds points to the live score counter'
+    },
+    {
+      type: 'aster_audio',
+      message0: 'play Citrus sound %1',
+      args0: [{
+        type: 'field_dropdown',
+        name: 'SFX',
+        options: [['Pop', 'playPop'], ['Chime', 'playChime'], ['Win Fanfare', 'playWin']]
+      }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#2A9D8F',
+      tooltip: 'Plays a synthesized AsterSDK audio effect'
+    },
+    {
+      type: 'aster_motion',
+      message0: 'animate hero %1',
+      args0: [{
+        type: 'field_dropdown',
+        name: 'FX',
+        options: [['Pop', 'pop'], ['Bounce', 'bounce'], ['Wiggle', 'wiggle']]
+      }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#D4A017',
+      tooltip: 'Triggers AsterSDK.motion animation'
+    },
+    {
+      type: 'aster_notify',
+      message0: 'show OS toast %1',
+      args0: [{ type: 'field_input', name: 'MSG', text: 'Nice move!' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#4C7DC4',
+      tooltip: 'Shows an Asterisk 2 toast notification'
+    },
+    {
+      type: 'aster_save_memory',
+      message0: 'save score to memory key %1',
+      args0: [{ type: 'field_input', name: 'KEY', text: 'score' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#7E6BC4',
+      tooltip: 'Persists score inside AsterSDK.memory'
+    },
+    {
+      type: 'aster_canvas_burst',
+      message0: 'canvas burst color %1',
+      args0: [{ type: 'field_input', name: 'COLOR', text: '#FF7A1A' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#E07A22',
+      tooltip: 'Draws a particle burst on Canvas 2D'
+    }
+  ]);
+
+  const toolbox = {
+    kind: 'categoryToolbox',
+    contents: [
+      {
+        kind: 'category',
+        name: 'Events',
+        colour: '#FF7A1A',
+        contents: [
+          { kind: 'block', type: 'aster_on_ready' },
+          { kind: 'block', type: 'aster_on_button' }
+        ]
+      },
+      {
+        kind: 'category',
+        name: 'Asty & FX',
+        colour: '#E06C9F',
+        contents: [
+          { kind: 'block', type: 'aster_mount_asty' },
+          { kind: 'block', type: 'aster_motion' },
+          { kind: 'block', type: 'aster_canvas_burst' }
+        ]
+      },
+      {
+        kind: 'category',
+        name: 'Game & Audio',
+        colour: '#8FA81F',
+        contents: [
+          { kind: 'block', type: 'aster_add_score' },
+          { kind: 'block', type: 'aster_audio' },
+          { kind: 'block', type: 'aster_notify' },
+          { kind: 'block', type: 'aster_save_memory' }
+        ]
+      }
+    ]
+  };
+
+  blocklyWorkspace = Blockly.inject('blocklyDiv', {
+    toolbox,
+    trashcan: true,
+    grid: { spacing: 20, length: 3, colour: '#2a2e39', snap: true },
+    zoom: { controls: true, wheel: true, startScale: 0.9, maxScale: 1.5, minScale: 0.5 }
+  });
+
+  loadDefaultBlockly();
+}
+
+function loadDefaultBlockly(){
+  if (!blocklyWorkspace || !window.Blockly) return;
+  blocklyWorkspace.clear();
+  const xmlText = `<xml xmlns="https://developers.google.com/blockly/xml">
+    <block type="aster_on_ready" x="24" y="20">
+      <statement name="DO">
+        <block type="aster_mount_asty"><field name="SIZE">120</field></block>
+      </statement>
+    </block>
+    <block type="aster_on_button" x="24" y="130">
+      <field name="LABEL">Tap Aster!</field>
+      <statement name="DO">
+        <block type="aster_add_score"><field name="AMOUNT">1</field>
+          <next>
+            <block type="aster_audio"><field name="SFX">playPop</field>
+              <next>
+                <block type="aster_motion"><field name="FX">pop</field>
+                  <next>
+                    <block type="aster_save_memory"><field name="KEY">score</field></block>
+                  </next>
+                </block>
+              </next>
+            </block>
+          </next>
+        </block>
+      </statement>
+    </block>
+  </xml>`;
+  Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xmlText), blocklyWorkspace);
+}
+
+function walkChain(block, acc){
+  let cur = block;
+  while (cur) {
+    const t = cur.type;
+    if (t === 'aster_mount_asty') acc.astySize = Number(cur.getFieldValue('SIZE')) || 120;
+    else if (t === 'aster_add_score') {
+      acc.hasScore = true;
+      acc.lines.push(`score += ${Number(cur.getFieldValue('AMOUNT')) || 1}; document.getElementById('score').textContent = 'Score: ' + score;`);
+    } else if (t === 'aster_audio') {
+      acc.lines.push(`if (window.AsterSDK) AsterSDK.audio.${cur.getFieldValue('SFX')}();`);
+    } else if (t === 'aster_motion') {
+      acc.lines.push(`if (window.AsterSDK) AsterSDK.motion.${cur.getFieldValue('FX')}(document.getElementById('hero'));`);
+    } else if (t === 'aster_notify') {
+      acc.lines.push(`if (window.AsterSDK) AsterSDK.app.notify(${JSON.stringify(cur.getFieldValue('MSG'))});`);
+    } else if (t === 'aster_save_memory') {
+      const k = cur.getFieldValue('KEY') || 'score';
+      acc.memKey = k;
+      acc.lines.push(`if (window.AsterSDK) AsterSDK.memory.set(${JSON.stringify(k)}, score);`);
+    } else if (t === 'aster_canvas_burst') {
+      acc.hasBurst = true;
+      acc.lines.push(`if (window.AsterSDK && ctx) { AsterSDK.canvas.clear(ctx, '#111318'); AsterSDK.canvas.burst(ctx, stage.clientWidth / 2 || 160, 60, ${JSON.stringify(cur.getFieldValue('COLOR') || '#FF7A1A')}, 18); }`);
+    }
+    cur = cur.getNextBlock();
+  }
+}
+
+function compileBlocklyToHtml(){
+  if (!blocklyWorkspace) return;
+  const m = metadata();
+  const topBlocks = blocklyWorkspace.getTopBlocks(true);
+  const readyAcc = { astySize: 0, hasScore: false, hasBurst: false, memKey: '', lines: [] };
+  const clickAcc = { astySize: 0, hasScore: false, hasBurst: false, memKey: '', lines: [] };
+  let btnLabel = 'Tap Me!';
+
+  topBlocks.forEach(tb => {
+    if (tb.type === 'aster_on_ready') {
+      walkChain(tb.getInputTargetBlock('DO'), readyAcc);
+    } else if (tb.type === 'aster_on_button') {
+      btnLabel = tb.getFieldValue('LABEL') || 'Tap Me!';
+      walkChain(tb.getInputTargetBlock('DO'), clickAcc);
+    }
+  });
+
+  const astySize = readyAcc.astySize || clickAcc.astySize;
+  const hasAsty = astySize > 0;
+  const hasScore = readyAcc.hasScore || clickAcc.hasScore;
+  const hasBurst = readyAcc.hasBurst || clickAcc.hasBurst;
+  const memKey = clickAcc.memKey || readyAcc.memKey;
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${m.title}</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:16px/1.5 system-ui,sans-serif;padding:20px}
+    .card{width:100%;max-width:400px;background:var(--aster-surface,#1c1f27);border:1px solid #323643;border-radius:22px;padding:24px;text-align:center;box-shadow:0 18px 50px #0005}
+    #asty-slot{margin:10px auto;display:grid;place-items:center}
+    canvas{width:100%;height:120px;background:#111318;border-radius:12px;border:1px solid #303440;display:block;margin:10px 0}
+    button{border:0;border-radius:12px;padding:12px 22px;background:var(--aster-accent,${m.accent});color:#171717;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
+    .score{font-size:18px;font-weight:800;margin:8px 0;color:#d8e1c0}
+  </style>
+</head>
+<body>
+  <div class="card" id="hero">
+    <h1 id="title" style="margin:0 0 8px">${m.title}</h1>
+    ${hasAsty ? '<div id="asty-slot">✳</div>' : ''}
+    ${hasBurst ? '<canvas id="stage"></canvas>' : ''}
+    ${hasScore ? '<div class="score" id="score">Score: 0</div>' : ''}
+    <button id="actionBtn">${btnLabel}</button>
+  </div>
+  <${'script'}>
+    let score = 0;
+    ${hasBurst ? "const stage = document.getElementById('stage'); const ctx = window.AsterSDK ? AsterSDK.canvas.fit(stage) : stage.getContext('2d');" : ''}
+    if (window.AsterSDK) {
+      AsterSDK.app.onReady((meta) => {
+        if (meta && meta.title) document.getElementById('title').textContent = meta.title;
+        ${hasAsty ? `AsterSDK.asty.mount('#asty-slot', ${astySize});` : ''}
+        ${readyAcc.lines.join('\n        ')}
+      });
+      ${hasAsty ? `AsterSDK.asty.onUpdate(() => AsterSDK.asty.mount('#asty-slot', ${astySize}));` : ''}
+      ${memKey && hasScore ? `AsterSDK.memory.onSync(() => { score = AsterSDK.memory.get(${JSON.stringify(memKey)}, 0) || 0; document.getElementById('score').textContent = 'Score: ' + score; });` : ''}
+    }
+    document.getElementById('actionBtn').addEventListener('click', () => {
+      ${clickAcc.lines.join('\n      ')}
+    });
+  </${'script'}>
+</body>
+</html>`;
+
+  $('payload').value = html;
+  $('status').textContent = 'Compiled Blockly (Scratch) workspace into runnable HTML!';
+}
+
+$('compileBlockly').addEventListener('click', compileBlocklyToHtml);
+$('resetBlockly').addEventListener('click', loadDefaultBlockly);
+window.addEventListener('load', initBlockly);
+
+// --- Rete.js v2 Visual Workflow Editor ---
+let reteEditor = null;
+let reteNodes = [];
+let nextReteId = 1;
+
+const RETE_TYPES = {
+  asty:   { title: 'Mount Asty',  color: '#ffb3c6', label: 'Size (px)', def: '120', type: 'number' },
+  button: { title: 'Game Button', color: '#ff7a1a', label: 'Label',     def: 'Tap Workflow!', type: 'text' },
+  score:  { title: 'Add Score',   color: '#c7df35', label: 'Points',    def: '1', type: 'number' },
+  audio:  { title: 'Play Audio',  color: '#64dfdf', label: 'Sound',     def: 'playPop', type: 'select', opts: ['playPop','playChime','playWin'] },
+  toast:  { title: 'OS Toast',    color: '#a0c4ff', label: 'Message',   def: 'Rete workflow fired!', type: 'text' }
+};
+
+function drawReteWires(){
+  const svg = $('reteWires');
+  if (!svg) return;
+  svg.innerHTML = '';
+  for (let i = 0; i < reteNodes.length - 1; i++) {
+    const a = reteNodes[i], b = reteNodes[i + 1];
+    const x1 = a.x + 165, y1 = a.y + 38;
+    const x2 = b.x, y2 = b.y + 38;
+    const cx = (x1 + x2) / 2;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+    path.setAttribute('stroke', '#ff7a1a');
+    path.setAttribute('stroke-width', '2.5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('opacity', '0.75');
+    svg.appendChild(path);
+  }
+}
+
+function renderReteNodes(){
+  const container = $('reteDiv');
+  container.querySelectorAll('.rete-node').forEach(el => el.remove());
+
+  reteNodes.forEach(n => {
+    const def = RETE_TYPES[n.type];
+    const el = document.createElement('div');
+    el.className = 'rete-node';
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.borderTopColor = def.color;
+
+    let fieldHtml = '';
+    if (def.type === 'select') {
+      fieldHtml = `<select>${def.opts.map(o => `<option value="${o}"${n.value===o?' selected':''}>${o}</option>`).join('')}</select>`;
+    } else {
+      fieldHtml = `<input type="${def.type}" value="${String(n.value).replace(/"/g,'&quot;')}">`;
+    }
+
+    el.innerHTML = `<div class="rete-node-title"><span>${def.title}</span><button class="rete-node-del" type="button" title="Remove">✕</button></div><div class="small">${def.label}</div>${fieldHtml}`;
+
+    const inputEl = el.querySelector('input,select');
+    inputEl.addEventListener('pointerdown', e => e.stopPropagation());
+    inputEl.addEventListener('input', () => { n.value = inputEl.value; });
+    inputEl.addEventListener('change', () => { n.value = inputEl.value; });
+
+    el.querySelector('.rete-node-del').addEventListener('click', e => {
+      e.stopPropagation();
+      reteNodes = reteNodes.filter(item => item.id !== n.id);
+      renderReteNodes();
+    });
+
+    let drag = null;
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button,input,select')) return;
+      drag = { sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag) return;
+      n.x = Math.max(8, Math.min(container.clientWidth - 175, drag.ox + (e.clientX - drag.sx)));
+      n.y = Math.max(8, Math.min(container.clientHeight - 90, drag.oy + (e.clientY - drag.sy)));
+      el.style.left = n.x + 'px';
+      el.style.top = n.y + 'px';
+      drawReteWires();
+    });
+    el.addEventListener('pointerup', () => { drag = null; });
+
+    container.appendChild(el);
+  });
+
+  drawReteWires();
+}
+
+function initRete(){
+  const hasReteCdn = Boolean(window.Rete && window.Rete.NodeEditor);
+  if (hasReteCdn) {
+    try {
+      reteEditor = new window.Rete.NodeEditor();
+      $('reteStatus').innerHTML = 'Connected to <b>Rete.js v2 CDN</b>. Drag nodes to arrange your workflow, then click <b>Convert Workflow → HTML</b>.';
+    } catch (e) {
+      $('reteStatus').textContent = 'Rete.js workflow ready (fallback mode).';
+    }
+  } else {
+    $('reteStatus').textContent = 'Rete.js CDN offline — local workflow mode active.';
+  }
+  resetReteNodes();
+}
+
+function resetReteNodes(){
+  reteNodes = [
+    { id: nextReteId++, type: 'asty',   value: '120',           x: 20,  y: 28 },
+    { id: nextReteId++, type: 'button', value: 'Tap Workflow!', x: 225, y: 28 },
+    { id: nextReteId++, type: 'score',  value: '1',             x: 20,  y: 160 },
+    { id: nextReteId++, type: 'audio',  value: 'playPop',       x: 225, y: 160 }
+  ];
+  renderReteNodes();
+}
+
+function compileReteToHtml(){
+  const m = metadata();
+  const astyNode = reteNodes.find(n => n.type === 'asty');
+  const btnNode = reteNodes.find(n => n.type === 'button');
+  const hasScore = reteNodes.some(n => n.type === 'score');
+  const actions = [];
+
+  reteNodes.forEach(n => {
+    if (n.type === 'score') {
+      actions.push(`score += ${Number(n.value) || 1}; document.getElementById('score').textContent = 'Score: ' + score;`);
+    } else if (n.type === 'audio') {
+      actions.push(`if (window.AsterSDK) AsterSDK.audio.${n.value}();`);
+    } else if (n.type === 'toast') {
+      actions.push(`if (window.AsterSDK) AsterSDK.app.notify(${JSON.stringify(n.value)});`);
+    }
+  });
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${m.title}</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--aster-bg,#121318);color:var(--aster-ink,#fff);font:16px/1.5 system-ui,sans-serif;padding:20px}
+    .card{width:100%;max-width:400px;background:var(--aster-surface,#1c1f27);border:1px solid #323643;border-radius:22px;padding:24px;text-align:center;box-shadow:0 18px 50px #0005}
+    #asty-slot{margin:10px auto;display:grid;place-items:center}
+    button{border:0;border-radius:12px;padding:12px 22px;background:var(--aster-accent,${m.accent});color:#171717;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
+    .score{font-size:18px;font-weight:800;margin:8px 0;color:#d8e1c0}
+  </style>
+</head>
+<body>
+  <div class="card" id="hero">
+    <h1 id="title" style="margin:0 0 8px">${m.title}</h1>
+    ${astyNode ? '<div id="asty-slot">✳</div>' : ''}
+    ${hasScore ? '<div class="score" id="score">Score: 0</div>' : ''}
+    <button id="actionBtn">${btnNode ? btnNode.value : 'Play!'}</button>
+  </div>
+  <${'script'}>
+    let score = 0;
+    if (window.AsterSDK) {
+      AsterSDK.app.onReady((meta) => {
+        if (meta && meta.title) document.getElementById('title').textContent = meta.title;
+        ${astyNode ? `AsterSDK.asty.mount('#asty-slot', ${Number(astyNode.value) || 120});` : ''}
+      });
+      ${astyNode ? `AsterSDK.asty.onUpdate(() => AsterSDK.asty.mount('#asty-slot', ${Number(astyNode.value) || 120}));` : ''}
+    }
+    document.getElementById('actionBtn').addEventListener('click', () => {
+      ${actions.join('\n      ')}
+    });
+  </${'script'}>
+</body>
+</html>`;
+
+  $('payload').value = html;
+  $('status').textContent = `Converted ${reteNodes.length} Rete.js workflow nodes into runnable HTML!`;
+}
+
+document.querySelectorAll('[data-add-rete]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.addRete;
+    const def = RETE_TYPES[type];
+    const offset = (reteNodes.length % 5) * 24;
+    reteNodes.push({ id: nextReteId++, type, value: def.def, x: 24 + offset, y: 24 + offset });
+    renderReteNodes();
+  });
+});
+
+$('compileRete').addEventListener('click', compileReteToHtml);
+$('resetRete').addEventListener('click', resetReteNodes);
+window.addEventListener('load', initRete);
+</script>
+</body>
+</html>

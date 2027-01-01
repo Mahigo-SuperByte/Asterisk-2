@@ -39,3 +39,11 @@ test('moveChannelToPageEnd appends to target page and compacts source page', () 
   const page1 = moved.filter((c) => c.page === 1).sort((a, b) => a.order - b.order);
   assert.equal(page1[page1.length - 1].id, 'eshop');
 });
+
+test('DEFAULT_CHANNELS includes Game Packager utility channel', () => {
+  const packager = DEFAULT_CHANNELS.find((c) => c.id === 'game-packager');
+  assert.ok(packager, 'game-packager channel must exist in DEFAULT_CHANNELS');
+  assert.equal(packager.category, 'utility');
+  assert.equal(packager.kind, 'builtin');
+  assert.equal(packager.title, 'Game Packager');
+});

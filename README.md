@@ -43,7 +43,7 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
 
 - **Asterisk-eShop & Built-in Apps**
   - **Asterisk-eShop**: Browse and buy games, apps, and utilities with Citrus Coins earned from **Citrus Run**.
-  - **Citrus Run**: Fast platformer game starring your custom Asty avatar.
+  - **Game Packager** (System Utility): Complete visual game creator and `.ast` archive builder with Blockly Scratch-style blocks, Rete.js node workflow editor, Quick Blocks builder, 9 offline game templates, and 1-click **Install to Star OS** and **Test in Sandbox**.
   - **File Manager**, **Asty Photo Booth**, **Music Lounge**, **Citrus Sketch**, **Notes**, **Calculator**, **Clock & Timer**, **Themes & Sound**, **Profile Branding Card**, and **Channel Manager**.
 
 - **Themes, Sound & Custom Cursor**

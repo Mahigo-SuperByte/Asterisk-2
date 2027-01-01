@@ -63,6 +63,10 @@ export function ChannelIcon({
       return <Compass className={className} strokeWidth={strokeWidth} />;
     case 'check':
       return <CheckCircle2 className={className} strokeWidth={strokeWidth} />;
+    case 'box':
+    case 'boxes':
+    case 'packager':
+      return <Box className={className} strokeWidth={strokeWidth} />;
     default:
       return <Box className={className} strokeWidth={strokeWidth} />;
   }

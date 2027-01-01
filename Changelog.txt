@@ -22,6 +22,13 @@ Added:
     auto-save both snap photos and downloadable Photo Roll contact sheets to File Manager.
   * Citrus Sketch and Asty Studio wired to automatically store saved drawings and
     512px avatar PNG exports into File Manager.
+- Game Packager Built-in System Utility (Utilities):
+  * Added "Game Packager" system channel under Utilities on Page 1.
+  * Embedded workspace featuring AsterMetadata (.amd) manifest creator, 9 offline
+    game/app templates, .aty avatar inspector, Blockly visual blocks (Scratch-style),
+    Rete.js node graph workflow editor, Quick Blocks builder, and .ast packaging.
+  * Direct "Install to Star OS" and "Test in Sandbox" integration to add packaged
+    games directly to the user's Home Menu channels or test them in the sandbox.
 
 [2.6.0] - 2027-01-01 (Codename: Star)
 -------------------------------------
