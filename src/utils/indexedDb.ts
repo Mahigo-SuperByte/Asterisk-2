@@ -1,10 +1,11 @@
-import type { AsterArchive, UserRecord } from '../types/os';
+import type { AsterArchive, StoredOsFile, UserRecord } from '../types/os';
 
 const DB_NAME = 'asterisk2-citrus-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_PROFILE = 'profiles';
 const STORE_ASTERS = 'asters';
 const STORE_META = 'meta';
+const STORE_FILES = 'files';
 
 function openDatabase(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -21,6 +22,9 @@ function openDatabase(): Promise<IDBDatabase | null> {
         }
         if (!db.objectStoreNames.contains(STORE_META)) {
           db.createObjectStore(STORE_META, { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains(STORE_FILES)) {
+          db.createObjectStore(STORE_FILES, { keyPath: 'id' });
         }
       };
       request.onsuccess = () => resolve(request.result);
@@ -126,3 +130,74 @@ export async function clearLastUserFromIndexedDb(): Promise<void> {
     }
   });
 }
+
+export async function saveOsFileToIndexedDb(file: StoredOsFile): Promise<boolean> {
+  const db = await openDatabase();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_FILES, 'readwrite');
+      tx.objectStore(STORE_FILES).put(file);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+export async function loadOsFilesFromIndexedDb(userId: string): Promise<StoredOsFile[]> {
+  const db = await openDatabase();
+  if (!db) return [];
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_FILES, 'readonly');
+      const req = tx.objectStore(STORE_FILES).getAll();
+      req.onsuccess = () => {
+        const all = (req.result as StoredOsFile[]) ?? [];
+        resolve(all.filter((item) => item.userId === userId));
+      };
+      req.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
+  });
+}
+
+export async function deleteOsFileFromIndexedDb(fileId: string): Promise<void> {
+  const db = await openDatabase();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_FILES, 'readwrite');
+      tx.objectStore(STORE_FILES).delete(fileId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+export async function clearOsFilesForUserFromIndexedDb(userId: string): Promise<void> {
+  const db = await openDatabase();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_FILES, 'readwrite');
+      const store = tx.objectStore(STORE_FILES);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const all = (req.result as StoredOsFile[]) ?? [];
+        for (const item of all) {
+          if (item.userId === userId) store.delete(item.id);
+        }
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+

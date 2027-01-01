@@ -287,11 +287,13 @@ export function AstyPhotoBoothView({
   theme,
   asty,
   userId,
+  onSaveFile,
   onClose,
 }: {
   theme: ThemePalette;
   asty: AstyAvatar;
   userId: string;
+  onSaveFile?: (payload: { name: string; dataUrl: string }) => void;
   onClose: () => void;
 }) {
   const storageKey = `asterisk:photobooth:${userId}`;
@@ -357,14 +359,16 @@ export function AstyPhotoBoothView({
     window.setTimeout(() => setFlash(false), 240);
 
     const dataUrl = canvas.toDataURL('image/png');
+    const photoCaption = caption.trim() || `${asty.name || 'Asty'} Snap`;
     const shot: SavedPhoto = {
       id: `snap-${Date.now()}`,
       dataUrl,
-      caption: caption.trim() || `${asty.name || 'Asty'} Snap`,
+      caption: photoCaption,
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
     setPhotos((prev) => [shot, ...prev].slice(0, 12));
-  }, [asty.name, caption, renderPreview]);
+    onSaveFile?.({ name: `${photoCaption}.png`, dataUrl });
+  }, [asty.name, caption, onSaveFile, renderPreview]);
 
   useEffect(() => {
     if (countdown === null) return;
@@ -445,7 +449,9 @@ export function AstyPhotoBoothView({
           ctx.font = '700 12px system-ui';
           ctx.textAlign = 'center';
           ctx.fillText('ASTERISK 2: STAR · ASTY PHOTO BOOTH', layout.width / 2, layout.height - 20);
-          downloadPng(sheet.toDataURL('image/png'), 'asty-photo-roll.png');
+          const rollDataUrl = sheet.toDataURL('image/png');
+          downloadPng(rollDataUrl, 'asty-photo-roll.png');
+          onSaveFile?.({ name: 'asty-photo-roll.png', dataUrl: rollDataUrl });
         }
       };
       img.src = shot.dataUrl;

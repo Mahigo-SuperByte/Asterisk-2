@@ -786,11 +786,15 @@ function snapNow() {
   const fl = document.getElementById('flash'); fl.classList.add('on');
   setTimeout(() => fl.classList.remove('on'), 180);
   if (window.AsterSDK && AsterSDK.audio) AsterSDK.audio.playTone(880, 0.08, 'triangle');
-  if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Photo saved to Roll!');
+  if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Photo saved to Roll & File Manager!');
   const url = document.getElementById('cv').toDataURL('image/png');
-  shots.unshift({ url, cap: state.cap || 'Asty · Star OS' });
+  const capLabel = state.cap || 'Asty · Star OS';
+  shots.unshift({ url, cap: capLabel });
   shots = shots.slice(0, 8);
   if (window.AsterSDK && AsterSDK.memory) AsterSDK.memory.set('photos', shots);
+  if (window.AsterSDK && AsterSDK.app && AsterSDK.app.savePhoto) {
+    AsterSDK.app.savePhoto(url, capLabel + '.png');
+  }
   renderRoll();
 }
 
@@ -1092,12 +1096,12 @@ export const ESHOP_CATALOG: EshopItem[] = [
     accent: '#FF6B1A',
     accentSecondary: '#F4D03F',
     author: 'Asterisk Team',
-    version: '1.1.0',
+    version: '1.2.0',
     rating: '5.0',
     sizeLabel: '22 KB .ast',
     description:
-      'Pose your active Asty with backdrops, frames, stickers, 3s shutter countdown, PNG download, and a downloadable Photo Roll.',
-    highlights: ['Live Asty SDK sync', 'Download full Photo Roll', 'Export crisp PNGs'],
+      'Pose your active Asty with backdrops, frames, stickers, 3s shutter countdown, Photo Roll download, and automatic File Manager storage.',
+    highlights: ['Live Asty SDK sync', 'Auto-saves to File Manager', 'Download full Photo Roll'],
     iconName: 'camera',
     artworkUrl: IMAGE_ASSETS.sketchArt,
     buildArchive: () =>
@@ -1108,9 +1112,9 @@ export const ESHOP_CATALOG: EshopItem[] = [
         '#FF6B1A',
         'camera',
         'Asterisk Team',
-        '1.1.0',
+        '1.2.0',
         0,
-        'Pose your active Asty with backdrops, frames, stickers, 3s timer, and Photo Roll download.',
+        'Pose your active Asty with backdrops, frames, stickers, 3s timer, Photo Roll & File Manager sync.',
         buildAstyPhotoBoothHtml(),
         ['import-asty', 'theme-sync', 'audio-fx', 'app-memory'],
       ),

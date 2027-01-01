@@ -29,6 +29,7 @@ interface AstyStudioProps {
     branding: BrandingProfile;
     completeSetup?: boolean;
   }) => void;
+  onSaveFile?: (payload: { name: string; dataUrl: string }) => void;
   onClose?: () => void;
 }
 
@@ -156,6 +157,7 @@ export function AstyStudio({
   isOnboarding = false,
   isGuest = false,
   onSave,
+  onSaveFile,
   onClose,
 }: AstyStudioProps) {
   const [asty, setAsty] = useState<AstyAvatar>(initialAsty);
@@ -221,11 +223,13 @@ export function AstyStudio({
     drawAstyOnCanvas(ctx, asty, size / 2, size * 0.54, size * 0.82);
 
     const url = canvas.toDataURL('image/png');
+    const filename = `${(asty.name || 'asty').toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'asty'}-512.png`;
+    onSaveFile?.({ name: filename, dataUrl: url });
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${(asty.name || 'asty').toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'asty'}-512.png`;
+    a.download = filename;
     a.click();
-    flashNotice('Exported 512px PNG avatar.');
+    flashNotice('Exported 512px PNG to File Manager.');
   };
 
   const handleRandomize = () => {

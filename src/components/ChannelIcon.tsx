@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  FolderOpen,
   Gamepad2,
   Music2,
   NotebookPen,
@@ -52,6 +53,8 @@ export function ChannelIcon({
       return <Clock className={className} strokeWidth={strokeWidth} />;
     case 'camera':
       return <Camera className={className} strokeWidth={strokeWidth} />;
+    case 'folder':
+      return <FolderOpen className={className} strokeWidth={strokeWidth} />;
     case 'settings':
       return <Settings className={className} strokeWidth={strokeWidth} />;
     case 'sparkles':

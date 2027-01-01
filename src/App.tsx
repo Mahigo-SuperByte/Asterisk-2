@@ -23,7 +23,9 @@ import type {
   ChannelItem,
   CitrusNote,
   EshopItem,
+  OsFileSourceApp,
   OsPreferences,
+  StoredOsFile,
   UserRecord,
 } from './types/os';
 import {
@@ -51,14 +53,19 @@ import {
 } from './utils/api';
 import {
   clearLastUserFromIndexedDb,
+  clearOsFilesForUserFromIndexedDb,
+  deleteOsFileFromIndexedDb,
   loadLastUserFromIndexedDb,
+  loadOsFilesFromIndexedDb,
   loadSavedAccountsFromIndexedDb,
   saveAsterArchiveToIndexedDb,
+  saveOsFileToIndexedDb,
   saveUserToIndexedDb,
 } from './utils/indexedDb';
 import { serializeAsterArchive } from './utils/asterFormat';
 import { moveChannelToPageEnd, swapChannelSlots } from './utils/channelOrder';
 import { isExternalFileDrag, parseDroppedOsFiles } from './utils/fileDrop';
+import { buildStoredOsFile } from './utils/fileManagerStorage';
 import { toggleDarkModePatch } from './utils/themeMode';
 import { soundEngine } from './audio/soundEngine';
 import { AstyAvatarSvg } from './components/AstyAvatar';
@@ -69,6 +76,7 @@ import { ChannelIcon } from './components/ChannelIcon';
 import { AuthScreen } from './components/AuthScreen';
 import { AstyStudio } from './components/AstyStudio';
 import { AsterStudio } from './components/AsterStudio';
+import { FileManagerView } from './components/FileManagerView';
 import { SandboxedAsterApp } from './components/SandboxedAsterApp';
 import { EshopView } from './components/EshopView';
 import { CitrusRunGame } from './components/CitrusRunGame';
@@ -158,6 +166,7 @@ export default function App() {
     height: number;
   } | null>(null);
   const [fileDropActive, setFileDropActive] = useState(false);
+  const [osFiles, setOsFiles] = useState<StoredOsFile[]>([]);
 
   const syncTimerRef = useRef<number | null>(null);
   const bgmUnlockedRef = useRef(false);
@@ -296,6 +305,62 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void loadOsFilesFromIndexedDb(user.id).then((loaded) => {
+      if (active) setOsFiles(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user.id]);
+
+  const handleSaveOsFile = useCallback(
+    (input: {
+      name: string;
+      dataUrl: string;
+      sourceApp: OsFileSourceApp;
+      sourceTitle: string;
+    }) => {
+      const created = buildStoredOsFile({
+        userId: user.id,
+        name: input.name,
+        sourceApp: input.sourceApp,
+        sourceTitle: input.sourceTitle,
+        dataUrl: input.dataUrl,
+      });
+      if (!created) return;
+      setOsFiles((prev) => [created, ...prev].slice(0, 60));
+      void saveOsFileToIndexedDb(created);
+    },
+    [user.id],
+  );
+
+  const handleRenameOsFile = useCallback((fileId: string, nextName: string) => {
+    setOsFiles((prev) =>
+      prev.map((f) => {
+        if (f.id !== fileId) return f;
+        const rebuilt = buildStoredOsFile({
+          ...f,
+          name: nextName,
+        });
+        if (!rebuilt) return f;
+        void saveOsFileToIndexedDb(rebuilt);
+        return rebuilt;
+      }),
+    );
+  }, []);
+
+  const handleDeleteOsFile = useCallback((fileId: string) => {
+    setOsFiles((prev) => prev.filter((f) => f.id !== fileId));
+    void deleteOsFileFromIndexedDb(fileId);
+  }, []);
+
+  const handleClearOsFiles = useCallback(() => {
+    setOsFiles([]);
+    void clearOsFilesForUserFromIndexedDb(user.id);
+  }, [user.id]);
 
   const persistUser = useCallback(
     (next: UserRecord, immediateServer = false) => {
@@ -938,6 +1003,15 @@ export default function App() {
           asty={user.asty}
           customCursor={user.preferences.customCursor}
           onNotify={showToast}
+          onSaveFile={(payload) =>
+            handleSaveOsFile({
+              name: payload.name,
+              dataUrl: payload.dataUrl,
+              sourceApp:
+                screen.archive.metadata.id === 'asty-photo-booth' ? 'asty-photo-booth' : 'aster-app',
+              sourceTitle: screen.archive.metadata.title,
+            })
+          }
           onClose={() => setScreen({ type: 'home' })}
         />
       )}
@@ -950,6 +1024,14 @@ export default function App() {
           initialBranding={user.branding}
           isGuest={isGuest}
           onSave={handleSaveAstyAndBrand}
+          onSaveFile={(payload) =>
+            handleSaveOsFile({
+              name: payload.name,
+              dataUrl: payload.dataUrl,
+              sourceApp: 'asty-studio',
+              sourceTitle: 'Asty Studio',
+            })
+          }
           onClose={() => setScreen({ type: 'home' })}
         />
       )}
@@ -1021,6 +1103,14 @@ export default function App() {
         <CitrusSketchView
           theme={theme}
           asty={user.asty}
+          onSaveFile={(payload) =>
+            handleSaveOsFile({
+              name: payload.name,
+              dataUrl: payload.dataUrl,
+              sourceApp: 'citrus-sketch',
+              sourceTitle: 'Citrus Sketch',
+            })
+          }
           onClose={() => setScreen({ type: 'home' })}
         />
       )}
@@ -1030,6 +1120,31 @@ export default function App() {
           theme={theme}
           asty={user.asty}
           userId={user.id}
+          onSaveFile={(payload) =>
+            handleSaveOsFile({
+              name: payload.name,
+              dataUrl: payload.dataUrl,
+              sourceApp: 'asty-photo-booth',
+              sourceTitle: 'Asty Photo Booth',
+            })
+          }
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'file-manager' && (
+        <FileManagerView
+          theme={theme}
+          userId={user.id}
+          files={osFiles}
+          onSaveFile={(file) => {
+            setOsFiles((prev) => [file, ...prev].slice(0, 60));
+            void saveOsFileToIndexedDb(file);
+          }}
+          onRenameFile={handleRenameOsFile}
+          onDeleteFile={handleDeleteOsFile}
+          onClearAll={handleClearOsFiles}
+          onOpenApp={(appId) => setScreen({ type: 'app', appId })}
           onClose={() => setScreen({ type: 'home' })}
         />
       )}
@@ -1487,6 +1602,7 @@ export default function App() {
                     { id: 'citrus-run', icon: 'gamepad', label: 'Citrus Run' },
                     { id: 'esty-studio', icon: 'smile', label: 'Asty Studio' },
                     { id: 'aster-importer', icon: 'package', label: 'Aster Studio' },
+                    { id: 'file-manager', icon: 'folder', label: 'File Manager' },
                     { id: 'music-lounge', icon: 'music', label: 'Music Lounge' },
                     { id: 'themes-sound', icon: 'sliders', label: 'Themes & Sound' },
                   ] as const
@@ -1495,12 +1611,13 @@ export default function App() {
                     key={dock.id}
                     type="button"
                     aria-label={dock.label}
+                    title={dock.label}
                     onMouseEnter={() => soundEngine.playHover()}
                     onClick={() => {
                       soundEngine.playSelect();
                       setScreen({ type: 'app', appId: dock.id });
                     }}
-                    className={`${theme.isDark ? 'btn-3d btn-3d-glass-dark' : 'btn-3d btn-3d-glass'} flex h-11 w-11 items-center justify-center rounded-2xl`}
+                    className={`${theme.isDark ? 'btn-3d btn-3d-glass-dark' : 'btn-3d btn-3d-glass'} relative flex h-11 w-11 items-center justify-center rounded-2xl`}
                   >
                     <ChannelIcon name={dock.icon} className="h-5 w-5" />
                   </button>

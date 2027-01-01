@@ -356,6 +356,11 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
           a.click();
           a.remove();
         }
+      },
+      savePhoto: function(dataUrl, filename){
+        var url = String(dataUrl || '');
+        var name = String(filename || 'aster-photo.png');
+        postParent({ type: 'ASTERISK_SAVE_FILE', dataUrl: url, filename: name });
       }
     },
     asty: {
@@ -510,6 +515,7 @@ export const ASTER_SDK_DOCS: AsterSdkApiSection[] = [
       'AsterSDK.app.onReady((meta) => void)',
       'AsterSDK.app.notify(message: string)',
       'AsterSDK.app.downloadDataUrl(dataUrl: string, filename: string)',
+      'AsterSDK.app.savePhoto(dataUrl: string, filename: string)',
     ],
     example: `AsterSDK.app.onReady((meta) => {
   document.getElementById('title').textContent = meta.title;
@@ -622,6 +628,7 @@ export interface AsterAppSDK {
     onReady(callback: (meta: AsterSdkMetadata) => void): void;
     notify(message: string): void;
     downloadDataUrl(dataUrl: string, filename: string): void;
+    savePhoto(dataUrl: string, filename: string): void;
   };
   asty: {
     get(): Record<string, unknown> | null;

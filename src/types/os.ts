@@ -108,6 +108,7 @@ export type BuiltinChannelId =
   | 'calculator'
   | 'music-lounge'
   | 'photo-booth'
+  | 'file-manager'
   | 'clock-timer'
   | 'settings';
 
@@ -179,3 +180,23 @@ export interface EshopItem {
   artworkUrl?: string;
   buildArchive: () => AsterArchive;
 }
+
+export type OsFileSourceApp =
+  | 'asty-photo-booth'
+  | 'citrus-sketch'
+  | 'asty-studio'
+  | 'aster-app'
+  | 'upload';
+
+export interface StoredOsFile {
+  id: string;
+  userId: string;
+  name: string;
+  sourceApp: OsFileSourceApp;
+  sourceTitle: string;
+  mimeType: string;
+  dataUrl: string;
+  bytes: number;
+  createdAt: string;
+}
+

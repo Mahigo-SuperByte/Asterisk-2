@@ -257,10 +257,12 @@ export function MusicLoungeView({
 export function CitrusSketchView({
   theme,
   asty,
+  onSaveFile,
   onClose,
 }: {
   theme: ThemePalette;
   asty: UserRecord['asty'];
+  onSaveFile?: (payload: { name: string; dataUrl: string }) => void;
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -314,9 +316,11 @@ export function CitrusSketchView({
   const savePng = () => {
     if (!canvasRef.current) return;
     soundEngine.playSelect();
+    const dataUrl = canvasRef.current.toDataURL('image/png');
+    onSaveFile?.({ name: 'citrus-sketch.png', dataUrl });
     const link = document.createElement('a');
     link.download = 'citrus-sketch.png';
-    link.href = canvasRef.current.toDataURL('image/png');
+    link.href = dataUrl;
     link.click();
   };
 

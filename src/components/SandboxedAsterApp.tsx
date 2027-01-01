@@ -31,6 +31,7 @@ interface SandboxedAsterAppProps {
   asty?: AstyAvatar;
   customCursor?: boolean;
   onNotify?: (message: string) => void;
+  onSaveFile?: (payload: { name: string; dataUrl: string }) => void;
   onClose: () => void;
 }
 
@@ -43,6 +44,7 @@ export function SandboxedAsterApp({
   asty,
   customCursor = false,
   onNotify,
+  onSaveFile,
   onClose,
 }: SandboxedAsterAppProps) {
   const [reloadKey, setReloadKey] = useState(0);
@@ -121,6 +123,13 @@ export function SandboxedAsterApp({
         return;
       }
 
+      if (data.type === 'ASTERISK_SAVE_FILE') {
+        if (!isSafeDownloadDataUrl(data.dataUrl)) return;
+        const filename = sanitizeDownloadFilename(data.filename, 'png');
+        onSaveFile?.({ name: filename, dataUrl: data.dataUrl });
+        return;
+      }
+
       if (data.type === 'ASTERISK_APP_DOWNLOAD') {
         if (!isSafeDownloadDataUrl(data.dataUrl)) return;
         const filename = sanitizeDownloadFilename(data.filename, 'png');
@@ -131,6 +140,9 @@ export function SandboxedAsterApp({
         link.click();
         link.remove();
         soundEngine.playSelect();
+        if (archive.metadata.id !== 'asty-photo-booth' || filename.includes('roll')) {
+          onSaveFile?.({ name: filename, dataUrl: data.dataUrl });
+        }
         return;
       }
 
@@ -160,7 +172,7 @@ export function SandboxedAsterApp({
 
     window.addEventListener('message', handleSdkMessage);
     return () => window.removeEventListener('message', handleSdkMessage);
-  }, [archive.metadata.id, archive.metadata.title, onNotify]);
+  }, [archive.metadata.id, archive.metadata.title, onNotify, onSaveFile]);
 
   // Translate sandboxed iframe pointer coordinates into parent viewport coordinates
   useEffect(() => {
