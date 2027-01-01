@@ -98,10 +98,21 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
 
   return `<script>
 (function(){
-  if (window.AsteriskModules) return;
+  if (window.AsterSDK && window.AsteriskModules) return;
   var listeners = [];
   var themeListeners = [];
+  var readyListeners = [];
+  var memoryListeners = [];
   var currentAsty = null;
+  var currentMeta = null;
+  var currentTheme = {
+    bg: '#f4f6ee',
+    surfaceElevated: '#ffffff',
+    ink: '#121417',
+    inkMuted: '#58606a',
+    accent: '#ff6b1a',
+    secondary: '#f4d03f'
+  };
   var memStore = Object.create(null);
 
   function clamp(n, min, max, fb){
@@ -231,14 +242,29 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
     } catch (e) {}
   }
 
+  function postParent(payload){
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage(payload, '*'); } catch (e) {}
+    }
+  }
+
   window.addEventListener('message', function(ev){
     var d = ev && ev.data;
     if (!d || typeof d !== 'object') return;
+    if (d.type === 'ASTERISK_APP_META' && d.metadata) {
+      currentMeta = d.metadata;
+      readyListeners.forEach(function(fn){ try { fn(currentMeta); } catch(e){} });
+    }
+    if (d.type === 'ASTERISK_MEMORY_INIT' && d.entries && typeof d.entries === 'object') {
+      Object.keys(d.entries).forEach(function(k){ memStore[k] = d.entries[k]; });
+      memoryListeners.forEach(function(fn){ try { fn(Object.assign({}, memStore)); } catch(e){} });
+    }
     if (d.type === 'ASTERISK_ASTY_IMPORT' && d.asty) {
       currentAsty = d.asty;
       listeners.forEach(function(fn){ try { fn(currentAsty); } catch(e){} });
     }
     if (d.type === 'ASTERISK_THEME_SYNC' && d.theme) {
+      currentTheme = Object.assign({}, currentTheme, d.theme);
       var r = document.documentElement.style;
       r.setProperty('--aster-bg', d.theme.bg || '#f4f6ee');
       r.setProperty('--aster-surface', d.theme.surfaceElevated || '#ffffff');
@@ -246,7 +272,7 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
       r.setProperty('--aster-muted', d.theme.inkMuted || '#58606a');
       r.setProperty('--aster-accent', d.theme.accent || '#ff6b1a');
       r.setProperty('--aster-secondary', d.theme.secondary || '#f4d03f');
-      themeListeners.forEach(function(fn){ try { fn(d.theme); } catch(e){} });
+      themeListeners.forEach(function(fn){ try { fn(currentTheme); } catch(e){} });
     }
     if (d.type === 'ASTERISK_CURSOR_CONFIG') {
       var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -299,8 +325,25 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
     document.addEventListener(hasPointer ? 'pointerleave' : 'mouseleave', onLeave, { passive: true });
   }
 
-  window.AsteriskModules = {
-    enabled: ${JSON.stringify(Array.from(active))},
+  var enabledList = ${JSON.stringify(Array.from(active))};
+
+  var sdk = {
+    version: '1.0.0',
+    codename: 'Star',
+    enabled: enabledList,
+    modules: enabledList,
+    app: {
+      getMetadata: function(){ return currentMeta; },
+      onReady: function(fn){
+        if (typeof fn === 'function') {
+          readyListeners.push(fn);
+          if (currentMeta) fn(currentMeta);
+        }
+      },
+      notify: function(message){
+        postParent({ type: 'ASTERISK_APP_NOTIFY', message: String(message || '').slice(0, 140) });
+      }
+    },
     asty: {
       get: function(){ return currentAsty; },
       onUpdate: function(fn){
@@ -333,9 +376,26 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
     },
     memory: {
       get: function(k, fb){ return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : fb; },
-      set: function(k, v){ memStore[k] = v; return v; },
-      remove: function(k){ delete memStore[k]; },
-      all: function(){ return Object.assign({}, memStore); }
+      set: function(k, v){
+        memStore[k] = v;
+        postParent({ type: 'ASTERISK_MEMORY_SET', key: String(k), value: v });
+        return v;
+      },
+      remove: function(k){
+        delete memStore[k];
+        postParent({ type: 'ASTERISK_MEMORY_REMOVE', key: String(k) });
+      },
+      clear: function(){
+        memStore = Object.create(null);
+        postParent({ type: 'ASTERISK_MEMORY_CLEAR' });
+      },
+      all: function(){ return Object.assign({}, memStore); },
+      onSync: function(fn){
+        if (typeof fn === 'function') {
+          memoryListeners.push(fn);
+          if (Object.keys(memStore).length > 0) fn(Object.assign({}, memStore));
+        }
+      }
     },
     canvas: {
       fit: function(canvas){
@@ -348,6 +408,18 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
         var ctx = canvas.getContext('2d');
         if (ctx) ctx.scale(dpr, dpr);
         return ctx;
+      },
+      clear: function(ctx, color){
+        if (!ctx || !ctx.canvas) return;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        } else {
+          ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        }
+        ctx.restore();
       },
       burst: function(ctx, x, y, color, count){
         if (!ctx) return;
@@ -370,12 +442,278 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
           { transform: 'scale(1.06)' },
           { transform: 'scale(1)' }
         ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      },
+      bounce: function(el){
+        if (!el || !el.animate) return;
+        el.animate([
+          { transform: 'translateY(0px)' },
+          { transform: 'translateY(-10px)' },
+          { transform: 'translateY(0px)' }
+        ], { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      },
+      wiggle: function(el){
+        if (!el || !el.animate) return;
+        el.animate([
+          { transform: 'rotate(0deg)' },
+          { transform: 'rotate(-4deg)' },
+          { transform: 'rotate(4deg)' },
+          { transform: 'rotate(0deg)' }
+        ], { duration: 260, easing: 'ease-in-out' });
       }
     },
     theme: {
-      onSync: function(fn){ if (typeof fn === 'function') themeListeners.push(fn); }
+      get: function(){ return currentTheme; },
+      onSync: function(fn){
+        if (typeof fn === 'function') {
+          themeListeners.push(fn);
+          fn(currentTheme);
+        }
+      }
     }
   };
+
+  window.AsterSDK = sdk;
+  window.AsteriskModules = sdk;
 })();
 </script>`;
 }
+
+export interface AsterSdkApiSection {
+  namespace: string;
+  title: string;
+  summary: string;
+  methods: string[];
+  example: string;
+}
+
+export const ASTER_SDK_DOCS: AsterSdkApiSection[] = [
+  {
+    namespace: 'AsterSDK.app',
+    title: 'App Lifecycle & OS Notifications',
+    summary: 'Inspect your .amd metadata at runtime and trigger safe OS toast notifications from inside the sandbox.',
+    methods: [
+      'AsterSDK.app.getMetadata()',
+      'AsterSDK.app.onReady((meta) => void)',
+      'AsterSDK.app.notify(message: string)',
+    ],
+    example: `AsterSDK.app.onReady((meta) => {
+  document.getElementById('title').textContent = meta.title;
+  AsterSDK.app.notify(meta.title + ' ready!');
+});`,
+  },
+  {
+    namespace: 'AsterSDK.asty',
+    title: 'Import Asty Avatar Renderer',
+    summary: 'Receive the player’s live Asty avatar (custom smile/smirk geometry, colors, and hats) and mount crisp SVG.',
+    methods: [
+      'AsterSDK.asty.get()',
+      'AsterSDK.asty.onUpdate((asty) => void)',
+      'AsterSDK.asty.renderSvg(asty, size, opts)',
+      'AsterSDK.asty.mount(selectorOrEl, size, opts)',
+    ],
+    example: `AsterSDK.asty.onUpdate(() => {
+  AsterSDK.asty.mount('#asty-slot', 140);
+});`,
+  },
+  {
+    namespace: 'AsterSDK.memory',
+    title: 'Persistent Sandbox Memory',
+    summary: 'Per-app key-value persistence backed safely via the OS host (works inside opaque allow-scripts frames).',
+    methods: [
+      'AsterSDK.memory.get(key, fallback)',
+      'AsterSDK.memory.set(key, value)',
+      'AsterSDK.memory.remove(key)',
+      'AsterSDK.memory.clear()',
+      'AsterSDK.memory.onSync((entries) => void)',
+    ],
+    example: `AsterSDK.memory.onSync(() => {
+  const best = AsterSDK.memory.get('score', 0);
+  document.getElementById('best').textContent = best;
+});`,
+  },
+  {
+    namespace: 'AsterSDK.audio',
+    title: 'Citrus Audio Synth',
+    summary: 'Zero-asset Web Audio synthesizer for UI pops, chimes, win fanfares, and custom frequencies.',
+    methods: [
+      'AsterSDK.audio.playPop()',
+      'AsterSDK.audio.playChime()',
+      'AsterSDK.audio.playWin()',
+      'AsterSDK.audio.playTone(freq, dur, type)',
+    ],
+    example: `AsterSDK.audio.playChime();
+AsterSDK.audio.playTone(587.33, 0.2, 'triangle');`,
+  },
+  {
+    namespace: 'AsterSDK.canvas & motion',
+    title: 'Canvas 2D & Spring Motion FX',
+    summary: 'Retina DPR-scaled Canvas 2D setup, burst particles, and hardware-accelerated Web Animations.',
+    methods: [
+      'AsterSDK.canvas.fit(canvas)',
+      'AsterSDK.canvas.clear(ctx, color)',
+      'AsterSDK.canvas.burst(ctx, x, y, color, count)',
+      'AsterSDK.motion.pop(el) / bounce(el) / wiggle(el)',
+    ],
+    example: `const ctx = AsterSDK.canvas.fit(document.getElementById('stage'));
+AsterSDK.canvas.burst(ctx, 220, 140, '#FF6B1A', 18);
+AsterSDK.motion.bounce(document.getElementById('hero'));`,
+  },
+  {
+    namespace: 'AsterSDK.theme',
+    title: 'OS Theme Sync & CSS Variables',
+    summary: 'Read the active Asterisk 2 theme palette or style directly with synced --aster-* CSS custom properties.',
+    methods: [
+      'AsterSDK.theme.get()',
+      'AsterSDK.theme.onSync((theme) => void)',
+      'CSS Vars: --aster-bg, --aster-surface, --aster-ink, --aster-accent, --aster-secondary',
+    ],
+    example: `AsterSDK.theme.onSync((t) => {
+  document.body.style.background = t.bg;
+  document.body.style.color = t.ink;
+});`,
+  },
+];
+
+export const ASTER_SDK_DTS = `// Aster App SDK v1.0.0 — Codename: Star
+// Automatically injected into every sandboxed .ast app on Asterisk 2.
+
+export interface AsterSdkMetadata {
+  id: string;
+  title: string;
+  version: string;
+  author: string;
+  category: 'game' | 'app' | 'utility';
+  accent: string;
+  description: string;
+  modules?: string[];
+}
+
+export interface AsterSdkTheme {
+  bg: string;
+  surfaceElevated: string;
+  ink: string;
+  inkMuted: string;
+  accent: string;
+  secondary: string;
+}
+
+export interface AsterAppSDK {
+  readonly version: string;
+  readonly codename: string;
+  readonly enabled: string[];
+  readonly modules: string[];
+  app: {
+    getMetadata(): AsterSdkMetadata | null;
+    onReady(callback: (meta: AsterSdkMetadata) => void): void;
+    notify(message: string): void;
+  };
+  asty: {
+    get(): Record<string, unknown> | null;
+    onUpdate(callback: (asty: Record<string, unknown>) => void): void;
+    renderSvg(asty?: Record<string, unknown> | null, size?: number, opts?: { showBackground?: boolean }): string;
+    mount(target: string | HTMLElement, size?: number, opts?: { showBackground?: boolean }): HTMLElement | null;
+  };
+  audio: {
+    playTone(freq?: number, dur?: number, type?: OscillatorType): void;
+    playPop(): void;
+    playChime(): void;
+    playWin(): void;
+  };
+  memory: {
+    get<T = unknown>(key: string, fallback?: T): T;
+    set<T = unknown>(key: string, value: T): T;
+    remove(key: string): void;
+    clear(): void;
+    all(): Record<string, unknown>;
+    onSync(callback: (entries: Record<string, unknown>) => void): void;
+  };
+  canvas: {
+    fit(canvas: HTMLCanvasElement | null): CanvasRenderingContext2D | null;
+    clear(ctx: CanvasRenderingContext2D | null, color?: string): void;
+    burst(ctx: CanvasRenderingContext2D | null, x: number, y: number, color?: string, count?: number): void;
+  };
+  motion: {
+    pop(el: HTMLElement | null): void;
+    bounce(el: HTMLElement | null): void;
+    wiggle(el: HTMLElement | null): void;
+  };
+  theme: {
+    get(): AsterSdkTheme;
+    onSync(callback: (theme: AsterSdkTheme) => void): void;
+  };
+}
+
+declare global {
+  interface Window {
+    AsterSDK: AsterAppSDK;
+    AsteriskModules: AsterAppSDK;
+  }
+}
+`;
+
+export function buildSdkStarterHtml(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: var(--aster-bg, #f4f6ee); color: var(--aster-ink, #121417);
+    }
+    .card {
+      width: 100%; max-width: 440px; border-radius: 26px; padding: 26px; text-align: center;
+      background: var(--aster-surface, #ffffff); box-shadow: 0 18px 44px rgba(0,0,0,0.1);
+    }
+    .badge { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aster-accent, #ff6b1a); }
+    h1 { margin: 8px 0 4px; font-size: 22px; }
+    p { margin: 0 0 16px; font-size: 13px; opacity: 0.72; }
+    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    button {
+      border: 0; border-radius: 14px; padding: 10px 16px; font-weight: 700; cursor: pointer;
+      background: var(--aster-accent, #ff6b1a); color: #fff;
+    }
+    button.sec { background: var(--aster-secondary, #f4d03f); color: #141619; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge" id="sdk-ver">AsterSDK · Star</div>
+    <div id="asty-slot" style="margin:12px auto;"></div>
+    <h1 id="app-title">Aster SDK Starter</h1>
+    <p>Persisted Visits: <strong id="count">0</strong></p>
+    <div class="row">
+      <button id="bump">+1 Save Score</button>
+      <button class="sec" id="ping">Send OS Notification</button>
+    </div>
+  </div>
+  <script>
+    AsterSDK.app.onReady(function(meta) {
+      document.getElementById('app-title').textContent = meta.title;
+      document.getElementById('sdk-ver').textContent = 'AsterSDK v' + AsterSDK.version + ' · ' + AsterSDK.codename;
+    });
+    AsterSDK.asty.mount('#asty-slot', 120);
+    AsterSDK.asty.onUpdate(function() {
+      AsterSDK.asty.mount('#asty-slot', 120);
+    });
+    function renderCount() {
+      document.getElementById('count').textContent = String(AsterSDK.memory.get('visits', 0));
+    }
+    AsterSDK.memory.onSync(renderCount);
+    document.getElementById('bump').onclick = function() {
+      var next = Number(AsterSDK.memory.get('visits', 0)) + 1;
+      AsterSDK.memory.set('visits', next);
+      renderCount();
+      AsterSDK.motion.pop(document.getElementById('asty-slot'));
+      AsterSDK.audio.playChime();
+    };
+    document.getElementById('ping').onclick = function() {
+      AsterSDK.audio.playPop();
+      AsterSDK.app.notify('Hello from AsterSDK (' + AsterSDK.memory.get('visits', 0) + ' saves)!');
+    };
+  </script>
+</body>
+</html>`;
+}
+

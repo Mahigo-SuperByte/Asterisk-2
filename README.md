@@ -1,4 +1,4 @@
-# Asterisk 2 — Codename: Citrus
+# Asterisk 2 — Codename: Star
 
 A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liquid Glass** surfaces, tactile **3D buttons**, custom cursor animations, ambient music, account sync (Express server + IndexedDB), the **Asty** avatar creator, the **Asterisk-eShop**, **500 runnable app templates**, and a strictly isolated **`.ast` / `.amd` sandbox runner**.
 
@@ -9,6 +9,7 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
 - **Home Menu & Channel Management**
   - Paginated 4×2 channel grid with Liquid Glass top bar and bottom dock.
   - **Drag & drop** any app tile to reorder it, drop onto an open slot, or drag onto a page button (`1`, `2`, ...) to move it between pages.
+  - **Global OS File Drag & Drop**: Drag and drop **`.aty`** avatar files and **`.ast`**, **`.amd + .html`**, or **`.html`** app files directly onto **Star OS** (Home Menu, **Asty Studio**, **Citrus Run**, or anywhere inside **Aster Studio**) to apply avatars or install apps onto your Home Menu immediately.
   - **Delete any app**—built-in Asterisk apps and installed `.ast` apps—from **Arrange** mode, the app preview modal, or **Channel Manager**.
   - Newly created accounts start clean with zero pre-installed apps so you can personalize your menu from scratch, pick from **Aster Studio** templates, browse **Asterisk-eShop**, or install the **Citrus Starter Pack** in one click.
   - Brand logo set in **Atkinson Hyperlegible Bold** with the rounded square white **2** badge.
@@ -16,18 +17,19 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
 - **Asty Studio (Avatar & Branding)**
   - Design your rounded-square **Asty** avatar with vertical-line eyes, expressive **Smile / Smirk** mouth controls (**Horizontal Adjust** and **Mouth Rotation** with automatic eye-collision clamping), and accessories including the **Asterisk symbol, Hat, Turban, Topi, Crown, Beanie, Headphones, Shades, and Sprout**.
   - Full **All Colors** editor (swatches, native color picker, and hex input) for body, backdrop, face, outline, and primary/secondary accessories.
-  - Export and import avatars using the custom checksummed **`.aty`** format (`ASTERISK-ATY/1.0`, with legacy JSON import fallback).
+  - Export and import avatars using the custom checksummed **`.aty`** format (`ASTERISK-ATY/1.0`, with legacy JSON import fallback) or drag & drop `.aty` files straight onto **Asty Studio**, **Citrus Run**, or the Home Menu.
   - Use your Asty directly inside **Citrus Run** and send it into any sandboxed **`.ast`** app.
 
-- **Aster Studio & Sandboxed `.ast` / `.amd` Runtime**
+- **Aster Studio, Aster App SDK (`AsterSDK v1.0.0`) & Sandboxed Runtime**
   - **500 unique runnable templates** across 5 families (`Asty Apps`, `Games`, `Utilities`, `Creative & Audio`, `Brand & Cards`).
-  - Built-in **Aster Modules SDK** injected cleanly into the sandbox:
-    - `Import Asty to Render` (`asty-render`)
-    - `Citrus Audio Synth` (`audio-synth`)
-    - `Safe App Memory` (`local-memory`)
-    - `Canvas 2D Starter` (`canvas-2d`)
-    - `Motion FX & Springs` (`motion-fx`)
-    - `OS Theme Sync` (`theme-sync`)
+  - Dedicated **Aster App SDK** tab in **Aster Studio** with interactive API reference cards, downloadable **`aster-sdk.d.ts`** TypeScript declarations, and a 1-click **Test SDK Starter** sandbox app.
+  - Official **`window.AsterSDK` (`v1.0.0` · Codename: Star)** (with `window.AsteriskModules` alias for full compatibility) auto-injected into every sandboxed `.ast` app:
+    - **`AsterSDK.app`**: App metadata (`getMetadata`, `onReady`) and OS toast notifications (`notify(message)`).
+    - **`AsterSDK.asty`**: `Import Asty to Render` (`asty-render`) live avatar state & SVG/DOM mounter.
+    - **`AsterSDK.memory`**: Host-persisted per-app key-value memory (`local-memory` — `get`, `set`, `remove`, `clear`, `onSync`) synced safely across sandboxed `allow-scripts` frames.
+    - **`AsterSDK.audio`**: `Citrus Audio Synth` (`audio-synth` — `playPop`, `playChime`, `playWin`, `playTone`).
+    - **`AsterSDK.canvas` & `AsterSDK.motion`**: `Canvas 2D Starter` (`canvas-2d`) and `Motion FX & Springs` (`motion-fx`).
+    - **`AsterSDK.theme`**: `OS Theme Sync` (`theme-sync` + live `--aster-*` CSS variables).
   - Strictly isolated iframe execution (`sandbox="allow-scripts"`, `referrerPolicy="no-referrer"`, strict CSP meta tag blocking outbound network calls).
   - Staged boot loader, viewport switcher (`Full` / `Desktop 1024px` / `Handheld 420px`), fullscreen toggle, **Send Asty** bridge, and **`.amd` Metadata & Security Inspector**.
   - Seamless **Custom Cursor** tracking inside opened `.ast` apps via a strictly source-validated `postMessage` pointer bridge (native cursor hidden inside the frame when custom cursor is active, without weakening sandbox isolation).
@@ -40,6 +42,11 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
 - **Themes, Sound & Custom Cursor**
   - Citrus-inspired palettes built around **Orange, Black, Lemon, and Mosambi** (plus dark mode support).
   - Synthesized Web Audio sound effects and ambient background music tracks with independent toggles and volume sliders.
+  - Built-in **Web Audio MIDI Player** (`midiPlayer.ts`) with electric piano, fingered bass, lead synth, music box, marimba, and drum synthesis playing 4 *Mahigo MyLife* MIDI soundtracks in seamless loops:
+    - **Artisan Chic** (`122 BPM` · Artisan Runway)
+    - **Market** (`106 BPM` · Market)
+    - **Inside of Community Bakery** (`108 BPM` · Bakery Waltz)
+    - **Mahigo MyLife Plaza** (`112 BPM` · Plaza)
   - Animated custom cursor styles (`Wii Pointer`, `Citrus Reticle`, `Asterisk Orbit`) with adjustable scale that hide the system cursor on pointer devices.
 
 ---
@@ -62,7 +69,10 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
 ├── src/
 │   ├── App.tsx                 # Main OS shell, Home Menu, drag-and-drop, delete flow, and app routing
 │   ├── index.css               # Tailwind CSS v4, Liquid Glass, 3D button styles, animations
-│   ├── audio/soundEngine.ts    # Synthesized SFX and background music player
+│   ├── audio/
+│   │   ├── midiPlayer.ts       # Pure TypeScript SMF MIDI parser & lookahead Web Audio synth
+│   │   ├── midiPlayer.test.ts  # Unit tests verifying all uploaded MIDI tracks
+│   │   └── soundEngine.ts      # Synthesized SFX and background music player
 │   ├── components/
 │   │   ├── AsteriskLogo.tsx    # Reusable Asterisk [2] logo (Atkinson Hyperlegible Bold)
 │   │   ├── AsterStudio.tsx     # 500-template browser, Module Builder, .ast importer, installed manager
@@ -84,8 +94,9 @@ A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liq
 │   └── utils/
 │       ├── api.ts              # Server API client
 │       ├── asterFormat.ts      # .ast / .amd serialization, parsing, CSP builder, security inspector
-│       ├── asterModules.ts     # Aster Modules SDK & sandboxed runtime/cursor bridge
+│       ├── asterModules.ts     # Aster App SDK (window.AsterSDK v1.0.0), docs, .d.ts & cursor bridge
 │       ├── astyFormat.ts       # .aty serialization, checksum validation & mouth collision math
+│       ├── fileDrop.ts         # Unified external file drop parser (.aty, .ast, .amd + .html, .json)
 │       └── indexedDb.ts        # Offline persistence for accounts & installed .ast archives
 ```
 
@@ -103,8 +114,8 @@ npm run dev
 # Type-check with TypeScript
 npm run lint
 
-# Run unit tests for .ast/.amd, .aty, and Citrus Run physics
-npx --yes tsx --test src/utils/asterFormat.test.ts src/utils/astyFormat.test.ts src/game/citrusRunRules.test.ts
+# Run unit tests for MIDI tracks, .ast/.amd, .aty, file drop, and Citrus Run physics
+npx --yes tsx --test src/audio/midiPlayer.test.ts src/utils/asterFormat.test.ts src/utils/astyFormat.test.ts src/utils/fileDrop.test.ts src/game/citrusRunRules.test.ts
 
 # Build for production
 npm run build

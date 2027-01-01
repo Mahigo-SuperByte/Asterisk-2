@@ -4,6 +4,7 @@ import type { AstyAvatar } from '../types/os';
 import { IMAGE_ASSETS, PRESET_ASTYS, type ThemePalette } from '../data/defaults';
 import { AstyAvatarSvg, drawAstyOnCanvas } from './AstyAvatar';
 import { soundEngine } from '../audio/soundEngine';
+import { parseAty } from '../utils/astyFormat';
 import {
   circleIntersectsRect,
   clampDt,
@@ -207,24 +208,28 @@ export function CitrusRunGame({
     });
   }, []);
 
+  const loadAstyFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      const res = parseAty(text);
+      if (res.asty) {
+        setActiveAsty(res.asty);
+        soundEngine.playInstall();
+        setImportMsg(`Imported "${res.asty.name || 'Asty'}" into Citrus Run!`);
+        return;
+      }
+      throw new Error(res.error || 'Invalid Asty file');
+    } catch {
+      soundEngine.playError();
+      setImportMsg('Could not import file. Expected a .aty or .asty.json file.');
+    }
+  };
+
   const handleImportAstyFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as Partial<AstyAvatar>;
-      if (!parsed.bodyColor || !parsed.accessory) {
-        throw new Error('Invalid Asty file');
-      }
-      setActiveAsty((prev) => ({ ...prev, ...parsed }));
-      soundEngine.playInstall();
-      setImportMsg(`Imported "${parsed.name || 'Asty'}" into Citrus Run!`);
-    } catch {
-      soundEngine.playError();
-      setImportMsg('Could not import file. Expected an exported .asty.json.');
-    } finally {
-      e.target.value = '';
-    }
+    await loadAstyFile(file);
+    e.target.value = '';
   };
 
   // Keyboard bindings
@@ -917,16 +922,26 @@ export function CitrusRunGame({
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onDrop={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) await loadAstyFile(file);
+                  }}
                   className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap"
                   style={{ backgroundColor: theme.tertiary, color: '#141619' }}
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Import .asty.json
+                  Import / Drop .aty
                 </button>
                 <input
                   ref={fileRef}
                   type="file"
-                  accept=".json,application/json"
+                  accept=".aty,.json,text/plain,application/json"
                   onChange={handleImportAstyFile}
                   className="hidden"
                 />

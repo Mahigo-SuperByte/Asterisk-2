@@ -84,7 +84,7 @@ export function AuthScreen({
             <div className="flex items-center gap-2.5">
               <AsteriskLogo size="sm" badgeColor={theme.accent} textColor={theme.ink} />
               <span className="font-display text-sm font-semibold tracking-wide" style={{ color: theme.accent }}>
-                · Citrus
+                · Star
               </span>
             </div>
             <h1 className="font-display mt-3 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
@@ -211,7 +211,7 @@ export function AuthScreen({
           </div>
 
           <h2 className="font-display text-2xl font-bold tracking-tight">
-            {mode === 'register' ? 'Claim your Asterisk ID' : 'Welcome back to Citrus'}
+            {mode === 'register' ? 'Claim your Asterisk ID' : 'Welcome back to Star'}
           </h2>
           <p className="mt-1.5 text-sm" style={{ color: theme.inkMuted }}>
             {mode === 'register'

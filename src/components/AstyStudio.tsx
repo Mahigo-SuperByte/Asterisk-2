@@ -163,6 +163,7 @@ export function AstyStudio({
   const [branding, setBranding] = useState<BrandingProfile>(initialBranding);
   const [tab, setTab] = useState<'look' | 'colors' | 'gear' | 'brand'>('look');
   const [notice, setNotice] = useState<string | null>(null);
+  const [isFileDragging, setIsFileDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isDark = theme.isDark;
@@ -267,9 +268,7 @@ export function AstyStudio({
     flashNotice('Rolled a fresh Citrus Asty combo.');
   };
 
-  const handleImportAty = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const importAtyFile = async (file: File) => {
     try {
       const text = await file.text();
       const result = parseAty(text);
@@ -288,9 +287,14 @@ export function AstyStudio({
     } catch {
       soundEngine.playError();
       flashNotice('Could not read .aty file.');
-    } finally {
-      e.target.value = '';
     }
+  };
+
+  const handleImportAty = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await importAtyFile(file);
+    e.target.value = '';
   };
 
   const mouthOffsetX = asty.mouthOffsetX ?? 0;
@@ -298,6 +302,23 @@ export function AstyStudio({
 
   return (
     <div
+      onDragOver={(e) => {
+        if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setIsFileDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setIsFileDragging(false);
+      }}
+      onDrop={async (e) => {
+        if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setIsFileDragging(false);
+        const file = e.dataTransfer?.files?.[0];
+        if (file) await importAtyFile(file);
+      }}
       className="relative flex h-full min-h-screen w-full flex-col overflow-hidden p-4 md:p-8"
       style={{ backgroundColor: theme.bg, color: theme.ink }}
     >
@@ -349,7 +370,7 @@ export function AstyStudio({
               className="btn-3d btn-3d-accent flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold whitespace-nowrap shrink-0"
             >
               <Check className="h-4 w-4" />
-              {isOnboarding ? 'Save & Enter Citrus OS' : 'Save Changes'}
+              {isOnboarding ? 'Save & Enter Star OS' : 'Save Changes'}
             </button>
           </div>
         </header>
@@ -357,7 +378,12 @@ export function AstyStudio({
         {/* Main 2-column studio */}
         <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Live Preview Liquid Glass Panel */}
-          <div className={`${glassCardClass} flex flex-col items-center justify-between gap-5 rounded-[32px] p-7 lg:col-span-5`}>
+          <div
+            className={`${glassCardClass} flex flex-col items-center justify-between gap-5 rounded-[32px] p-7 transition-all lg:col-span-5 ${
+              isFileDragging ? 'ring-4' : ''
+            }`}
+            style={isFileDragging ? ({ '--tw-ring-color': theme.accent } as React.CSSProperties) : undefined}
+          >
             <div className="w-full text-center">
               <div className="font-display text-xl font-extrabold">{asty.name || 'Asty'}</div>
               <div className="mt-0.5 text-sm" style={{ color: theme.inkMuted }}>
@@ -443,7 +469,11 @@ export function AstyStudio({
                 <div className="font-semibold" style={{ color: theme.ink }}>
                   {isGuest ? 'Saved locally to IndexedDB (Guest)' : 'Synced to Server & IndexedDB'}
                 </div>
-                <div>Exports as custom ASTERISK-ATY/1.0 (.aty) · Ready for Citrus Run &amp; .ast apps</div>
+                <div>
+                  {isFileDragging
+                    ? 'Drop your .aty file here to load Asty!'
+                    : 'Drag & drop .aty anywhere · Exports as ASTERISK-ATY/1.0'}
+                </div>
               </div>
 
               {notice && (

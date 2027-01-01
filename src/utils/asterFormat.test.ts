@@ -148,6 +148,20 @@ test('ASTER_TEMPLATES provides 500 unique templates with valid modules including
   const srcDoc = buildSandboxedSrcDoc(built.data, built.metadata.modules);
   assert.match(srcDoc, /Content-Security-Policy/);
   assert.match(srcDoc, /window\.AsteriskModules/);
+  assert.match(srcDoc, /window\.AsterSDK/);
+  assert.match(srcDoc, /ASTERISK_APP_NOTIFY/);
+  assert.match(srcDoc, /ASTERISK_MEMORY_SET/);
 });
 
+test('Aster App SDK docs, declaration file, and starter template are well-formed', async () => {
+  const { ASTER_SDK_DOCS, ASTER_SDK_DTS, buildSdkStarterHtml } = await import('./asterModules.ts');
+  assert.ok(ASTER_SDK_DOCS.length >= 6);
+  assert.match(ASTER_SDK_DTS, /interface AsterAppSDK/);
+  assert.match(ASTER_SDK_DTS, /AsterSDK: AsterAppSDK/);
+
+  const starterHtml = buildSdkStarterHtml();
+  assert.match(starterHtml, /AsterSDK\.app/);
+  assert.match(starterHtml, /AsterSDK\.memory/);
+  assert.match(starterHtml, /AsterSDK\.asty/);
+});
 

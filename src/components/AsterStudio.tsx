@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Code2,
+  Copy,
   Download,
   Play,
   Plus,
@@ -24,7 +26,13 @@ import {
   type AsterTemplate,
   type TemplateFamily,
 } from '../data/asterTemplates';
-import { ASTER_MODULES, type AsterModuleId } from '../utils/asterModules';
+import {
+  ASTER_MODULES,
+  ASTER_SDK_DOCS,
+  ASTER_SDK_DTS,
+  buildSdkStarterHtml,
+  type AsterModuleId,
+} from '../utils/asterModules';
 import {
   createAsterArchive,
   inspectArchiveSecurity,
@@ -33,6 +41,7 @@ import {
   serializeAmd,
   serializeAsterArchive,
 } from '../utils/asterFormat';
+import { isExternalFileDrag } from '../utils/fileDrop';
 import { soundEngine } from '../audio/soundEngine';
 
 interface AsterStudioProps {
@@ -54,7 +63,7 @@ export function AsterStudio({
   onLaunchAster,
   onClose,
 }: AsterStudioProps) {
-  const [tab, setTab] = useState<'templates' | 'import' | 'builder' | 'installed'>('templates');
+  const [tab, setTab] = useState<'templates' | 'sdk' | 'builder' | 'import' | 'installed'>('templates');
   const [activePreview, setActivePreview] = useState<AsterArchive>(SAMPLE_ASTER_TEMPLATE);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -260,24 +269,60 @@ export function AsterStudio({
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!isExternalFileDrag(e.dataTransfer)) return;
     e.preventDefault();
     e.stopPropagation();
     if (!isDragging) setIsDragging(true);
   };
 
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!isExternalFileDrag(e.dataTransfer)) return;
     e.preventDefault();
     e.stopPropagation();
-    setIsDragging(false);
+    if (e.currentTarget === e.target) {
+      setIsDragging(false);
+    }
   };
 
   const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    if (!isExternalFileDrag(e.dataTransfer)) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
     if (e.dataTransfer.files?.length) {
+      setTab('import');
       await processImportedFiles(e.dataTransfer.files);
     }
+  };
+
+  const buildSdkStarterArchive = (): AsterArchive =>
+    createAsterArchive({
+      metadata: {
+        id: 'aster-sdk-starter',
+        title: 'Aster SDK Starter',
+        version: '1.0.0',
+        author: 'Asterisk Star Studio',
+        category: 'app',
+        accent: '#FF6B1A',
+        icon: 'sparkles',
+        permissions: ['sandbox-scripts'],
+        modules: ['asty-render', 'audio-synth', 'local-memory', 'motion-fx', 'theme-sync'],
+        description: 'Official AsterSDK v1.0.0 starter demonstrating persisted memory, notifications, Asty rendering, and audio synth.',
+      },
+      html: buildSdkStarterHtml(),
+      source: 'studio',
+    });
+
+  const handleDownloadSdkTypes = () => {
+    soundEngine.playSelect();
+    const blob = new Blob([ASTER_SDK_DTS], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'aster-sdk.d.ts';
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusMsg('Downloaded aster-sdk.d.ts TypeScript declarations.');
   };
 
   const handleBuildArchive = (): AsterArchive => {
@@ -297,6 +342,9 @@ export function AsterStudio({
 
   return (
     <div
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
       className="relative flex min-h-screen w-full flex-col overflow-hidden p-4 md:p-8"
       style={{ backgroundColor: theme.bg, color: theme.ink }}
     >
@@ -311,6 +359,21 @@ export function AsterStudio({
         className="pointer-events-none fixed bottom-0 -left-20 h-96 w-96 rounded-full opacity-25 blur-3xl"
         style={{ backgroundColor: theme.secondary }}
       />
+
+      {isDragging && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-6 backdrop-blur-sm">
+          <div
+            className={`${glassCardClass} rounded-[32px] px-8 py-7 text-center shadow-2xl`}
+            style={{ border: `2px dashed ${theme.accent}` }}
+          >
+            <Upload className="mx-auto mb-3 h-10 w-10" style={{ color: theme.accent }} />
+            <div className="font-display text-2xl font-extrabold">Drop .ast, .amd, or .html into Aster Studio</div>
+            <p className="mt-1 text-sm" style={{ color: theme.inkMuted }}>
+              Release to parse and inspect inside Aster Studio
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 animate-os-enter">
         <header className={`${glassCardClass} flex flex-wrap items-center justify-between gap-4 rounded-[28px] px-5 py-4 md:px-6`}>
@@ -340,6 +403,7 @@ export function AsterStudio({
           {(
             [
               { id: 'templates', label: 'Templates (500)' },
+              { id: 'sdk', label: 'Aster App SDK' },
               { id: 'builder', label: 'Builder & Modules' },
               { id: 'import', label: 'Import .ast / .html' },
               { id: 'installed', label: `Installed (${installedAsters.length})` },
@@ -570,7 +634,121 @@ export function AsterStudio({
           </div>
         )}
 
-        {/* TAB 2: IMPORT .AST / .HTML */}
+        {/* TAB 2: ASTER APP SDK */}
+        {tab === 'sdk' && (
+          <div className="flex flex-col gap-5">
+            <div className={`${glassCardClass} flex flex-col justify-between gap-4 rounded-[28px] p-6 md:flex-row md:items-center`}>
+              <div className="max-w-2xl">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: theme.accent }}>
+                  <Code2 className="h-4 w-4" />
+                  AsterSDK v1.0.0 · Codename: Star
+                </div>
+                <h2 className="font-display mt-1 text-2xl font-extrabold tracking-tight">
+                  Official Aster App SDK
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
+                  Every sandboxed <span className="font-mono-code font-semibold">.ast</span> app receives{' '}
+                  <span className="font-mono-code font-semibold">window.AsterSDK</span> (also aliased as{' '}
+                  <span className="font-mono-code font-semibold">window.AsteriskModules</span>) with live Asty rendering,
+                  host-persisted sandbox memory, OS toast notifications, theme sync, Web Audio synth, and Canvas 2D helpers.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleDownloadSdkTypes}
+                  className={`${glassBtnClass} flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold whitespace-nowrap`}
+                >
+                  <Download className="h-4 w-4" />
+                  Download aster-sdk.d.ts
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const starter = buildSdkStarterArchive();
+                    soundEngine.playLaunch();
+                    onLaunchAster(starter);
+                  }}
+                  className="btn-3d btn-3d-dark flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold whitespace-nowrap"
+                >
+                  <Play className="h-4 w-4" />
+                  Test SDK Starter in Sandbox
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const starter = buildSdkStarterArchive();
+                    soundEngine.playSelect();
+                    setActivePreview(starter);
+                    setAmdText(starter.amdRaw);
+                    setHtmlText(starter.data);
+                    setEnabledModules(['asty-render', 'audio-synth', 'local-memory', 'motion-fx', 'theme-sync']);
+                    setTab('builder');
+                    setStatusMsg('Loaded AsterSDK v1.0.0 Starter into Builder.');
+                  }}
+                  className="btn-3d btn-3d-accent flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold whitespace-nowrap"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Open Starter in Builder
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {ASTER_SDK_DOCS.map((doc) => (
+                <article
+                  key={doc.namespace}
+                  className={`${glassCardClass} flex flex-col justify-between gap-3 rounded-[26px] p-5`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-code text-xs font-bold" style={{ color: theme.accent }}>
+                        {doc.namespace}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playPop();
+                          if (navigator.clipboard?.writeText) {
+                            void navigator.clipboard.writeText(doc.example);
+                            setStatusMsg(`Copied ${doc.namespace} example to clipboard.`);
+                          }
+                        }}
+                        className={`${glassBtnClass} flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold`}
+                      >
+                        <Copy className="h-3 w-3" />
+                        Copy
+                      </button>
+                    </div>
+                    <h3 className="font-display mt-1 text-lg font-extrabold">{doc.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed" style={{ color: theme.inkMuted }}>
+                      {doc.summary}
+                    </p>
+                    <ul className="mt-3 space-y-1 text-xs font-medium">
+                      {doc.methods.map((m) => (
+                        <li key={m} className="font-mono-code truncate" style={{ color: theme.ink }}>
+                          • {m}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <pre
+                    className="font-mono-code overflow-x-auto rounded-2xl p-3.5 text-[11px] leading-relaxed"
+                    style={{
+                      backgroundColor: isDark ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.78)',
+                      border: `1px solid ${theme.surfaceBorder}`,
+                    }}
+                  >
+                    {doc.example}
+                  </pre>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: IMPORT .AST / .HTML */}
         {tab === 'import' && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div

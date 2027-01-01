@@ -29,6 +29,7 @@ interface SandboxedAsterAppProps {
   theme: ThemePalette;
   asty?: AstyAvatar;
   customCursor?: boolean;
+  onNotify?: (message: string) => void;
   onClose: () => void;
 }
 
@@ -40,6 +41,7 @@ export function SandboxedAsterApp({
   theme,
   asty,
   customCursor = false,
+  onNotify,
   onClose,
 }: SandboxedAsterAppProps) {
   const [reloadKey, setReloadKey] = useState(0);
@@ -49,6 +51,7 @@ export function SandboxedAsterApp({
   const [phase, setPhase] = useState<LoadingPhase>('parsing');
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [astySent, setAstySent] = useState(false);
+  const [sdkNotice, setSdkNotice] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -94,6 +97,56 @@ export function SandboxedAsterApp({
     if (!win) return;
     win.postMessage({ type: 'ASTERISK_CURSOR_CONFIG', enabled: Boolean(customCursor) }, '*');
   }, [customCursor, iframeLoaded]);
+
+  // Bridge AsterSDK memory persistence and app notifications strictly from the active sandboxed iframe
+  useEffect(() => {
+    const storageKey = `asterisk:aster-mem:${archive.metadata.id}`;
+
+    const handleSdkMessage = (event: MessageEvent) => {
+      const iframe = iframeRef.current;
+      if (!iframe || event.source !== iframe.contentWindow) return;
+      const data = event.data as Record<string, unknown> | null;
+      if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
+
+      if (data.type === 'ASTERISK_APP_NOTIFY' && typeof data.message === 'string') {
+        const msg = data.message.trim().slice(0, 140);
+        if (!msg) return;
+        if (onNotify) {
+          onNotify(`${archive.metadata.title}: ${msg}`);
+        } else {
+          setSdkNotice(msg);
+          window.setTimeout(() => setSdkNotice((cur) => (cur === msg ? null : cur)), 2800);
+        }
+        return;
+      }
+
+      try {
+        if (data.type === 'ASTERISK_MEMORY_SET' && typeof data.key === 'string') {
+          const raw = window.localStorage.getItem(storageKey);
+          const entries = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+          entries[data.key] = data.value;
+          const serialized = JSON.stringify(entries);
+          if (serialized.length <= 65536) {
+            window.localStorage.setItem(storageKey, serialized);
+          }
+        } else if (data.type === 'ASTERISK_MEMORY_REMOVE' && typeof data.key === 'string') {
+          const raw = window.localStorage.getItem(storageKey);
+          if (raw) {
+            const entries = JSON.parse(raw) as Record<string, unknown>;
+            delete entries[data.key];
+            window.localStorage.setItem(storageKey, JSON.stringify(entries));
+          }
+        } else if (data.type === 'ASTERISK_MEMORY_CLEAR') {
+          window.localStorage.removeItem(storageKey);
+        }
+      } catch {
+        // Ignore storage quota / restricted storage errors cleanly
+      }
+    };
+
+    window.addEventListener('message', handleSdkMessage);
+    return () => window.removeEventListener('message', handleSdkMessage);
+  }, [archive.metadata.id, archive.metadata.title, onNotify]);
 
   // Translate sandboxed iframe pointer coordinates into parent viewport coordinates
   useEffect(() => {
@@ -356,6 +409,18 @@ export function SandboxedAsterApp({
               setIframeLoaded(true);
               const win = iframeRef.current?.contentWindow;
               if (win) {
+                win.postMessage({ type: 'ASTERISK_APP_META', metadata: archive.metadata }, '*');
+                try {
+                  const raw = window.localStorage.getItem(`asterisk:aster-mem:${archive.metadata.id}`);
+                  if (raw) {
+                    const entries = JSON.parse(raw) as Record<string, unknown>;
+                    if (entries && typeof entries === 'object') {
+                      win.postMessage({ type: 'ASTERISK_MEMORY_INIT', entries }, '*');
+                    }
+                  }
+                } catch {
+                  // ignore storage errors
+                }
                 if (asty) {
                   win.postMessage({ type: 'ASTERISK_ASTY_IMPORT', asty: { ...asty } }, '*');
                 }
@@ -552,6 +617,15 @@ export function SandboxedAsterApp({
             </div>
           </aside>
         )}
+      {sdkNotice && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-2xl px-4 py-2 text-xs font-bold shadow-xl animate-os-enter"
+          style={{ backgroundColor: theme.ink, color: theme.secondary }}
+        >
+          {sdkNotice}
+        </div>
+      )}
       </div>
     </div>
   );

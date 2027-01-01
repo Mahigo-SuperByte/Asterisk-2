@@ -380,7 +380,7 @@ export const DEFAULT_CHANNELS: ChannelItem[] = [
 export const DEFAULT_NOTES: CitrusNote[] = [
   {
     id: 'welcome-note',
-    title: 'Welcome to Asterisk 2: Citrus',
+    title: 'Welcome to Asterisk 2: Star',
     body: 'Customize your Asty avatar in Asty Studio, pick up new .ast apps in Asterisk-eShop, or jump into Citrus Run to earn extra Citrus Coins.',
     color: '#FFF4D8',
     updatedAt: new Date().toISOString(),

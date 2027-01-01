@@ -1,5 +1,57 @@
-ASTERISK 2: CITRUS — CHANGELOG
-===============================
+ASTERISK 2: STAR — CHANGELOG
+=============================
+
+[2.6.0] - 2027-01-01 (Codename: Star)
+-------------------------------------
+Added:
+- Global & Studio Drag-and-Drop File Import (src/utils/fileDrop.ts):
+  * Drop .aty (or .json Asty) files anywhere on the Home Menu, Asty Studio,
+    or Citrus Run to load and apply your Asty avatar immediately.
+  * Drop .ast, paired .amd + .html, or standalone .html files onto the Home
+    Menu to install directly as channels, or anywhere inside Aster Studio to
+    inspect, customize, test, or install.
+  * Disambiguated external file drags (Files) from internal Home Menu channel
+    tile drag-and-drop reordering.
+- Official Aster App SDK (window.AsterSDK v1.0.0 — Codename: Star):
+  * Auto-injected into every sandboxed .ast runtime with full backwards
+    compatibility via window.AsteriskModules.
+  * AsterSDK.app: getMetadata(), onReady(), and notify(message) for native
+    OS toast notifications.
+  * AsterSDK.memory: Host-persisted per-app key-value storage (get, set,
+    remove, clear, all, onSync) synced via validated postMessage to host
+    localStorage so sandboxed allow-scripts iframes persist safely.
+  * AsterSDK.asty, AsterSDK.audio, AsterSDK.canvas, AsterSDK.motion, and
+    AsterSDK.theme (live --aster-* CSS variables).
+- Dedicated "Aster App SDK" tab inside Aster Studio featuring namespace docs,
+  copyable code examples, downloadable aster-sdk.d.ts declarations, and a
+  one-click "Test SDK Starter in Sandbox" app.
+- Unit tests (src/utils/fileDrop.test.ts and asterFormat.test.ts) covering
+  file drop parsing and AsterSDK injection.
+
+Changed:
+- Updated remaining welcome note title from "Citrus" to "Star" and refined
+  onboarding CTA text to "Save & Enter Star OS".
+
+[2.5.0] - 2027-01-01 (Codename: Star)
+-------------------------------------
+Changed:
+- Updated OS codename from "Citrus" to "Star" across the splash screen,
+  sign-in portal, HTML title/OpenGraph metadata, default profile text,
+  README.md, and Changelog.txt.
+
+Added:
+- Built-in Web Audio SMF MIDI parser and jitter-free lookahead synth player
+  (src/audio/midiPlayer.ts) with dedicated voices for Electric Piano,
+  Fingered Bass, filtered Lead Synth, Music Box / Glockenspiel, warm woody
+  Marimba, and GM Percussion (kick, snare, closed/open hi-hat).
+- Four new background music tracks from Mahigo MyLife available in both
+  Music Lounge and Themes & Sound, synced to live visualizer bars:
+  * Artisan Chic (122 BPM — Artisan Runway MIDI)
+  * Market (106 BPM — Market MIDI)
+  * Inside of Community Bakery (108 BPM — Bakery Waltz MIDI)
+  * Mahigo MyLife Plaza (112 BPM — Plaza MIDI)
+- Unit tests (src/audio/midiPlayer.test.ts) validating parsing, tempo,
+  note counts, and instrument programs for all four MIDI files.
 
 [2.4.0] - 2027-01-01
 --------------------

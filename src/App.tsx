@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Play,
   Trash2,
+  Upload,
   Volume2,
   VolumeX,
   X,
@@ -50,6 +51,7 @@ import {
   saveUserToIndexedDb,
 } from './utils/indexedDb';
 import { serializeAsterArchive } from './utils/asterFormat';
+import { isExternalFileDrag, parseDroppedOsFiles } from './utils/fileDrop';
 import { soundEngine } from './audio/soundEngine';
 import { AstyAvatarSvg } from './components/AstyAvatar';
 import { AsteriskLogo } from './components/AsteriskLogo';
@@ -93,9 +95,9 @@ function buildGuestUser(): UserRecord {
     updatedAt: now,
     branding: {
       handle: '@citrus_guest',
-      bio: 'Exploring Asterisk 2: Citrus in local guest mode. Sign in anytime to sync across sessions.',
+      bio: 'Exploring Asterisk 2: Star in local guest mode. Sign in anytime to sync across sessions.',
       website: '',
-      location: 'Citrus OS',
+      location: 'Star OS',
       role: 'Explorer',
       favoriteCitrus: 'Orange',
     },
@@ -137,6 +139,7 @@ export default function App() {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [dragOverPage, setDragOverPage] = useState<number | null>(null);
+  const [fileDropActive, setFileDropActive] = useState(false);
 
   const syncTimerRef = useRef<number | null>(null);
   const bgmUnlockedRef = useRef(false);
@@ -195,6 +198,17 @@ export default function App() {
   useEffect(() => {
     const id = window.setInterval(() => setClock(new Date()), 15000);
     return () => window.clearInterval(id);
+  }, []);
+
+  // Reset global file-drop overlay on dragend/blur/drop outside handlers
+  useEffect(() => {
+    const clearDrop = () => setFileDropActive(false);
+    window.addEventListener('dragend', clearDrop);
+    window.addEventListener('blur', clearDrop);
+    return () => {
+      window.removeEventListener('dragend', clearDrop);
+      window.removeEventListener('blur', clearDrop);
+    };
   }, []);
 
   // Boot session restoration (Server + IndexedDB + ?autostart=1)
@@ -287,9 +301,9 @@ export default function App() {
       defaults: {
         branding: {
           handle: `@${username.trim().toLowerCase()}`,
-          bio: 'Creator on Asterisk 2: Citrus.',
+          bio: 'Creator on Asterisk 2: Star.',
           website: '',
-          location: 'Citrus OS',
+          location: 'Star OS',
           role: 'Creator',
           favoriteCitrus: 'Orange',
         },
@@ -404,6 +418,72 @@ export default function App() {
       updatedAt: new Date().toISOString(),
     });
     showToast(`Installed "${archive.metadata.title}" onto Home Menu.`);
+  };
+
+  const applyDroppedOsFiles = async (fileList: FileList | File[]) => {
+    const result = await parseDroppedOsFiles(fileList);
+    if (result.astyAvatars.length === 0 && result.asterArchives.length === 0) {
+      if (result.errors.length > 0) {
+        soundEngine.playError();
+        showToast(result.errors[0]);
+      }
+      return;
+    }
+
+    let nextAsty = user.asty;
+    const notices: string[] = [];
+
+    if (result.astyAvatars.length > 0) {
+      nextAsty = result.astyAvatars[result.astyAvatars.length - 1];
+      notices.push(`Applied Asty "${nextAsty.name || 'Asty'}"`);
+    }
+
+    let nextAsters = [...user.installedAsters];
+    let nextChannels = [...user.channels];
+    let targetNavPage: number | null = null;
+
+    for (const archive of result.asterArchives) {
+      nextAsters = [
+        ...nextAsters.filter((a) => a.metadata.id !== archive.metadata.id),
+        archive,
+      ];
+      void saveAsterArchiveToIndexedDb(user.id, archive);
+
+      const existingCh = nextChannels.find((c) => c.asterId === archive.metadata.id);
+      if (!existingCh) {
+        const page0Count = nextChannels.filter((c) => c.page === 0).length;
+        const targetPage = page0Count < 8 ? 0 : 1;
+        targetNavPage = targetPage;
+        const newChannel: ChannelItem = {
+          id: `aster-${archive.metadata.id}`,
+          title: archive.metadata.title,
+          subtitle: `${archive.metadata.category} · .ast`,
+          kind: 'aster',
+          category: archive.metadata.category,
+          accent: archive.metadata.accent,
+          accentSecondary: '#141619',
+          page: targetPage,
+          order: nextChannels.filter((c) => c.page === targetPage).length,
+          asterId: archive.metadata.id,
+          iconName: archive.metadata.icon || 'package',
+        };
+        nextChannels = [...nextChannels, newChannel];
+      }
+      notices.push(`Installed "${archive.metadata.title}"`);
+    }
+
+    soundEngine.playInstall();
+    persistUser({
+      ...user,
+      asty: nextAsty,
+      installedAsters: nextAsters,
+      channels: nextChannels,
+      updatedAt: new Date().toISOString(),
+    });
+    if (targetNavPage !== null && screen.type === 'home') {
+      setPage(targetNavPage);
+    }
+    showToast(notices.join(' · '));
   };
 
   const uninstallAster = (asterId: string) => {
@@ -613,8 +693,32 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const canAcceptGlobalDrop =
+    screen.type !== 'loading' && screen.type !== 'auth' && screen.type !== 'aster';
+
   return (
-    <>
+    <div
+      className="min-h-screen w-full"
+      onDragOver={(e) => {
+        if (!canAcceptGlobalDrop || !isExternalFileDrag(e.dataTransfer)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        if (!fileDropActive) setFileDropActive(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFileDropActive(false);
+        }
+      }}
+      onDrop={(e) => {
+        if (!canAcceptGlobalDrop || !isExternalFileDrag(e.dataTransfer)) return;
+        e.preventDefault();
+        setFileDropActive(false);
+        if (e.dataTransfer.files?.length) {
+          void applyDroppedOsFiles(e.dataTransfer.files);
+        }
+      }}
+    >
       <CustomCursor
         enabled={user.preferences.customCursor}
         style={user.preferences.cursorStyle}
@@ -632,7 +736,7 @@ export default function App() {
           <div className="flex flex-col items-center gap-1">
             <AsteriskLogo size="lg" badgeColor={theme.accent} textColor={theme.ink} />
             <div className="text-xs font-semibold tracking-wider uppercase" style={{ color: theme.inkMuted }}>
-              Citrus
+              Star
             </div>
           </div>
         </div>
@@ -668,6 +772,7 @@ export default function App() {
           theme={theme}
           asty={user.asty}
           customCursor={user.preferences.customCursor}
+          onNotify={showToast}
           onClose={() => setScreen({ type: 'home' })}
         />
       )}
@@ -807,14 +912,25 @@ export default function App() {
 
           {/* Clean 3-zone Liquid Glass Top Bar */}
           <header className="relative z-10 px-4 pt-4 pb-2 md:px-8">
-            <div className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass'} mx-auto flex max-w-[1220px] items-center justify-between gap-6 rounded-[26px] px-5 py-3`}>
+            <div className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass'} mx-auto flex max-w-[1220px] items-center justify-between gap-2 rounded-[26px] px-3.5 py-3 sm:gap-6 sm:px-5`}>
             <button
               type="button"
               onClick={() => setPage(0)}
-              aria-label="Asterisk 2 Home"
-              className="flex items-center whitespace-nowrap shrink-0 transition-transform hover:scale-[1.03]"
+              aria-label="Asterisk 2: Star Home"
+              className="flex items-center gap-2 whitespace-nowrap shrink-0 transition-transform hover:scale-[1.02] sm:gap-3"
             >
               <AsteriskLogo size="md" badgeColor={theme.accent} textColor={theme.ink} />
+              <span
+                className="h-4 w-px sm:h-5"
+                style={{ backgroundColor: theme.surfaceBorder }}
+                aria-hidden="true"
+              />
+              <span
+                className="text-[10px] font-extrabold uppercase tracking-[0.12em] sm:text-[11px] sm:tracking-[0.14em]"
+                style={{ color: theme.inkMuted }}
+              >
+                <span className="hidden sm:inline">Codename: </span>Star
+              </span>
             </button>
 
             <nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Primary OS navigation">
@@ -1430,15 +1546,32 @@ export default function App() {
         </div>
       )}
 
+      {fileDropActive && (
+        <div className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-6 backdrop-blur-sm">
+          <div
+            className={`${theme.isDark ? 'liquid-glass-dark' : 'liquid-glass'} rounded-[32px] px-8 py-7 text-center shadow-2xl`}
+            style={{ border: `2px dashed ${theme.accent}`, color: theme.ink }}
+          >
+            <Upload className="mx-auto mb-3 h-10 w-10" style={{ color: theme.accent }} />
+            <div className="font-display text-2xl font-extrabold">
+              Drop .aty or .ast Files into Star OS
+            </div>
+            <p className="mt-1 text-sm" style={{ color: theme.inkMuted }}>
+              Release to import an Asty avatar (.aty) or install an Aster app (.ast / .html) onto your Home Menu
+            </p>
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div
           role="status"
-          className="fixed left-1/2 top-5 z-[100] -translate-x-1/2 rounded-2xl px-5 py-2.5 text-sm font-bold shadow-2xl animate-os-enter"
+          className="pointer-events-none fixed left-1/2 top-20 z-[100] -translate-x-1/2 rounded-2xl px-5 py-2.5 text-sm font-bold shadow-2xl animate-os-enter"
           style={{ backgroundColor: theme.ink, color: theme.secondary }}
         >
           {toast}
         </div>
       )}
-    </>
+    </div>
   );
 }
