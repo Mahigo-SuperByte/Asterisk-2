@@ -16,6 +16,8 @@ test('ESHOP_CATALOG includes Asty Photo Booth with valid .ast archive and AsterS
   const srcDoc = buildSandboxedSrcDoc(archive.data, archive.metadata.modules);
   assert.ok(srcDoc.includes('AsterSDK'));
   assert.ok(srcDoc.includes('Snap Photo'));
+  assert.ok(srcDoc.includes('Download Photo Roll'));
+  assert.ok(srcDoc.includes('AsterSDK.app.downloadDataUrl'));
   assert.ok(srcDoc.includes('AsterSDK.asty.onUpdate'));
   assert.ok(srcDoc.includes('AsterSDK.memory.onSync'));
   assert.ok(srcDoc.includes('AsterSDK.app.notify'));

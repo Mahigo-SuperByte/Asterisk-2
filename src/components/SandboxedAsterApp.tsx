@@ -22,6 +22,7 @@ import {
   inspectArchiveSecurity,
   serializeAsterArchive,
 } from '../utils/asterFormat';
+import { isSafeDownloadDataUrl, sanitizeDownloadFilename } from '../utils/photoRollExport';
 import { soundEngine } from '../audio/soundEngine';
 
 interface SandboxedAsterAppProps {
@@ -120,13 +121,26 @@ export function SandboxedAsterApp({
         return;
       }
 
+      if (data.type === 'ASTERISK_APP_DOWNLOAD') {
+        if (!isSafeDownloadDataUrl(data.dataUrl)) return;
+        const filename = sanitizeDownloadFilename(data.filename, 'png');
+        const link = document.createElement('a');
+        link.href = data.dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        soundEngine.playSelect();
+        return;
+      }
+
       try {
         if (data.type === 'ASTERISK_MEMORY_SET' && typeof data.key === 'string') {
           const raw = window.localStorage.getItem(storageKey);
           const entries = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
           entries[data.key] = data.value;
           const serialized = JSON.stringify(entries);
-          if (serialized.length <= 65536) {
+          if (serialized.length <= 1_572_864) {
             window.localStorage.setItem(storageKey, serialized);
           }
         } else if (data.type === 'ASTERISK_MEMORY_REMOVE' && typeof data.key === 'string') {

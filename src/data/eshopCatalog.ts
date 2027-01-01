@@ -465,8 +465,12 @@ function buildAstyPhotoBoothHtml(): string {
   .roll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-top: 10px; }
   .shot { background: var(--aster-surface); border: 1px solid rgba(128,128,128,0.18); border-radius: 16px; padding: 8px; }
   .shot img { width: 100%; border-radius: 10px; display: block; }
-  .shot-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--aster-muted); }
-  .shot-bar button { border: 0; background: transparent; color: var(--aster-accent); font-weight: 800; cursor: pointer; font-size: 11px; }
+  .shot-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--aster-muted); }
+  .shot-cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .shot-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .shot-bar button { border: 0; background: transparent; color: var(--aster-accent); font-weight: 800; cursor: pointer; font-size: 11px; padding: 2px 4px; }
+  .shot-bar button.rm { color: var(--aster-muted); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -508,9 +512,12 @@ function buildAstyPhotoBoothHtml(): string {
   </div>
   <div class="roll">
     <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong id="rollTitle">Photo Roll (0)</strong>
-        <span style="font-size:12px;color:var(--aster-muted);">Powered by Aster SDK</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong id="rollTitle">Photo Roll (0)</strong>
+          <div style="font-size:12px;color:var(--aster-muted);margin-top:2px;">Snap a photo or use the 3s Timer, then download your roll.</div>
+        </div>
+        <button class="btn primary" id="dlRoll" disabled style="flex:0 0 auto;padding:9px 14px;font-size:12px;">Download Photo Roll</button>
       </div>
       <div class="roll-grid" id="rollGrid"></div>
     </div>
@@ -668,21 +675,110 @@ function renderButtons() {
   });
 }
 
+function triggerDownload(dataUrl, filename) {
+  if (window.AsterSDK && AsterSDK.app && AsterSDK.app.downloadDataUrl) {
+    AsterSDK.app.downloadDataUrl(dataUrl, filename);
+    return;
+  }
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = dataUrl;
+  a.click();
+}
+
+function downloadPhotoRoll() {
+  if (shots.length === 0) return;
+  const cols = shots.length <= 1 ? 1 : 2;
+  const rows = Math.ceil(shots.length / cols);
+  const pad = 28;
+  const gap = 20;
+  const tileW = 420;
+  const tileH = Math.round((540 / 760) * tileW);
+  const capH = 34;
+  const headH = 74;
+  const footH = 40;
+  const sheet = document.createElement('canvas');
+  sheet.width = pad * 2 + cols * tileW + (cols - 1) * gap;
+  sheet.height = headH + pad + rows * (tileH + capH) + (rows - 1) * gap + footH;
+  const ctx = sheet.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#FFF9EC';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  ctx.fillStyle = '#141619';
+  ctx.font = '800 22px system-ui';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ASTERISK 2 · ASTY PHOTO ROLL', pad, 38);
+  ctx.fillStyle = '#FF6B1A';
+  ctx.font = '800 14px system-ui';
+  ctx.textAlign = 'right';
+  ctx.fillText(shots.length + (shots.length === 1 ? ' SHOT' : ' SHOTS'), sheet.width - pad, 38);
+
+  let loaded = 0;
+  shots.forEach((shot, idx) => {
+    const img = new Image();
+    img.onload = img.onerror = () => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = pad + col * (tileW + gap);
+      const y = headH + row * (tileH + capH + gap);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(x - 6, y - 6, tileW + 12, tileH + capH + 8, 16);
+      ctx.fill();
+      if (img.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, tileW, tileH, 12);
+        ctx.clip();
+        ctx.drawImage(img, x, y, tileW, tileH);
+        ctx.restore();
+      }
+      ctx.fillStyle = '#141619';
+      ctx.font = '700 14px system-ui';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(shot.cap || ('Snap #' + (idx + 1))).slice(0, 32), x + 4, y + tileH + 17);
+      loaded++;
+      if (loaded === shots.length) {
+        ctx.fillStyle = '#58606A';
+        ctx.font = '700 12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('ASTERISK 2: STAR · ASTY PHOTO BOOTH', sheet.width / 2, sheet.height - 20);
+        triggerDownload(sheet.toDataURL('image/png'), 'asty-photo-roll.png');
+        if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Downloaded Photo Roll!');
+      }
+    };
+    img.src = shot.url;
+  });
+}
+
 function renderRoll() {
   document.getElementById('rollTitle').textContent = 'Photo Roll (' + shots.length + ')';
+  const dlRollBtn = document.getElementById('dlRoll');
+  if (dlRollBtn) dlRollBtn.disabled = shots.length === 0;
   const grid = document.getElementById('rollGrid'); grid.innerHTML = '';
   shots.forEach((s, idx) => {
     const card = document.createElement('div'); card.className = 'shot';
     const img = document.createElement('img'); img.src = s.url; img.alt = s.cap;
     const bar = document.createElement('div'); bar.className = 'shot-bar';
-    const cap = document.createElement('span'); cap.textContent = s.cap;
-    const del = document.createElement('button'); del.textContent = 'Remove';
+    const cap = document.createElement('span'); cap.className = 'shot-cap'; cap.textContent = s.cap;
+    const actions = document.createElement('div'); actions.className = 'shot-actions';
+    const dlShot = document.createElement('button'); dlShot.textContent = 'Download';
+    dlShot.setAttribute('aria-label', 'Download ' + (s.cap || ('photo ' + (idx + 1))));
+    dlShot.onclick = () => {
+      triggerDownload(s.url, (s.cap || 'asty-snap-' + (idx + 1)) + '.png');
+      if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Downloaded photo!');
+    };
+    const del = document.createElement('button'); del.className = 'rm'; del.textContent = 'Remove';
     del.onclick = () => {
       shots.splice(idx, 1);
       if (window.AsterSDK) AsterSDK.memory.set('photos', shots);
       renderRoll();
     };
-    bar.append(cap, del); card.append(img, bar); grid.appendChild(card);
+    actions.append(dlShot, del);
+    bar.append(cap, actions); card.append(img, bar); grid.appendChild(card);
   });
 }
 
@@ -693,24 +789,36 @@ function snapNow() {
   if (window.AsterSDK && AsterSDK.app) AsterSDK.app.notify('Photo saved to Roll!');
   const url = document.getElementById('cv').toDataURL('image/png');
   shots.unshift({ url, cap: state.cap || 'Asty · Star OS' });
-  shots = shots.slice(0, 12);
+  shots = shots.slice(0, 8);
   if (window.AsterSDK && AsterSDK.memory) AsterSDK.memory.set('photos', shots);
   renderRoll();
 }
 
+let timerActive = false;
 document.getElementById('snap').onclick = snapNow;
 document.getElementById('timer').onclick = () => {
+  if (timerActive) return;
+  timerActive = true;
+  document.getElementById('timer').disabled = true;
+  document.getElementById('snap').disabled = true;
   const cd = document.getElementById('cd'); let n = 3; cd.textContent = '3'; cd.classList.add('show');
   const iv = setInterval(() => {
     n--;
     if (n > 0) { cd.textContent = String(n); }
-    else { clearInterval(iv); cd.classList.remove('show'); snapNow(); }
+    else {
+      clearInterval(iv);
+      cd.classList.remove('show');
+      timerActive = false;
+      document.getElementById('timer').disabled = false;
+      document.getElementById('snap').disabled = false;
+      snapNow();
+    }
   }, 850);
 };
 document.getElementById('dl').onclick = () => {
-  const a = document.createElement('a'); a.download = 'asty-photo-booth.png';
-  a.href = document.getElementById('cv').toDataURL('image/png'); a.click();
+  triggerDownload(document.getElementById('cv').toDataURL('image/png'), (state.cap || 'asty-photo-booth') + '.png');
 };
+document.getElementById('dlRoll').onclick = downloadPhotoRoll;
 document.getElementById('cap').oninput = (e) => { state.cap = e.target.value; draw(); };
 
 renderButtons();
@@ -984,12 +1092,12 @@ export const ESHOP_CATALOG: EshopItem[] = [
     accent: '#FF6B1A',
     accentSecondary: '#F4D03F',
     author: 'Asterisk Team',
-    version: '1.0.0',
+    version: '1.1.0',
     rating: '5.0',
-    sizeLabel: '19 KB .ast',
+    sizeLabel: '22 KB .ast',
     description:
-      'Pose your active Asty with backdrops, frames, stickers, 3s shutter countdown, PNG download, and a saved Photo Roll.',
-    highlights: ['Live Asty SDK sync', 'Dark mode & theme aware', 'Export crisp PNGs'],
+      'Pose your active Asty with backdrops, frames, stickers, 3s shutter countdown, PNG download, and a downloadable Photo Roll.',
+    highlights: ['Live Asty SDK sync', 'Download full Photo Roll', 'Export crisp PNGs'],
     iconName: 'camera',
     artworkUrl: IMAGE_ASSETS.sketchArt,
     buildArchive: () =>
@@ -1000,9 +1108,9 @@ export const ESHOP_CATALOG: EshopItem[] = [
         '#FF6B1A',
         'camera',
         'Asterisk Team',
-        '1.0.0',
+        '1.1.0',
         0,
-        'Pose your active Asty with backdrops, frames, stickers, 3s timer, and PNG export.',
+        'Pose your active Asty with backdrops, frames, stickers, 3s timer, and Photo Roll download.',
         buildAstyPhotoBoothHtml(),
         ['import-asty', 'theme-sync', 'audio-fx', 'app-memory'],
       ),

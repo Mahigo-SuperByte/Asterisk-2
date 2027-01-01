@@ -342,6 +342,20 @@ export function buildModulesRuntimeScript(requestedModules: string[] = []): stri
       },
       notify: function(message){
         postParent({ type: 'ASTERISK_APP_NOTIFY', message: String(message || '').slice(0, 140) });
+      },
+      downloadDataUrl: function(dataUrl, filename){
+        var url = String(dataUrl || '');
+        var name = String(filename || 'download.png');
+        if (window.parent && window.parent !== window) {
+          postParent({ type: 'ASTERISK_APP_DOWNLOAD', dataUrl: url, filename: name });
+        } else {
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
       }
     },
     asty: {
@@ -495,6 +509,7 @@ export const ASTER_SDK_DOCS: AsterSdkApiSection[] = [
       'AsterSDK.app.getMetadata()',
       'AsterSDK.app.onReady((meta) => void)',
       'AsterSDK.app.notify(message: string)',
+      'AsterSDK.app.downloadDataUrl(dataUrl: string, filename: string)',
     ],
     example: `AsterSDK.app.onReady((meta) => {
   document.getElementById('title').textContent = meta.title;
@@ -606,6 +621,7 @@ export interface AsterAppSDK {
     getMetadata(): AsterSdkMetadata | null;
     onReady(callback: (meta: AsterSdkMetadata) => void): void;
     notify(message: string): void;
+    downloadDataUrl(dataUrl: string, filename: string): void;
   };
   asty: {
     get(): Record<string, unknown> | null;

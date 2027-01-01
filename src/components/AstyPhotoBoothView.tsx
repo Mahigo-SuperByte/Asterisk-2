@@ -3,6 +3,7 @@ import { Camera, Download, Sparkles, Timer, Trash2, X } from 'lucide-react';
 import type { AstyAvatar } from '../types/os';
 import type { ThemePalette } from '../data/defaults';
 import { drawAstyOnCanvas } from './AstyAvatar';
+import { computePhotoRollLayout, sanitizeDownloadFilename } from '../utils/photoRollExport';
 import { soundEngine } from '../audio/soundEngine';
 
 type BackdropId = 'citrus-burst' | 'star-plaza' | 'mosambi-meadow' | 'carbon-studio' | 'polka-cream';
@@ -386,8 +387,69 @@ export function AstyPhotoBoothView({
     soundEngine.playSelect();
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'asty-snap'}.png`;
+    a.download = sanitizeDownloadFilename(name, 'png');
     a.click();
+  };
+
+  const downloadPhotoRoll = () => {
+    if (photos.length === 0) return;
+    soundEngine.playSelect();
+    const tileW = 420;
+    const tileH = Math.round((440 / 560) * tileW);
+    const layout = computePhotoRollLayout(photos.length, tileW, tileH);
+    const sheet = document.createElement('canvas');
+    sheet.width = layout.width;
+    sheet.height = layout.height;
+    const ctx = sheet.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#FFF9EC';
+    ctx.fillRect(0, 0, layout.width, layout.height);
+    ctx.fillStyle = '#141619';
+    ctx.font = '800 22px system-ui';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ASTERISK 2 · ASTY PHOTO ROLL', 28, 38);
+    ctx.fillStyle = '#FF6B1A';
+    ctx.font = '800 14px system-ui';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${photos.length} ${photos.length === 1 ? 'SHOT' : 'SHOTS'}`, layout.width - 28, 38);
+
+    let completed = 0;
+    photos.forEach((shot, idx) => {
+      const tile = layout.tiles[idx];
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        if (tile) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(tile.x - 6, tile.y - 6, tile.width + 12, tile.height + 40, 16);
+          ctx.fill();
+          if (img.naturalWidth > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(tile.x, tile.y, tile.width, tile.height, 12);
+            ctx.clip();
+            ctx.drawImage(img, tile.x, tile.y, tile.width, tile.height);
+            ctx.restore();
+          }
+          ctx.fillStyle = '#141619';
+          ctx.font = '700 14px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(shot.caption.slice(0, 32), tile.x + 4, tile.y + tile.height + 16);
+        }
+        completed += 1;
+        if (completed === photos.length) {
+          ctx.fillStyle = '#58606A';
+          ctx.font = '700 12px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('ASTERISK 2: STAR · ASTY PHOTO BOOTH', layout.width / 2, layout.height - 20);
+          downloadPng(sheet.toDataURL('image/png'), 'asty-photo-roll.png');
+        }
+      };
+      img.src = shot.dataUrl;
+    });
   };
 
   return (
@@ -590,14 +652,26 @@ export function AstyPhotoBoothView({
 
         {/* Bottom Photo Roll */}
         <section className={`${glassCardClass} rounded-[28px] p-5`}>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-extrabold">
-              Photo Roll ({photos.length})
-            </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-extrabold">
+                Photo Roll ({photos.length})
+              </h2>
+              {photos.length > 0 && (
+                <span className="text-xs font-medium" style={{ color: theme.inkMuted }}>
+                  Saved locally in Star OS
+                </span>
+              )}
+            </div>
             {photos.length > 0 && (
-              <span className="text-xs font-medium" style={{ color: theme.inkMuted }}>
-                Saved locally in Star OS
-              </span>
+              <button
+                type="button"
+                onClick={downloadPhotoRoll}
+                className="btn-3d btn-3d-accent flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download Photo Roll
+              </button>
             )}
           </div>
 

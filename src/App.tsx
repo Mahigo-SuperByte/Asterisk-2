@@ -34,6 +34,7 @@ import {
   IMAGE_ASSETS,
   THEME_PALETTES,
 } from './data/defaults';
+import { ESHOP_CATALOG } from './data/eshopCatalog';
 import { OS_RELEASE, formatOsVersionLabel, resolveActiveOsRelease } from './data/osRelease';
 import {
   ApiError,
@@ -419,6 +420,21 @@ export default function App() {
     if (ch.kind === 'aster' && ch.asterId) {
       const archive = user.installedAsters.find((a) => a.metadata.id === ch.asterId);
       if (archive) {
+        if (archive.source === 'eshop') {
+          const catalogItem = ESHOP_CATALOG.find((item) => item.id === ch.asterId);
+          if (catalogItem && catalogItem.version !== archive.metadata.version) {
+            const refreshed = catalogItem.buildArchive();
+            persistUser({
+              ...user,
+              installedAsters: user.installedAsters.map((a) =>
+                a.metadata.id === ch.asterId ? refreshed : a,
+              ),
+              updatedAt: new Date().toISOString(),
+            });
+            setScreen({ type: 'aster', archive: refreshed });
+            return;
+          }
+        }
         setScreen({ type: 'aster', archive });
         return;
       }
