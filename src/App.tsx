@@ -1,0 +1,1251 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Coins,
+  Download,
+  LayoutGrid,
+  Play,
+  Trash2,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import type {
+  AsterArchive,
+  AstyAvatar,
+  BrandingProfile,
+  ChannelItem,
+  CitrusNote,
+  EshopItem,
+  OsPreferences,
+  UserRecord,
+} from './types/os';
+import {
+  DEFAULT_ASTY,
+  DEFAULT_CHANNELS,
+  DEFAULT_NOTES,
+  DEFAULT_PREFERENCES,
+  IMAGE_ASSETS,
+  THEME_PALETTES,
+} from './data/defaults';
+import {
+  apiListAccounts,
+  apiLogin,
+  apiLogout,
+  apiMe,
+  apiPurchaseEshopItem,
+  apiRegister,
+  apiRewardGame,
+  apiSyncUser,
+  type ServerAccountSummary,
+} from './utils/api';
+import {
+  clearLastUserFromIndexedDb,
+  loadLastUserFromIndexedDb,
+  loadSavedAccountsFromIndexedDb,
+  saveAsterArchiveToIndexedDb,
+  saveUserToIndexedDb,
+} from './utils/indexedDb';
+import { serializeAsterArchive } from './utils/asterFormat';
+import { soundEngine } from './audio/soundEngine';
+import { AstyAvatarSvg } from './components/AstyAvatar';
+import { CustomCursor } from './components/CustomCursor';
+import { ChannelIcon } from './components/ChannelIcon';
+import { AuthScreen } from './components/AuthScreen';
+import { AstyStudio } from './components/AstyStudio';
+import { AsterStudio } from './components/AsterStudio';
+import { SandboxedAsterApp } from './components/SandboxedAsterApp';
+import { EshopView } from './components/EshopView';
+import { CitrusRunGame } from './components/CitrusRunGame';
+import { ThemesSoundView } from './components/ThemesSoundView';
+import {
+  ChannelManagerView,
+  CitrusCalcView,
+  CitrusNotesView,
+  CitrusSketchView,
+  ClockTimerView,
+  MusicLoungeView,
+  ProfileBrandingView,
+} from './components/BuiltInApps';
+
+type ScreenState =
+  | { type: 'loading' }
+  | { type: 'auth' }
+  | { type: 'onboarding' }
+  | { type: 'home' }
+  | { type: 'app'; appId: string }
+  | { type: 'aster'; archive: AsterArchive };
+
+function buildGuestUser(): UserRecord {
+  const now = new Date().toISOString();
+  return {
+    id: 'guest-local',
+    username: 'citrus_guest',
+    displayName: 'Guest Player',
+    coins: 1500,
+    highScore: 0,
+    setupCompleted: true,
+    createdAt: now,
+    updatedAt: now,
+    branding: {
+      handle: '@citrus_guest',
+      bio: 'Exploring Asterisk 2: Citrus in local guest mode. Sign in anytime to sync across sessions.',
+      website: '',
+      location: 'Citrus OS',
+      role: 'Explorer',
+      favoriteCitrus: 'Orange',
+    },
+    asty: DEFAULT_ASTY,
+    preferences: DEFAULT_PREFERENCES,
+    channels: DEFAULT_CHANNELS,
+    ownedEshopIds: [],
+    installedAsters: [],
+    notes: DEFAULT_NOTES,
+  };
+}
+
+function normalizeUser(raw: Partial<UserRecord>): UserRecord {
+  const base = buildGuestUser();
+  return {
+    ...base,
+    ...raw,
+    branding: { ...base.branding, ...(raw.branding || {}) },
+    asty: { ...base.asty, ...(raw.asty || {}) },
+    preferences: { ...base.preferences, ...(raw.preferences || {}) },
+    channels: Array.isArray(raw.channels) && raw.channels.length > 0 ? raw.channels : DEFAULT_CHANNELS,
+    ownedEshopIds: Array.isArray(raw.ownedEshopIds) ? raw.ownedEshopIds : [],
+    installedAsters: Array.isArray(raw.installedAsters) ? raw.installedAsters : [],
+    notes: Array.isArray(raw.notes) ? raw.notes : DEFAULT_NOTES,
+  };
+}
+
+export default function App() {
+  const [screen, setScreen] = useState<ScreenState>({ type: 'loading' });
+  const [user, setUser] = useState<UserRecord>(buildGuestUser);
+  const [isGuest, setIsGuest] = useState(true);
+  const [savedServerAccounts, setSavedServerAccounts] = useState<ServerAccountSummary[]>([]);
+  const [indexedAccounts, setIndexedAccounts] = useState<UserRecord[]>([]);
+  const [page, setPage] = useState(0);
+  const [arrangeMode, setArrangeMode] = useState(false);
+  const [previewChannel, setPreviewChannel] = useState<ChannelItem | null>(null);
+  const [clock, setClock] = useState(() => new Date());
+  const [toast, setToast] = useState<string | null>(null);
+
+  const syncTimerRef = useRef<number | null>(null);
+  const bgmUnlockedRef = useRef(false);
+
+  const theme = THEME_PALETTES[user.preferences.theme] ?? THEME_PALETTES['citrus-daylight'];
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2800);
+  }, []);
+
+  // Apply theme CSS variables and dark variant class
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme.isDark);
+    root.style.setProperty('--os-bg', theme.bg);
+    root.style.setProperty('--os-surface', theme.surface);
+    root.style.setProperty('--os-surface-elevated', theme.surfaceElevated);
+    root.style.setProperty('--os-border', theme.surfaceBorder);
+    root.style.setProperty('--os-ink', theme.ink);
+    root.style.setProperty('--os-ink-muted', theme.inkMuted);
+    root.style.setProperty('--os-accent', theme.accent);
+    root.style.setProperty('--os-accent-contrast', theme.accentContrast);
+    root.style.setProperty('--os-secondary', theme.secondary);
+    root.style.setProperty('--os-tertiary', theme.tertiary);
+    root.style.setProperty('--os-dock', theme.dockBg);
+  }, [theme]);
+
+  // Sync audio preferences
+  useEffect(() => {
+    soundEngine.setPreferences({
+      musicEnabled: user.preferences.musicEnabled,
+      musicVolume: user.preferences.musicVolume,
+      sfxEnabled: user.preferences.sfxEnabled,
+      sfxVolume: user.preferences.sfxVolume,
+      musicTrack: user.preferences.musicTrack,
+    });
+  }, [user.preferences]);
+
+  // Unlock audio & start BGM on first interaction
+  useEffect(() => {
+    const onFirstGesture = () => {
+      if (bgmUnlockedRef.current) return;
+      bgmUnlockedRef.current = true;
+      soundEngine.unlock();
+      if (user.preferences.musicEnabled && screen.type !== 'loading') {
+        soundEngine.startBgm();
+      }
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+    return () => window.removeEventListener('pointerdown', onFirstGesture);
+  }, [user.preferences.musicEnabled, screen.type]);
+
+  // Live clock
+  useEffect(() => {
+    const id = window.setInterval(() => setClock(new Date()), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Boot session restoration (Server + IndexedDB + ?autostart=1)
+  useEffect(() => {
+    let active = true;
+    const boot = async () => {
+      const autostart = new URLSearchParams(window.location.search).get('autostart') === '1';
+
+      const [serverList, idbList, serverMe, idbLast] = await Promise.all([
+        apiListAccounts().catch(() => []),
+        loadSavedAccountsFromIndexedDb().catch(() => []),
+        apiMe().catch(() => null),
+        loadLastUserFromIndexedDb().catch(() => null),
+      ]);
+
+      if (!active) return;
+      setSavedServerAccounts(serverList);
+      setIndexedAccounts(idbList);
+
+      if (serverMe) {
+        const normalized = normalizeUser(serverMe);
+        setUser(normalized);
+        setIsGuest(false);
+        await saveUserToIndexedDb(normalized);
+        setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
+        return;
+      }
+
+      if (autostart) {
+        const guest = idbLast ? normalizeUser(idbLast) : buildGuestUser();
+        setUser(guest);
+        setIsGuest(guest.id === 'guest-local');
+        setScreen({ type: 'home' });
+        return;
+      }
+
+      if (idbLast && idbLast.id !== 'guest-local') {
+        const normalized = normalizeUser(idbLast);
+        setUser(normalized);
+        setIsGuest(false);
+        setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
+        return;
+      }
+
+      setScreen({ type: 'auth' });
+    };
+    void boot();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persistUser = useCallback(
+    (next: UserRecord, immediateServer = false) => {
+      setUser(next);
+      void saveUserToIndexedDb(next);
+      if (isGuest || next.id === 'guest-local') return;
+
+      const push = () => {
+        void apiSyncUser({
+          displayName: next.displayName,
+          setupCompleted: next.setupCompleted,
+          branding: next.branding,
+          asty: next.asty,
+          preferences: next.preferences,
+          channels: next.channels,
+          installedAsters: next.installedAsters,
+          notes: next.notes,
+        }).catch(() => {});
+      };
+
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+      }
+      if (immediateServer) {
+        push();
+      } else {
+        syncTimerRef.current = window.setTimeout(push, 450);
+      }
+    },
+    [isGuest],
+  );
+
+  // Auth handlers
+  const handleRegister = async (username: string, displayName: string, password: string) => {
+    const res = await apiRegister({
+      username,
+      displayName,
+      password,
+      defaults: {
+        branding: {
+          handle: `@${username.trim().toLowerCase()}`,
+          bio: 'Creator on Asterisk 2: Citrus.',
+          website: '',
+          location: 'Citrus OS',
+          role: 'Creator',
+          favoriteCitrus: 'Orange',
+        },
+        asty: DEFAULT_ASTY,
+        preferences: DEFAULT_PREFERENCES,
+        channels: DEFAULT_CHANNELS,
+        notes: DEFAULT_NOTES,
+      },
+    });
+    const normalized = normalizeUser(res.user);
+    setUser(normalized);
+    setIsGuest(false);
+    await saveUserToIndexedDb(normalized);
+    // Launch Asty Setup right after account creation!
+    setScreen({ type: 'onboarding' });
+  };
+
+  const handleLogin = async (username: string, password: string) => {
+    const res = await apiLogin({ username, password });
+    const normalized = normalizeUser(res.user);
+    setUser(normalized);
+    setIsGuest(false);
+    await saveUserToIndexedDb(normalized);
+    setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
+  };
+
+  const handleResumeOffline = (acc: UserRecord) => {
+    const normalized = normalizeUser(acc);
+    setUser(normalized);
+    setIsGuest(normalized.id === 'guest-local');
+    setScreen(normalized.setupCompleted ? { type: 'home' } : { type: 'onboarding' });
+  };
+
+  const handleEnterGuest = () => {
+    const guest = buildGuestUser();
+    setUser(guest);
+    setIsGuest(true);
+    setScreen({ type: 'home' });
+  };
+
+  const handleSignOut = async () => {
+    soundEngine.playBack();
+    await apiLogout();
+    await clearLastUserFromIndexedDb();
+    const [serverList, idbList] = await Promise.all([
+      apiListAccounts().catch(() => []),
+      loadSavedAccountsFromIndexedDb().catch(() => []),
+    ]);
+    setSavedServerAccounts(serverList);
+    setIndexedAccounts(idbList);
+    setIsGuest(true);
+    setPreviewChannel(null);
+    setScreen({ type: 'auth' });
+  };
+
+  // Channel helpers
+  const sortedPageChannels = useMemo(() => {
+    return user.channels
+      .filter((c) => c.page === page)
+      .sort((a, b) => a.order - b.order);
+  }, [user.channels, page]);
+
+  const totalPages = Math.max(2, ...user.channels.map((c) => c.page + 1));
+
+  const launchChannel = (ch: ChannelItem) => {
+    setPreviewChannel(null);
+    soundEngine.playLaunch();
+    if (ch.kind === 'aster' && ch.asterId) {
+      const archive = user.installedAsters.find((a) => a.metadata.id === ch.asterId);
+      if (archive) {
+        setScreen({ type: 'aster', archive });
+        return;
+      }
+      showToast('Aster archive missing. Re-install it from Aster Studio or eShop.');
+      return;
+    }
+    setScreen({ type: 'app', appId: ch.id });
+  };
+
+  const installAsterArchive = (archive: AsterArchive) => {
+    const nextAsters = [
+      ...user.installedAsters.filter((a) => a.metadata.id !== archive.metadata.id),
+      archive,
+    ];
+    void saveAsterArchiveToIndexedDb(user.id, archive);
+
+    const existingCh = user.channels.find((c) => c.asterId === archive.metadata.id);
+    let nextChannels = user.channels;
+    if (!existingCh) {
+      const page1Count = user.channels.filter((c) => c.page === 1).length;
+      const newChannel: ChannelItem = {
+        id: `aster-${archive.metadata.id}`,
+        title: archive.metadata.title,
+        subtitle: `${archive.metadata.category} · .ast`,
+        kind: 'aster',
+        category: archive.metadata.category,
+        accent: archive.metadata.accent,
+        accentSecondary: '#141619',
+        page: page1Count < 8 ? 1 : 0,
+        order: user.channels.filter((c) => c.page === (page1Count < 8 ? 1 : 0)).length,
+        asterId: archive.metadata.id,
+        iconName: archive.metadata.icon || 'package',
+      };
+      nextChannels = [...user.channels, newChannel];
+    }
+
+    persistUser({
+      ...user,
+      installedAsters: nextAsters,
+      channels: nextChannels,
+      updatedAt: new Date().toISOString(),
+    });
+    showToast(`Installed "${archive.metadata.title}" onto Home Menu.`);
+  };
+
+  const uninstallAster = (asterId: string) => {
+    const nextAsters = user.installedAsters.filter((a) => a.metadata.id !== asterId);
+    const nextChannels = user.channels.filter((c) => c.asterId !== asterId);
+    persistUser({
+      ...user,
+      installedAsters: nextAsters,
+      channels: nextChannels,
+      updatedAt: new Date().toISOString(),
+    });
+    setPreviewChannel(null);
+    showToast('Removed Aster channel.');
+  };
+
+  const handlePurchaseEshop = async (item: EshopItem) => {
+    const archive = item.buildArchive();
+    const page1Count = user.channels.filter((c) => c.page === 1).length;
+    const channel: ChannelItem = {
+      id: `aster-${archive.metadata.id}`,
+      title: archive.metadata.title,
+      subtitle: `${archive.metadata.category} · .ast`,
+      kind: 'aster',
+      category: archive.metadata.category,
+      accent: item.accent,
+      accentSecondary: item.accentSecondary,
+      page: page1Count < 8 ? 1 : 0,
+      order: user.channels.filter((c) => c.page === (page1Count < 8 ? 1 : 0)).length,
+      asterId: archive.metadata.id,
+      artworkUrl: item.artworkUrl,
+      iconName: item.iconName,
+    };
+
+    if (!isGuest && user.id !== 'guest-local') {
+      const updated = await apiPurchaseEshopItem({ itemId: item.id, archive, channel });
+      const normalized = normalizeUser(updated);
+      setUser(normalized);
+      void saveUserToIndexedDb(normalized);
+      void saveAsterArchiveToIndexedDb(normalized.id, archive);
+      return;
+    }
+
+    if (!user.ownedEshopIds.includes(item.id)) {
+      if (user.coins < item.price) {
+        throw new Error('Not enough Citrus Coins. Play Citrus Run to earn more!');
+      }
+    }
+
+    const nextUser: UserRecord = {
+      ...user,
+      coins: user.ownedEshopIds.includes(item.id) ? user.coins : user.coins - item.price,
+      ownedEshopIds: user.ownedEshopIds.includes(item.id)
+        ? user.ownedEshopIds
+        : [...user.ownedEshopIds, item.id],
+      installedAsters: [
+        ...user.installedAsters.filter((a) => a.metadata.id !== archive.metadata.id),
+        archive,
+      ],
+      channels: user.channels.some((c) => c.id === channel.id)
+        ? user.channels
+        : [...user.channels, channel],
+      updatedAt: new Date().toISOString(),
+    };
+    persistUser(nextUser);
+  };
+
+  const handleBankGameReward = (coinsEarned: number, score: number) => {
+    if (!isGuest && user.id !== 'guest-local') {
+      void apiRewardGame({ coinsEarned, score })
+        .then((res) => {
+          const normalized = normalizeUser(res.user);
+          setUser(normalized);
+          void saveUserToIndexedDb(normalized);
+        })
+        .catch(() => {});
+    } else {
+      persistUser({
+        ...user,
+        coins: user.coins + coinsEarned,
+        highScore: Math.max(user.highScore, score),
+      });
+    }
+  };
+
+  const moveChannelOrder = (channelId: string, delta: -1 | 1) => {
+    soundEngine.playPop();
+    const list = [...user.channels]
+      .filter((c) => c.page === page)
+      .sort((a, b) => a.order - b.order);
+    const idx = list.findIndex((c) => c.id === channelId);
+    const targetIdx = idx + delta;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= list.length) return;
+    [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+    const updatedMap = new Map(list.map((c, i) => [c.id, i]));
+    const nextChannels = user.channels.map((c) =>
+      updatedMap.has(c.id) ? { ...c, order: updatedMap.get(c.id)! } : c,
+    );
+    persistUser({ ...user, channels: nextChannels });
+  };
+
+  const moveChannelToPage = (channelId: string, targetPage: number) => {
+    const targetOrder = user.channels.filter((c) => c.page === targetPage).length;
+    const nextChannels = user.channels.map((c) =>
+      c.id === channelId ? { ...c, page: targetPage, order: targetOrder } : c,
+    );
+    persistUser({ ...user, channels: nextChannels });
+    showToast(`Moved channel to Page ${targetPage + 1}.`);
+  };
+
+  const updatePreferences = (patch: Partial<OsPreferences>) => {
+    persistUser({
+      ...user,
+      preferences: { ...user.preferences, ...patch },
+    });
+  };
+
+  const handleSaveAstyAndBrand = (data: {
+    asty: AstyAvatar;
+    displayName: string;
+    branding: BrandingProfile;
+    completeSetup?: boolean;
+  }) => {
+    const next: UserRecord = {
+      ...user,
+      asty: data.asty,
+      displayName: data.displayName || user.displayName,
+      branding: data.branding,
+      setupCompleted: data.completeSetup ? true : user.setupCompleted,
+      updatedAt: new Date().toISOString(),
+    };
+    persistUser(next, true);
+    showToast('Saved your Asty & branding profile!');
+    setScreen({ type: 'home' });
+  };
+
+  const handleExportWorkspace = () => {
+    soundEngine.playSelect();
+    const blob = new Blob([JSON.stringify(user, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `asterisk2-${user.username}-backup.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported workspace backup JSON.');
+  };
+
+  const handleDownloadAster = (archive: AsterArchive) => {
+    soundEngine.playSelect();
+    const blob = new Blob([serializeAsterArchive(archive)], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${archive.metadata.id}.ast`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <>
+      <CustomCursor
+        enabled={user.preferences.customCursor}
+        style={user.preferences.cursorStyle}
+        scale={user.preferences.cursorScale}
+        accent={theme.accent}
+        secondary={theme.secondary}
+      />
+
+      {screen.type === 'loading' && (
+        <div
+          className="flex min-h-screen w-full flex-col items-center justify-center gap-4"
+          style={{ backgroundColor: theme.bg, color: theme.ink }}
+        >
+          <AstyAvatarSvg asty={DEFAULT_ASTY} size={96} animated />
+          <div className="font-display text-2xl font-extrabold tracking-tight">Asterisk 2: Citrus</div>
+        </div>
+      )}
+
+      {screen.type === 'auth' && (
+        <AuthScreen
+          theme={theme}
+          savedAccounts={savedServerAccounts}
+          indexedAccounts={indexedAccounts}
+          onRegister={handleRegister}
+          onLogin={handleLogin}
+          onResumeOffline={handleResumeOffline}
+          onEnterGuest={handleEnterGuest}
+        />
+      )}
+
+      {screen.type === 'onboarding' && (
+        <AstyStudio
+          theme={theme}
+          initialAsty={user.asty}
+          initialDisplayName={user.displayName}
+          initialBranding={user.branding}
+          isOnboarding
+          onSave={handleSaveAstyAndBrand}
+        />
+      )}
+
+      {screen.type === 'aster' && (
+        <SandboxedAsterApp
+          archive={screen.archive}
+          theme={theme}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'esty-studio' && (
+        <AstyStudio
+          theme={theme}
+          initialAsty={user.asty}
+          initialDisplayName={user.displayName}
+          initialBranding={user.branding}
+          onSave={handleSaveAstyAndBrand}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'eshop' && (
+        <EshopView
+          theme={theme}
+          coins={user.coins}
+          ownedIds={user.ownedEshopIds}
+          onPurchase={handlePurchaseEshop}
+          onLaunchArchive={(archive) => setScreen({ type: 'aster', archive })}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'citrus-run' && (
+        <CitrusRunGame
+          theme={theme}
+          profileAsty={user.asty}
+          bestScore={user.highScore}
+          sfxEnabled={user.preferences.sfxEnabled}
+          onToggleSfx={() => updatePreferences({ sfxEnabled: !user.preferences.sfxEnabled })}
+          onBankReward={handleBankGameReward}
+          onExit={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'aster-importer' && (
+        <AsterStudio
+          theme={theme}
+          installedAsters={user.installedAsters}
+          onInstallAster={installAsterArchive}
+          onUninstallAster={uninstallAster}
+          onLaunchAster={(archive) => setScreen({ type: 'aster', archive })}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'themes-sound' && (
+        <ThemesSoundView
+          theme={theme}
+          preferences={user.preferences}
+          onChange={updatePreferences}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'profile' && (
+        <ProfileBrandingView
+          theme={theme}
+          user={user}
+          isGuest={isGuest}
+          onOpenStudio={() => setScreen({ type: 'app', appId: 'esty-studio' })}
+          onSignOut={handleSignOut}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'music-lounge' && (
+        <MusicLoungeView
+          theme={theme}
+          preferences={user.preferences}
+          onChange={updatePreferences}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'sketch' && (
+        <CitrusSketchView
+          theme={theme}
+          asty={user.asty}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'notes' && (
+        <CitrusNotesView
+          theme={theme}
+          notes={user.notes}
+          onSaveNotes={(notes: CitrusNote[]) => persistUser({ ...user, notes })}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'calculator' && (
+        <CitrusCalcView theme={theme} onClose={() => setScreen({ type: 'home' })} />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'clock-timer' && (
+        <ClockTimerView theme={theme} onClose={() => setScreen({ type: 'home' })} />
+      )}
+
+      {screen.type === 'app' && screen.appId === 'settings' && (
+        <ChannelManagerView
+          theme={theme}
+          channels={user.channels}
+          onMovePage={moveChannelToPage}
+          onResetChannels={() => {
+            soundEngine.playSelect();
+            persistUser({ ...user, channels: DEFAULT_CHANNELS });
+            showToast('Restored default channels.');
+          }}
+          onExportWorkspace={handleExportWorkspace}
+          onClose={() => setScreen({ type: 'home' })}
+        />
+      )}
+
+      {/* Main Wii + Switch Home Menu */}
+      {screen.type === 'home' && (
+        <div
+          className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden"
+          style={{ backgroundColor: theme.bg, color: theme.ink }}
+        >
+          <img
+            src={IMAGE_ASSETS.wallpaper}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ background: theme.wallpaperOverlay }}
+          />
+
+          {/* Clean 3-zone Top Bar */}
+          <header className="relative z-10 flex items-center justify-between gap-8 px-6 pt-5 pb-3 md:px-10">
+            <button
+              type="button"
+              onClick={() => setPage(0)}
+              className="font-display text-xl font-extrabold tracking-tight whitespace-nowrap shrink-0"
+            >
+              Asterisk 2
+            </button>
+
+            <nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Primary OS navigation">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPop();
+                  setPage(0);
+                }}
+                className="whitespace-nowrap shrink-0 hover:underline"
+                style={{ color: theme.ink }}
+              >
+                Channels
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playSelect();
+                  setScreen({ type: 'app', appId: 'eshop' });
+                }}
+                className="whitespace-nowrap shrink-0 hover:underline"
+                style={{ color: theme.inkMuted }}
+              >
+                eShop
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playSelect();
+                  setScreen({ type: 'app', appId: 'esty-studio' });
+                }}
+                className="whitespace-nowrap shrink-0 hover:underline"
+                style={{ color: theme.inkMuted }}
+              >
+                Asty Studio
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playSelect();
+                  setScreen({ type: 'app', appId: 'aster-importer' });
+                }}
+                className="whitespace-nowrap shrink-0 hover:underline"
+                style={{ color: theme.inkMuted }}
+              >
+                Aster Studio
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playSelect();
+                  setScreen({ type: 'app', appId: 'themes-sound' });
+                }}
+                className="whitespace-nowrap shrink-0 hover:underline"
+                style={{ color: theme.inkMuted }}
+              >
+                Themes
+              </button>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playSelect();
+                setScreen({ type: 'app', appId: 'eshop' });
+              }}
+              aria-label={`Open Asterisk-eShop, ${user.coins} Citrus Coins`}
+              className="flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold tabular-nums whitespace-nowrap shrink-0"
+              style={{
+                backgroundColor: theme.ink,
+                color: theme.secondary,
+              }}
+            >
+              <Coins className="h-4 w-4" />
+              {user.coins.toLocaleString()}
+            </button>
+          </header>
+
+          {/* Main Wii-Style Paginated Channel Grid */}
+          <main className="relative z-10 mx-auto flex w-full max-w-[1220px] flex-1 items-center gap-3 px-4 py-4 md:gap-5 md:px-8">
+            <button
+              type="button"
+              aria-label="Previous channel page"
+              disabled={page === 0}
+              onClick={() => {
+                soundEngine.playPop();
+                setPage((p) => Math.max(0, p - 1));
+              }}
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110 disabled:opacity-30 sm:flex"
+              style={{
+                backgroundColor: theme.surfaceElevated,
+                border: `1px solid ${theme.surfaceBorder}`,
+                boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+              }}
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+
+            <div className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-4 md:gap-5 animate-os-enter" key={`page-${page}`}>
+              {sortedPageChannels.map((ch) => {
+                const isAstyCard = ch.id === 'esty-studio' || ch.id === 'profile';
+                return (
+                  <div
+                    key={ch.id}
+                    className={`relative ${arrangeMode ? 'animate-channel-edit' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      onMouseEnter={() => soundEngine.playHover()}
+                      onClick={() => {
+                        if (arrangeMode) return;
+                        soundEngine.playSelect();
+                        setPreviewChannel(ch);
+                      }}
+                      onDoubleClick={() => {
+                        if (arrangeMode) return;
+                        launchChannel(ch);
+                      }}
+                      className="channel-tile flex h-44 w-full flex-col justify-between rounded-[28px] p-5 text-left md:h-52"
+                      style={{
+                        backgroundColor: ch.artworkUrl ? ch.accent : theme.surfaceElevated,
+                        color: ch.artworkUrl ? '#FFFFFF' : theme.ink,
+                        border: `1.5px solid ${theme.surfaceBorder}`,
+                        boxShadow: '0 14px 36px rgba(17, 19, 21, 0.08)',
+                      }}
+                    >
+                      {ch.artworkUrl && (
+                        <>
+                          <img
+                            src={ch.artworkUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                        </>
+                      )}
+
+                      <div className="relative z-10 flex w-full items-start justify-between">
+                        {isAstyCard ? (
+                          <AstyAvatarSvg asty={user.asty} size={58} showBackground={false} />
+                        ) : (
+                          <div
+                            className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                            style={{
+                              backgroundColor: ch.artworkUrl ? 'rgba(20,22,25,0.52)' : ch.accent,
+                              color: '#FFFFFF',
+                            }}
+                          >
+                            <ChannelIcon name={ch.iconName} className="h-6 w-6" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="relative z-10">
+                        <div className="font-display text-lg font-extrabold leading-tight tracking-tight truncate">
+                          {ch.title}
+                        </div>
+                        <div
+                          className="mt-0.5 text-xs font-medium truncate"
+                          style={{ color: ch.artworkUrl ? 'rgba(255,255,255,0.82)' : theme.inkMuted }}
+                        >
+                          {ch.subtitle}
+                        </div>
+                      </div>
+                    </button>
+
+                    {/* Arrange Mode Controls */}
+                    {arrangeMode && (
+                      <div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between gap-1 rounded-2xl bg-[#141619]/92 p-1.5 text-white">
+                        <button
+                          type="button"
+                          aria-label={`Move ${ch.title} left`}
+                          onClick={() => moveChannelOrder(ch.id, -1)}
+                          className="rounded-lg p-1.5 hover:bg-white/15"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveChannelToPage(ch.id, ch.page === 0 ? 1 : 0)}
+                          className="rounded-lg px-2 py-1 text-[10px] font-bold hover:bg-white/15 whitespace-nowrap"
+                        >
+                          P{ch.page === 0 ? '2' : '1'}
+                        </button>
+                        {ch.kind === 'aster' && ch.asterId && (
+                          <button
+                            type="button"
+                            aria-label={`Uninstall ${ch.title}`}
+                            onClick={() => uninstallAster(ch.asterId!)}
+                            className="rounded-lg p-1.5 text-[#FF6B1A] hover:bg-white/15"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Move ${ch.title} right`}
+                          onClick={() => moveChannelOrder(ch.id, 1)}
+                          className="rounded-lg p-1.5 hover:bg-white/15"
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Open empty Wii-style slots to fill the 4×2 grid cleanly */}
+              {Array.from({ length: Math.max(0, 8 - sortedPageChannels.length) }).map((_, i) => (
+                <button
+                  key={`empty-${i}`}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playSelect();
+                    setScreen({ type: 'app', appId: 'eshop' });
+                  }}
+                  aria-label="Open Asterisk-eShop to add channel"
+                  className="flex h-44 w-full flex-col items-center justify-center rounded-[28px] border border-dashed text-xs font-semibold transition-colors hover:border-[#FF6B1A] md:h-52"
+                  style={{
+                    borderColor: theme.surfaceBorder,
+                    backgroundColor: 'rgba(255,255,255,0.22)',
+                    color: theme.inkMuted,
+                  }}
+                >
+                  + Add from eShop
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next channel page"
+              disabled={page >= totalPages - 1}
+              onClick={() => {
+                soundEngine.playPop();
+                setPage((p) => Math.min(totalPages - 1, p + 1));
+              }}
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110 disabled:opacity-30 sm:flex"
+              style={{
+                backgroundColor: theme.surfaceElevated,
+                border: `1px solid ${theme.surfaceBorder}`,
+                boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+              }}
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </main>
+
+          {/* Wii + Switch Bottom Dock */}
+          <footer className="relative z-10 px-4 pb-5 pt-2 md:px-8">
+            <div
+              className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-4 rounded-[30px] px-4 py-3 shadow-lg md:px-6"
+              style={{
+                backgroundColor: theme.dockBg,
+                border: `1px solid ${theme.surfaceBorder}`,
+              }}
+            >
+              {/* Left: Active Asty Profile Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playSelect();
+                  setScreen({ type: 'app', appId: 'profile' });
+                }}
+                className="flex items-center gap-3 rounded-2xl pr-3 transition-transform hover:scale-[1.02] whitespace-nowrap shrink-0"
+              >
+                <AstyAvatarSvg asty={user.asty} size={46} />
+                <div className="hidden text-left sm:block">
+                  <div className="font-display text-sm font-extrabold leading-tight">{user.displayName}</div>
+                  <div className="text-[11px]" style={{ color: theme.inkMuted }}>
+                    {user.branding.handle}
+                  </div>
+                </div>
+              </button>
+
+              {/* Center: Quick Dock Actions */}
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {(
+                  [
+                    { id: 'eshop', icon: 'bag', label: 'eShop' },
+                    { id: 'citrus-run', icon: 'gamepad', label: 'Citrus Run' },
+                    { id: 'esty-studio', icon: 'smile', label: 'Asty Studio' },
+                    { id: 'aster-importer', icon: 'package', label: 'Aster Studio' },
+                    { id: 'music-lounge', icon: 'music', label: 'Music Lounge' },
+                    { id: 'themes-sound', icon: 'sliders', label: 'Themes & Sound' },
+                  ] as const
+                ).map((dock) => (
+                  <button
+                    key={dock.id}
+                    type="button"
+                    aria-label={dock.label}
+                    onMouseEnter={() => soundEngine.playHover()}
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      setScreen({ type: 'app', appId: dock.id });
+                    }}
+                    className="flex h-11 w-11 items-center justify-center rounded-2xl transition-transform hover:-translate-y-1 active:scale-95"
+                    style={{
+                      backgroundColor: theme.surfaceElevated,
+                      border: `1px solid ${theme.surfaceBorder}`,
+                      color: theme.ink,
+                    }}
+                  >
+                    <ChannelIcon name={dock.icon} className="h-5 w-5" />
+                  </button>
+                ))}
+              </div>
+
+              {/* Right: Pages, Arrange, Music Toggle, Clock */}
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex gap-1 rounded-xl p-1" style={{ backgroundColor: theme.bg }}>
+                  {Array.from({ length: totalPages }).map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-label={`Channel Page ${i + 1}`}
+                      onClick={() => {
+                        soundEngine.playPop();
+                        setPage(i);
+                      }}
+                      className="rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums"
+                      style={{
+                        backgroundColor: page === i ? theme.ink : 'transparent',
+                        color: page === i ? theme.secondary : theme.inkMuted,
+                      }}
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  aria-label={arrangeMode ? 'Done arranging channels' : 'Arrange channels'}
+                  onClick={() => {
+                    soundEngine.playPop();
+                    setArrangeMode((m) => !m);
+                  }}
+                  className="flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap"
+                  style={{
+                    backgroundColor: arrangeMode ? theme.accent : theme.bg,
+                    color: arrangeMode ? theme.accentContrast : theme.ink,
+                  }}
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                  <span className="hidden lg:inline">{arrangeMode ? 'Done' : 'Arrange'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-label={user.preferences.musicEnabled ? 'Mute background music' : 'Play background music'}
+                  onClick={() => {
+                    soundEngine.unlock();
+                    const next = !user.preferences.musicEnabled;
+                    updatePreferences({ musicEnabled: next });
+                    if (next) soundEngine.startBgm();
+                    else soundEngine.stopBgm();
+                  }}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: theme.bg }}
+                >
+                  {user.preferences.musicEnabled ? (
+                    <Volume2 className="h-4 w-4" />
+                  ) : (
+                    <VolumeX className="h-4 w-4" />
+                  )}
+                </button>
+
+                <div className="hidden pl-1 font-display text-sm font-bold tabular-nums sm:block">
+                  {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </div>
+              </div>
+            </div>
+          </footer>
+
+          {/* Wii-Style Channel Preview Curtain Modal */}
+          {previewChannel && (
+            <div
+              className="fixed inset-0 z-40 flex items-center justify-center bg-black/52 p-4"
+              onClick={() => setPreviewChannel(null)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-lg overflow-hidden rounded-[34px] shadow-2xl animate-os-enter"
+                style={{
+                  backgroundColor: theme.surfaceElevated,
+                  color: theme.ink,
+                  border: `1.5px solid ${theme.surfaceBorder}`,
+                }}
+              >
+                <div
+                  className="relative flex h-44 flex-col justify-end p-6"
+                  style={{ backgroundColor: previewChannel.accent }}
+                >
+                  {previewChannel.artworkUrl && (
+                    <img
+                      src={previewChannel.artworkUrl}
+                      alt={previewChannel.title}
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 h-full w-full object-cover opacity-75"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                  <button
+                    type="button"
+                    aria-label="Close channel preview"
+                    onClick={() => {
+                      soundEngine.playBack();
+                      setPreviewChannel(null);
+                    }}
+                    className="absolute right-4 top-4 rounded-full bg-black/45 p-2 text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                  <div className="relative z-10 flex items-center gap-4 text-white">
+                    {previewChannel.id === 'esty-studio' || previewChannel.id === 'profile' ? (
+                      <AstyAvatarSvg asty={user.asty} size={72} showBackground={false} />
+                    ) : (
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-black/45">
+                        <ChannelIcon name={previewChannel.iconName} className="h-8 w-8" />
+                      </div>
+                    )}
+                    <div>
+                      <h2 className="font-display text-3xl font-extrabold leading-tight">
+                        {previewChannel.title}
+                      </h2>
+                      <div className="text-sm text-white/85">{previewChannel.subtitle}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 p-6">
+                  <div className="flex gap-2">
+                    {previewChannel.kind === 'aster' && previewChannel.asterId && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const ast = user.installedAsters.find(
+                              (a) => a.metadata.id === previewChannel.asterId,
+                            );
+                            if (ast) handleDownloadAster(ast);
+                          }}
+                          className="flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-bold"
+                          style={{ backgroundColor: theme.bg }}
+                        >
+                          <Download className="h-4 w-4" />
+                          Download .ast
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => uninstallAster(previewChannel.asterId!)}
+                          aria-label={`Uninstall ${previewChannel.title}`}
+                          className="rounded-2xl p-3"
+                          style={{ backgroundColor: theme.bg }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playBack();
+                        setPreviewChannel(null);
+                      }}
+                      className="rounded-2xl px-5 py-3 text-sm font-semibold"
+                      style={{ backgroundColor: theme.bg }}
+                    >
+                      Menu
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => launchChannel(previewChannel)}
+                    className="flex items-center gap-2 rounded-2xl px-7 py-3 font-display text-base font-extrabold shadow-lg transition-transform hover:scale-105"
+                    style={{ backgroundColor: theme.accent, color: theme.accentContrast }}
+                  >
+                    <Play className="h-4 w-4" />
+                    Start
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed left-1/2 top-5 z-[100] -translate-x-1/2 rounded-2xl px-5 py-2.5 text-sm font-bold shadow-2xl animate-os-enter"
+          style={{ backgroundColor: theme.ink, color: theme.secondary }}
+        >
+          {toast}
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,262 @@
+{
+  "users": [
+    {
+      "id": "38a90cc0-2299-44b4-a864-ed995803ac7d",
+      "username": "rohan_citrus",
+      "displayName": "Rohan",
+      "passwordSalt": "49ffc6615302d71c95755e3e48d012e0",
+      "passwordHash": "8fd067996c3f8549f9bfcb3eb0731b9feb507867fd7f95d8c29887768cf421b4bd82c289c548acf9a7ebabfb430c4cfff334128c47958cccacfe7a687adcb077",
+      "coins": 1300,
+      "highScore": 0,
+      "setupCompleted": true,
+      "createdAt": "2027-01-01T11:43:46.346Z",
+      "updatedAt": "2027-01-01T11:44:28.377Z",
+      "branding": {
+        "handle": "@rohan_citrus",
+        "bio": "Creator on Asterisk 2: Citrus.",
+        "website": "",
+        "location": "Citrus OS",
+        "role": "Creator",
+        "favoriteCitrus": "Orange"
+      },
+      "asty": {
+        "name": "Mosambi Royal",
+        "bodyColor": "#9FD33C",
+        "faceColor": "#141619",
+        "outlineColor": "#141619",
+        "bgColor": "#F0F9DE",
+        "accessory": "turban",
+        "accessoryColor": "#FF6B1A",
+        "secondaryAccessoryColor": "#F4D03F",
+        "eyeStyle": "playful",
+        "eyeSpacing": 1,
+        "smirkTilt": 0.95,
+        "blush": true,
+        "cornerRadius": 26,
+        "showAsteriskPin": true
+      },
+      "preferences": {
+        "theme": "citrus-daylight",
+        "musicEnabled": true,
+        "musicVolume": 0.35,
+        "sfxEnabled": true,
+        "sfxVolume": 0.55,
+        "musicTrack": "citrus-wii",
+        "customCursor": true,
+        "cursorStyle": "citrus-reticle",
+        "cursorScale": 1,
+        "reduceMotion": false
+      },
+      "channels": [
+        {
+          "id": "esty-studio",
+          "title": "Asty Studio",
+          "subtitle": "Avatar & Branding",
+          "kind": "builtin",
+          "category": "system",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#F4D03F",
+          "page": 0,
+          "order": 0,
+          "iconName": "smile"
+        },
+        {
+          "id": "eshop",
+          "title": "Asterisk-eShop",
+          "subtitle": "Games, Apps & Utils",
+          "kind": "builtin",
+          "category": "app",
+          "accent": "#141619",
+          "accentSecondary": "#FF6B1A",
+          "page": 0,
+          "order": 1,
+          "artworkUrl": "/src/assets/images/eshop_banner_citrus_1798803482875.jpg",
+          "iconName": "bag"
+        },
+        {
+          "id": "citrus-run",
+          "title": "Citrus Run",
+          "subtitle": "Play as your Asty",
+          "kind": "builtin",
+          "category": "game",
+          "accent": "#9FD33C",
+          "accentSecondary": "#F4D03F",
+          "page": 0,
+          "order": 2,
+          "artworkUrl": "/src/assets/images/game_backdrop_meadow_1798803482629.jpg",
+          "iconName": "gamepad"
+        },
+        {
+          "id": "aster-importer",
+          "title": "Aster Studio",
+          "subtitle": ".ast / .amd Sandbox",
+          "kind": "builtin",
+          "category": "utility",
+          "accent": "#1A1C20",
+          "accentSecondary": "#9FD33C",
+          "page": 0,
+          "order": 3,
+          "artworkUrl": "/src/assets/images/channel_art_aster_1798803485383.jpg",
+          "iconName": "package"
+        },
+        {
+          "id": "music-lounge",
+          "title": "Music Lounge",
+          "subtitle": "Citrus BGM Player",
+          "kind": "builtin",
+          "category": "app",
+          "accent": "#F4D03F",
+          "accentSecondary": "#FF6B1A",
+          "page": 0,
+          "order": 4,
+          "artworkUrl": "/src/assets/images/channel_art_music_1798803483441.jpg",
+          "iconName": "music"
+        },
+        {
+          "id": "sketch",
+          "title": "Citrus Sketch",
+          "subtitle": "Paint & Asty Stamp",
+          "kind": "builtin",
+          "category": "app",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#9FD33C",
+          "page": 0,
+          "order": 5,
+          "artworkUrl": "/src/assets/images/channel_art_sketch_1798803484767.jpg",
+          "iconName": "palette"
+        },
+        {
+          "id": "themes-sound",
+          "title": "Themes & Sound",
+          "subtitle": "Style, Audio, Cursor",
+          "kind": "builtin",
+          "category": "system",
+          "accent": "#9FD33C",
+          "accentSecondary": "#141619",
+          "page": 0,
+          "order": 6,
+          "iconName": "sliders"
+        },
+        {
+          "id": "profile",
+          "title": "Branding Card",
+          "subtitle": "Profile & Sync",
+          "kind": "builtin",
+          "category": "system",
+          "accent": "#141619",
+          "accentSecondary": "#F4D03F",
+          "page": 0,
+          "order": 7,
+          "iconName": "user"
+        },
+        {
+          "id": "notes",
+          "title": "Citrus Notes",
+          "subtitle": "Synced Scratchpad",
+          "kind": "builtin",
+          "category": "utility",
+          "accent": "#F4D03F",
+          "accentSecondary": "#141619",
+          "page": 1,
+          "order": 0,
+          "iconName": "notebook"
+        },
+        {
+          "id": "calculator",
+          "title": "Citrus Calc",
+          "subtitle": "Quick Math Utility",
+          "kind": "builtin",
+          "category": "utility",
+          "accent": "#141619",
+          "accentSecondary": "#9FD33C",
+          "page": 1,
+          "order": 1,
+          "iconName": "calculator"
+        },
+        {
+          "id": "clock-timer",
+          "title": "Clock & Timer",
+          "subtitle": "Desk Clock & Focus",
+          "kind": "builtin",
+          "category": "utility",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#141619",
+          "page": 1,
+          "order": 2,
+          "iconName": "clock"
+        },
+        {
+          "id": "settings",
+          "title": "Channel Manager",
+          "subtitle": "System & Backup",
+          "kind": "builtin",
+          "category": "system",
+          "accent": "#58606A",
+          "accentSecondary": "#FF6B1A",
+          "page": 1,
+          "order": 3,
+          "iconName": "settings"
+        },
+        {
+          "id": "aster-tangy-snake",
+          "title": "Tangy Snake",
+          "subtitle": "game · .ast",
+          "kind": "aster",
+          "category": "game",
+          "accent": "#FF6B1A",
+          "accentSecondary": "#9FD33C",
+          "page": 1,
+          "order": 4,
+          "asterId": "tangy-snake",
+          "artworkUrl": "/src/assets/images/game_backdrop_meadow_1798803482629.jpg",
+          "iconName": "gamepad"
+        }
+      ],
+      "ownedEshopIds": [
+        "tangy-snake"
+      ],
+      "installedAsters": [
+        {
+          "format": "ASTER-AST/1.0",
+          "metadata": {
+            "id": "tangy-snake",
+            "title": "Tangy Snake",
+            "version": "1.4.0",
+            "author": "Citrus Play Lab",
+            "category": "game",
+            "accent": "#FF6B1A",
+            "icon": "gamepad",
+            "permissions": [
+              "sandbox-scripts"
+            ],
+            "description": "Glide smoothly through a matte-carbon arena harvesting bright mosambi slices.",
+            "price": 200,
+            "createdAt": "2027-01-01T11:44:28.372Z"
+          },
+          "amdRaw": "# AsterMetadata (.amd) v1\n@id: tangy-snake\n@title: Tangy Snake\n@version: 1.4.0\n@author: Citrus Play Lab\n@category: game\n@accent: #FF6B1A\n@icon: gamepad\n@permissions: sandbox-scripts\n@description: Glide smoothly through a matte-carbon arena harvesting bright mosambi slices.\n@price: 200\n@createdAt: 2027-01-01T11:44:28.372Z",
+          "entry": "index.html",
+          "data": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\" />\n<title>Tangy Snake</title>\n<style>\n  * { box-sizing: border-box; }\n  html, body { margin: 0; height: 100%; background: #121417; color: #f6f7f2; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: hidden; }\n  .bar { display: flex; gap: 18px; align-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }\n  .score { color: #f4d03f; font-size: 20px; }\n  canvas { border-radius: 18px; background: #1b1f25; border: 2px solid #ff6b1a; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }\n  button { background: #ff6b1a; color: #111315; border: 0; border-radius: 12px; padding: 8px 18px; font-weight: 800; cursor: pointer; }\n  small { color: #9ea6b2; }\n</style>\n</head>\n<body>\n  <div class=\"bar\">\n    <span>Tangy Snake</span>\n    <span class=\"score\" id=\"score\">Score: 0</span>\n    <button id=\"restart\">Restart</button>\n  </div>\n  <canvas id=\"c\" width=\"380\" height=\"380\"></canvas>\n  <small>Use Arrow keys or WASD to glide and collect mosambi slices.</small>\n<script>\nconst c = document.getElementById('c');\nconst ctx = c.getContext('2d');\nconst scoreEl = document.getElementById('score');\nconst size = 20, cells = 19;\nlet snake, dir, nextDir, food, score, alive, timer;\nfunction reset() {\n  snake = [{x: 9, y: 9}, {x: 8, y: 9}, {x: 7, y: 9}];\n  dir = {x: 1, y: 0}; nextDir = {x: 1, y: 0};\n  score = 0; alive = true;\n  placeFood();\n  scoreEl.textContent = 'Score: 0';\n  clearInterval(timer);\n  timer = setInterval(tick, 115);\n  draw();\n}\nfunction placeFood() {\n  food = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };\n  if (snake.some(s => s.x === food.x && s.y === food.y)) placeFood();\n}\nfunction tick() {\n  if (!alive) return;\n  dir = nextDir;\n  const head = { x: (snake[0].x + dir.x + cells) % cells, y: (snake[0].y + dir.y + cells) % cells };\n  if (snake.some(s => s.x === head.x && s.y === head.y)) { alive = false; draw(); return; }\n  snake.unshift(head);\n  if (head.x === food.x && head.y === food.y) {\n    score += 10;\n    scoreEl.textContent = 'Score: ' + score;\n    placeFood();\n  } else snake.pop();\n  draw();\n}\nfunction draw() {\n  ctx.fillStyle = '#1b1f25'; ctx.fillRect(0, 0, c.width, c.height);\n  ctx.fillStyle = '#232830';\n  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) if ((x + y) % 2 === 0) ctx.fillRect(x * size, y * size, size, size);\n  ctx.fillStyle = '#9fd33c';\n  ctx.beginPath(); ctx.arc(food.x * size + 10, food.y * size + 10, 7.5, 0, Math.PI * 2); ctx.fill();\n  ctx.fillStyle = '#f4d03f';\n  ctx.beginPath(); ctx.arc(food.x * size + 10, food.y * size + 10, 4, 0, Math.PI * 2); ctx.fill();\n  snake.forEach((seg, i) => {\n    ctx.fillStyle = i === 0 ? '#ff6b1a' : (i % 2 === 0 ? '#f4d03f' : '#ff944d');\n    ctx.beginPath(); ctx.roundRect(seg.x * size + 1.5, seg.y * size + 1.5, size - 3, size - 3, 6); ctx.fill();\n  });\n  if (!alive) {\n    ctx.fillStyle = 'rgba(18,20,23,0.78)'; ctx.fillRect(0, 0, c.width, c.height);\n    ctx.fillStyle = '#f6f7f2'; ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';\n    ctx.fillText('Run Complete!', 190, 180);\n    ctx.fillStyle = '#f4d03f'; ctx.font = 'bold 18px system-ui';\n    ctx.fillText('Final Score: ' + score, 190, 212);\n  }\n}\nwindow.addEventListener('keydown', e => {\n  const k = e.key.toLowerCase();\n  if ((k === 'arrowup' || k === 'w') && dir.y === 0) nextDir = {x: 0, y: -1};\n  if ((k === 'arrowdown' || k === 's') && dir.y === 0) nextDir = {x: 0, y: 1};\n  if ((k === 'arrowleft' || k === 'a') && dir.x === 0) nextDir = {x: -1, y: 0};\n  if ((k === 'arrowright' || k === 'd') && dir.x === 0) nextDir = {x: 1, y: 0};\n});\ndocument.getElementById('restart').onclick = reset;\nreset();\n</script>\n</body>\n</html>",
+          "checksum": "ast-8b062b56276bb595",
+          "installedAt": "2027-01-01T11:44:28.373Z",
+          "source": "eshop"
+        }
+      ],
+      "notes": [
+        {
+          "id": "welcome-note",
+          "title": "Welcome to Asterisk 2: Citrus",
+          "body": "Customize your Asty avatar in Asty Studio, pick up new .ast apps in Asterisk-eShop, or jump into Citrus Run to earn extra Citrus Coins.",
+          "color": "#FFF4D8",
+          "updatedAt": "2027-01-01T11:43:32.019Z"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "tokenHash": "c4d178900dfafb2855c1a660a65c87a45bcf1f2742eb673f2cd2495a26fed70c",
+      "userId": "38a90cc0-2299-44b4-a864-ed995803ac7d",
+      "expiresAt": 1801395826430
+    }
+  ]
+}

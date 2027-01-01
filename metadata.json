@@ -1,0 +1,6 @@
+{
+  "name": "Asterisk 2: Citrus",
+  "description": "A Wii and Switch inspired operating system featuring Asty avatar customization, channel management, Asterisk-eShop, custom .ast/.amd sandboxed apps, ambient music, themes, and Citrus Run.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
