@@ -61,6 +61,9 @@ export interface OsPreferences {
   cursorStyle: CursorStyleId;
   cursorScale: number; // 0.8..1.4
   reduceMotion: boolean;
+  osBaseVersion?: string;
+  osVersion?: string;
+  osCodename?: string;
 }
 
 export type AsterCategory = 'game' | 'app' | 'utility';

@@ -32,6 +32,7 @@ import {
   IMAGE_ASSETS,
   THEME_PALETTES,
 } from './data/defaults';
+import { OS_RELEASE, formatOsVersionLabel, resolveActiveOsRelease } from './data/osRelease';
 import {
   apiListAccounts,
   apiLogin,
@@ -146,6 +147,7 @@ export default function App() {
   const suppressClickRef = useRef(false);
 
   const theme = THEME_PALETTES[user.preferences.theme] ?? THEME_PALETTES['citrus-daylight'];
+  const activeRelease = useMemo(() => resolveActiveOsRelease(user.preferences), [user.preferences]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -736,7 +738,7 @@ export default function App() {
           <div className="flex flex-col items-center gap-1">
             <AsteriskLogo size="lg" badgeColor={theme.accent} textColor={theme.ink} />
             <div className="text-xs font-semibold tracking-wider uppercase" style={{ color: theme.inkMuted }}>
-              Star
+              {activeRelease.codename} · <span className="normal-case">{formatOsVersionLabel(activeRelease.version)}</span>
             </div>
           </div>
         </div>
@@ -881,8 +883,25 @@ export default function App() {
         <ChannelManagerView
           theme={theme}
           channels={user.channels}
+          preferences={user.preferences}
           onMovePage={moveChannelToPage}
           onDeleteChannel={deleteChannel}
+          onUpdateOsRelease={(version, codename) => {
+            updatePreferences({
+              osBaseVersion: OS_RELEASE.version,
+              osVersion: version,
+              osCodename: codename,
+            });
+            showToast(`Updated OS to ${formatOsVersionLabel(version)} (${codename}).`);
+          }}
+          onResetOsRelease={() => {
+            updatePreferences({
+              osBaseVersion: undefined,
+              osVersion: undefined,
+              osCodename: undefined,
+            });
+            showToast(`Restored build release ${formatOsVersionLabel(OS_RELEASE.version)} (${OS_RELEASE.codename}).`);
+          }}
           onResetChannels={() => {
             soundEngine.playSelect();
             persistUser({ ...user, channels: DEFAULT_CHANNELS });
@@ -916,7 +935,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPage(0)}
-              aria-label="Asterisk 2: Star Home"
+              aria-label={`Asterisk 2: ${activeRelease.codename} ${formatOsVersionLabel(activeRelease.version)} Home`}
               className="flex items-center gap-2 whitespace-nowrap shrink-0 transition-transform hover:scale-[1.02] sm:gap-3"
             >
               <AsteriskLogo size="md" badgeColor={theme.accent} textColor={theme.ink} />
@@ -926,10 +945,13 @@ export default function App() {
                 aria-hidden="true"
               />
               <span
-                className="text-[10px] font-extrabold uppercase tracking-[0.12em] sm:text-[11px] sm:tracking-[0.14em]"
+                className="text-[10px] font-extrabold uppercase tracking-[0.08em] sm:text-[11px] sm:tracking-[0.14em]"
                 style={{ color: theme.inkMuted }}
               >
-                <span className="hidden sm:inline">Codename: </span>Star
+                <span className="hidden sm:inline">Codename: </span>
+                {activeRelease.codename}
+                <span className="mx-1 opacity-55 sm:mx-1.5">·</span>
+                <span className="tabular-nums normal-case">{formatOsVersionLabel(activeRelease.version)}</span>
               </span>
             </button>
 

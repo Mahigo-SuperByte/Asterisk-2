@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, LogIn, Sparkles, UserPlus } from 'lucide-react';
 import type { UserRecord } from '../types/os';
 import { DEFAULT_ASTY, IMAGE_ASSETS, type ThemePalette } from '../data/defaults';
+import { OS_RELEASE, formatOsVersionLabel } from '../data/osRelease';
 import { AstyAvatarSvg } from './AstyAvatar';
 import { AsteriskLogo } from './AsteriskLogo';
 import { soundEngine } from '../audio/soundEngine';
@@ -84,7 +85,7 @@ export function AuthScreen({
             <div className="flex items-center gap-2.5">
               <AsteriskLogo size="sm" badgeColor={theme.accent} textColor={theme.ink} />
               <span className="font-display text-sm font-semibold tracking-wide" style={{ color: theme.accent }}>
-                · Star
+                · {OS_RELEASE.codename} · {formatOsVersionLabel(OS_RELEASE.version)}
               </span>
             </div>
             <h1 className="font-display mt-3 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">

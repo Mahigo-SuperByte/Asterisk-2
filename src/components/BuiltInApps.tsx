@@ -5,6 +5,7 @@ import {
   Pause,
   Play,
   Plus,
+  RefreshCw,
   RotateCcw,
   Smile,
   Trash2,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { ChannelItem, CitrusNote, OsPreferences, UserRecord } from '../types/os';
 import { CITRUS_SWATCHES, type ThemePalette } from '../data/defaults';
+import { OS_RELEASE, formatOsVersionLabel, normalizeOsVersion, resolveActiveOsRelease } from '../data/osRelease';
 import { AstyAvatarSvg, drawAstyOnCanvas } from './AstyAvatar';
 import { MUSIC_TRACKS, soundEngine } from '../audio/soundEngine';
 
@@ -642,22 +644,111 @@ export function ClockTimerView({ theme, onClose }: { theme: ThemePalette; onClos
 export function ChannelManagerView({
   theme,
   channels,
+  preferences,
   onMovePage,
   onDeleteChannel,
+  onUpdateOsRelease,
+  onResetOsRelease,
   onResetChannels,
   onExportWorkspace,
   onClose,
 }: {
   theme: ThemePalette;
   channels: ChannelItem[];
+  preferences?: OsPreferences;
   onMovePage: (channelId: string, targetPage: number) => void;
   onDeleteChannel?: (channelId: string) => void;
+  onUpdateOsRelease?: (version: string, codename: string) => void;
+  onResetOsRelease?: () => void;
   onResetChannels: () => void;
   onExportWorkspace: () => void;
   onClose: () => void;
 }) {
+  const activeRelease = resolveActiveOsRelease(preferences);
+  const [draftVersion, setDraftVersion] = useState(activeRelease.version);
+  const [draftCodename, setDraftCodename] = useState(activeRelease.codename);
+
+  useEffect(() => {
+    setDraftVersion(activeRelease.version);
+    setDraftCodename(activeRelease.codename);
+  }, [activeRelease.version, activeRelease.codename]);
+
   return (
-    <AppFrame theme={theme} title="Channel Manager" subtitle="Layout & Workspace Backup" onClose={onClose}>
+    <AppFrame theme={theme} title="Channel Manager" subtitle="Layout, OS Version & Workspace Backup" onClose={onClose}>
+      {onUpdateOsRelease && (
+        <section
+          aria-label="System Version & OS Update"
+          className="flex flex-col gap-4 rounded-3xl p-5"
+          style={{ backgroundColor: theme.surfaceElevated, border: `1px solid ${theme.surfaceBorder}` }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.accent }}>
+                System Release · {formatOsVersionLabel(activeRelease.version)} · Codename: {activeRelease.codename}
+              </div>
+              <h2 className="font-display text-lg font-extrabold">OS Version &amp; Update</h2>
+            </div>
+            {onResetOsRelease && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPop();
+                  onResetOsRelease();
+                }}
+                className="rounded-xl px-3 py-1.5 text-xs font-bold"
+                style={{ backgroundColor: theme.bg, color: theme.inkMuted }}
+              >
+                Reset to Build ({formatOsVersionLabel(OS_RELEASE.version)})
+              </button>
+            )}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              soundEngine.playInstall();
+              onUpdateOsRelease(normalizeOsVersion(draftVersion), draftCodename.trim() || OS_RELEASE.codename);
+            }}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end"
+          >
+            <label className="flex flex-col gap-1 text-xs font-bold sm:col-span-4">
+              <span>OS Version</span>
+              <input
+                type="text"
+                aria-label="OS Version"
+                value={draftVersion}
+                onChange={(e) => setDraftVersion(e.target.value)}
+                placeholder="2.6.0"
+                className="font-mono-code rounded-xl px-3.5 py-2 text-sm font-semibold outline-none"
+                style={{ backgroundColor: theme.bg, border: `1px solid ${theme.surfaceBorder}` }}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-bold sm:col-span-4">
+              <span>Codename</span>
+              <input
+                type="text"
+                aria-label="OS Codename"
+                value={draftCodename}
+                onChange={(e) => setDraftCodename(e.target.value)}
+                placeholder="Star"
+                className="rounded-xl px-3.5 py-2 text-sm font-semibold outline-none"
+                style={{ backgroundColor: theme.bg, border: `1px solid ${theme.surfaceBorder}` }}
+              />
+            </label>
+            <div className="sm:col-span-4">
+              <button
+                type="submit"
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold whitespace-nowrap"
+                style={{ backgroundColor: theme.accent, color: theme.accentContrast }}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Apply OS Update
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
