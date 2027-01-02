@@ -1,5 +1,5 @@
 
-<img width="132" height="30" alt="svgviewer-png-output (10)" src="https://github.com/user-attachments/assets/268a2d72-0596-4fde-bbd8-17717ac70a5f" />
+<img width="50" height="50" alt="svgviewer-png-output (10)" src="https://github.com/user-attachments/assets/268a2d72-0596-4fde-bbd8-17717ac70a5f" />
 
 
 # Asterisk 2 — Codename: Kinnow
@@ -134,11 +134,12 @@ npm run build
 # Start production server
 npm start
 ```
-<img width="512" height="512" alt="mahir-512 (1)" src="https://github.com/user-attachments/assets/5c2945c2-e33b-4f83-b240-062a8b585491" />
+<img width="100" height="100" alt="mahir-512 (1)" src="https://github.com/user-attachments/assets/5c2945c2-e33b-4f83-b240-062a8b585491" />
 
-<img width="960" height="480" alt="citrus-sketch (2)" src="https://github.com/user-attachments/assets/b407bd95-3b73-46cd-aad6-6583e4ca1a19" />
+<img width="100" height="100" alt="citrus-sketch (2)" src="https://github.com/user-attachments/assets/b407bd95-3b73-46cd-aad6-6583e4ca1a19" />
 
-<img width="512" height="512" alt="mahir-512 (1)" src="https://github.com/user-attachments/assets/d948fb08-b6f5-43d2-ae05-0b3c62b98af5" />
+<img width="100" height="100" alt="asty-photo-roll (1)" src="https://github.com/user-attachments/assets/13fde496-00c8-457c-ac9e-7883501267f8" />
+
 
 
 
