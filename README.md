@@ -1,4 +1,8 @@
-# Asterisk 2 — Codename: Kinnow (Prototype: Constellations)
+
+<img width="132" height="30" alt="svgviewer-png-output (10)" src="https://github.com/user-attachments/assets/268a2d72-0596-4fde-bbd8-17717ac70a5f" />
+
+
+# Asterisk 2 — Codename: Kinnow
 
 A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liquid Glass** surfaces, tactile **3D buttons**, custom cursor animations, ambient music, account sync (Express server + IndexedDB), the **Asty** avatar creator, the **Asterisk-eShop**, **500 runnable app templates**, and a strictly isolated **`.ast` / `.amd` sandbox runner**.
 
@@ -130,3 +134,11 @@ npm run build
 # Start production server
 npm start
 ```
+<img width="512" height="512" alt="mahir-512 (1)" src="https://github.com/user-attachments/assets/5c2945c2-e33b-4f83-b240-062a8b585491" />
+
+<img width="960" height="480" alt="citrus-sketch (2)" src="https://github.com/user-attachments/assets/b407bd95-3b73-46cd-aad6-6583e4ca1a19" />
+
+<img width="512" height="512" alt="mahir-512 (1)" src="https://github.com/user-attachments/assets/d948fb08-b6f5-43d2-ae05-0b3c62b98af5" />
+
+
+
