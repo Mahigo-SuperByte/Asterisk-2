@@ -136,7 +136,7 @@ npm start
 ```
 <img width="100" height="100" alt="mahir-512 (1)" src="https://github.com/user-attachments/assets/5c2945c2-e33b-4f83-b240-062a8b585491" />
 
-<img width="300" height="100" alt="citrus-sketch (2)" src="https://github.com/user-attachments/assets/b407bd95-3b73-46cd-aad6-6583e4ca1a19" />
+<img width="230" height="100" alt="citrus-sketch (2)" src="https://github.com/user-attachments/assets/b407bd95-3b73-46cd-aad6-6583e4ca1a19" />
 
 <img width="100" height="100" alt="asty-photo-roll (1)" src="https://github.com/user-attachments/assets/13fde496-00c8-457c-ac9e-7883501267f8" />
 
