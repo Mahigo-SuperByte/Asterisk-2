@@ -2031,7 +2031,7 @@ export default function App() {
               {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
             <div className="text-sm font-medium text-white/60">
-              Star OS Sleep Mode — Tap or click anywhere to wake up
+              Asterisk 2 Kinnow Sleep Mode — Tap or click anywhere to wake up
             </div>
           </div>
         </div>
@@ -2048,9 +2048,9 @@ export default function App() {
               <Power className="h-9 w-9" />
             </div>
             <div>
-              <h2 className="font-display text-2xl font-extrabold">Star OS Powered Off</h2>
+              <h2 className="font-display text-2xl font-extrabold">Asterisk 2 Kinnow Powered Off</h2>
               <p className="mt-1 text-xs text-neutral-400">
-                Asterisk 2 session suspended safely. Your channels, saves, and photos remain persisted in IndexedDB.
+                Session suspended safely. Your channels, saves, and photos remain persisted in IndexedDB.
               </p>
             </div>
             <button
@@ -2062,7 +2062,7 @@ export default function App() {
               }}
               className="btn-3d btn-3d-accent rounded-2xl px-7 py-3 text-sm font-bold shadow-xl"
             >
-              Power On Star OS
+              Power On Asterisk 2 Kinnow
             </button>
           </div>
         </div>
