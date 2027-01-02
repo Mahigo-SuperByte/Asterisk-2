@@ -9,6 +9,9 @@ import {
   LayoutGrid,
   Moon,
   Play,
+  Power,
+  PowerOff,
+  RefreshCw,
   Sun,
   Trash2,
   Upload,
@@ -192,6 +195,8 @@ export default function App() {
   } | null>(null);
   const [fileDropActive, setFileDropActive] = useState(false);
   const [osFiles, setOsFiles] = useState<StoredOsFile[]>([]);
+  const [sleepMode, setSleepMode] = useState(false);
+  const [shutdownState, setShutdownState] = useState(false);
 
   const syncTimerRef = useRef<number | null>(null);
   const bgmUnlockedRef = useRef(false);
@@ -1195,6 +1200,7 @@ export default function App() {
         <GamePackagerView
           theme={theme}
           asty={user.asty}
+          customCursor={user.preferences.customCursor}
           onInstallArchive={(archive) => installAsterArchive(archive)}
           onLaunchArchive={(archive) => {
             installAsterArchive(archive);
@@ -1750,6 +1756,50 @@ export default function App() {
                 <div className="hidden pl-1 font-display text-sm font-bold tabular-nums sm:block">
                   {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
+
+                <div className="flex items-center gap-1 border-l pl-2" style={{ borderColor: theme.surfaceBorder }}>
+                  <button
+                    type="button"
+                    aria-label="Sleep Mode"
+                    title="Sleep Mode"
+                    onClick={() => {
+                      soundEngine.playPop();
+                      soundEngine.stopBgm();
+                      setSleepMode(true);
+                    }}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:opacity-85"
+                    style={{ backgroundColor: theme.bg, color: theme.ink }}
+                  >
+                    <Moon className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Restart Star OS"
+                    title="Restart OS"
+                    onClick={() => {
+                      soundEngine.playInstall();
+                      window.location.reload();
+                    }}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:opacity-85"
+                    style={{ backgroundColor: theme.bg, color: theme.ink }}
+                  >
+                    <RefreshCw className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Shutdown Star OS"
+                    title="Shutdown OS"
+                    onClick={() => {
+                      soundEngine.playBack();
+                      soundEngine.stopBgm();
+                      setShutdownState(true);
+                    }}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:opacity-85"
+                    style={{ backgroundColor: theme.bg, color: theme.isDark ? '#FF8A5B' : '#C94312' }}
+                  >
+                    <PowerOff className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </footer>
@@ -1960,6 +2010,61 @@ export default function App() {
           }}
         >
           {toast}
+        </div>
+      )}
+
+      {/* Sleep Mode Overlay */}
+      {sleepMode && (
+        <div
+          onClick={() => {
+            soundEngine.playPop();
+            if (user.preferences.musicEnabled) soundEngine.startBgm();
+            setSleepMode(false);
+          }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/92 p-6 text-white cursor-pointer animate-os-enter select-none"
+        >
+          <div className="flex flex-col items-center gap-5 text-center">
+            <div className="animate-pulse">
+              <AstyAvatarSvg asty={user.asty} size={110} animated />
+            </div>
+            <div className="font-display text-5xl font-extrabold tracking-tight tabular-nums">
+              {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </div>
+            <div className="text-sm font-medium text-white/60">
+              Star OS Sleep Mode — Tap or click anywhere to wake up
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Shutdown Power-Down Overlay */}
+      {shutdownState && (
+        <div className="fixed inset-0 z-[210] flex flex-col items-center justify-center bg-black p-6 text-white select-none animate-os-enter">
+          <div className="flex flex-col items-center gap-6 text-center max-w-md">
+            <div
+              className="flex h-20 w-20 items-center justify-center rounded-3xl bg-neutral-900 shadow-2xl border border-neutral-800"
+              style={{ color: theme.accent }}
+            >
+              <Power className="h-9 w-9" />
+            </div>
+            <div>
+              <h2 className="font-display text-2xl font-extrabold">Star OS Powered Off</h2>
+              <p className="mt-1 text-xs text-neutral-400">
+                Asterisk 2 session suspended safely. Your channels, saves, and photos remain persisted in IndexedDB.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playInstall();
+                setShutdownState(false);
+                if (user.preferences.musicEnabled) soundEngine.startBgm();
+              }}
+              className="btn-3d btn-3d-accent rounded-2xl px-7 py-3 text-sm font-bold shadow-xl"
+            >
+              Power On Star OS
+            </button>
+          </div>
         </div>
       )}
     </div>

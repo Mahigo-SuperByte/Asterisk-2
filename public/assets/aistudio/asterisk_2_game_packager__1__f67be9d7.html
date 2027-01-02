@@ -1166,7 +1166,64 @@ window.addEventListener('message', (ev) => {
       $('atyInfo').textContent = `Active Star OS Asty: ${name} (${asty.accessory || 'classic'})`;
     }
   }
+  if (ev.data.type === 'ASTERISK_CURSOR_CONFIG') {
+    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    let styleEl = document.getElementById('asterisk-cursor-style');
+    if (ev.data.enabled && !isTouch) {
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'asterisk-cursor-style';
+        (document.head || document.documentElement).appendChild(styleEl);
+      }
+      styleEl.textContent = '*, *::before, *::after { cursor: none !important; }';
+    } else if (styleEl) {
+      styleEl.textContent = '';
+    }
+  }
 });
+
+if (window.parent && window.parent !== window) {
+  const hasPointer = typeof window.PointerEvent === 'function';
+  const postCursor = (payload) => {
+    try { window.parent.postMessage(payload, '*'); } catch (e) {}
+  };
+  const isInteractive = (t) => {
+    return Boolean(
+      t &&
+      typeof t.closest === 'function' &&
+      t.closest('button, a, input, select, textarea, [role="button"], [data-hoverable], .chip, .win-tab, .blk-btn, .blk-del, .rete-node, .rete-node-del, .drop, .block-item, .blocklyTreeRow, .blocklyDraggable, .blocklyMenuItem')
+    );
+  };
+  const onMove = (e) => {
+    postCursor({
+      type: 'ASTERISK_CURSOR_MOVE',
+      x: e.clientX,
+      y: e.clientY,
+      interactive: isInteractive(e.target)
+    });
+  };
+  const onDown = (e) => {
+    postCursor({
+      type: 'ASTERISK_CURSOR_DOWN',
+      x: e.clientX,
+      y: e.clientY
+    });
+  };
+  const onUp = () => {
+    postCursor({ type: 'ASTERISK_CURSOR_UP' });
+  };
+  const onLeave = () => {
+    postCursor({ type: 'ASTERISK_CURSOR_LEAVE' });
+  };
+
+  window.addEventListener(hasPointer ? 'pointermove' : 'mousemove', onMove, { passive: true, capture: true });
+  window.addEventListener(hasPointer ? 'pointerdown' : 'mousedown', onDown, { passive: true, capture: true });
+  window.addEventListener(hasPointer ? 'pointerup' : 'mouseup', onUp, { passive: true, capture: true });
+  document.addEventListener(hasPointer ? 'pointerleave' : 'mouseleave', onLeave, { passive: true });
+
+  // Notify parent container that iframe script is ready
+  postCursor({ type: 'ASTERISK_IFRAME_READY' });
+}
 
 $('reset').addEventListener('click', () => loadTemplate('citrus'));
 

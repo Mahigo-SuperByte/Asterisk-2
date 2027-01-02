@@ -1,4 +1,4 @@
-# Asterisk 2 — Codename: Star
+# Asterisk 2 — Codename: Kinnow (Prototype: Constellations)
 
 A Nintendo Wii and Nintendo Switch inspired web operating system featuring **Liquid Glass** surfaces, tactile **3D buttons**, custom cursor animations, ambient music, account sync (Express server + IndexedDB), the **Asty** avatar creator, the **Asterisk-eShop**, **500 runnable app templates**, and a strictly isolated **`.ast` / `.amd` sandbox runner**.
 

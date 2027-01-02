@@ -1,6 +1,25 @@
 ASTERISK 2: STAR — CHANGELOG
 =============================
 
+[2.9.0] - 2027-01-01 (Codename: Kinnow, Prototype: Constellations)
+-------------------------------------------------------------
+Added:
+- Updated OS Codename to Kinnow (with Constellations prototype architecture).
+- Enhanced system stability and session management.
+
+[2.8.0] - 2027-01-01 (Codename: Star)
+-------------------------------------
+Added:
+- System Power & Session Controls (Sleep Mode, Restart, and Shutdown):
+  * Added dedicated bottom dock buttons for "Sleep Mode", "Restart", and "Shutdown".
+  * Sleep Mode screen with dim ambient clock, glowing Asty heartbeat, and tap/click to wake.
+  * Restart action with safe session reload and clean reboot sequence.
+  * Shutdown power-down modal with full-screen dark overlay and "Power On Star OS" boot button.
+- Advanced Interactivity & OS Robustness:
+  * Seamless custom cursor iframe pointer bridge for Game Packager with zero freezing
+    and hidden native system cursor inside embedded app frames.
+  * Enhanced file manager persistence, media roll auto-saving, and robust multi-app error handling.
+
 [2.7.0] - 2027-01-01 (Codename: Star)
 -------------------------------------
 Added:

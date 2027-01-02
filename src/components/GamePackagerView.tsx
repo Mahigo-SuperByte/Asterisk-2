@@ -3,10 +3,12 @@ import { Box, Check, Download, Play, Plus, X } from 'lucide-react';
 import type { AsterArchive, AstyAvatar } from '../types/os';
 import type { ThemePalette } from '../data/defaults';
 import { soundEngine } from '../audio/soundEngine';
+import { translateIframeCursorCoords } from '../utils/gamePackagerBridge';
 
 interface GamePackagerViewProps {
   theme: ThemePalette;
   asty: AstyAvatar;
+  customCursor?: boolean;
   onInstallArchive: (archive: AsterArchive) => void;
   onLaunchArchive: (archive: AsterArchive) => void;
   onNotify: (msg: string) => void;
@@ -16,6 +18,7 @@ interface GamePackagerViewProps {
 export function GamePackagerView({
   theme,
   asty,
+  customCursor = false,
   onInstallArchive,
   onLaunchArchive,
   onNotify,
@@ -34,7 +37,13 @@ export function GamePackagerView({
       const data = event.data as Record<string, unknown> | null;
       if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
 
-      if (data.type === 'ASTERISK_GAME_PACKAGED' && data.archive) {
+      if (data.type === 'ASTERISK_IFRAME_READY') {
+        const win = iframeRef.current?.contentWindow;
+        if (win) {
+          win.postMessage({ type: 'ASTERISK_SET_ACTIVE_ASTY', asty }, '*');
+          win.postMessage({ type: 'ASTERISK_CURSOR_CONFIG', enabled: Boolean(customCursor) }, '*');
+        }
+      } else if (data.type === 'ASTERISK_GAME_PACKAGED' && data.archive) {
         const archive = data.archive as AsterArchive;
         setLastPackaged(archive);
         soundEngine.playInstall();
@@ -56,18 +65,69 @@ export function GamePackagerView({
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onInstallArchive, onLaunchArchive, onNotify]);
+  }, [asty, customCursor, onInstallArchive, onLaunchArchive, onNotify]);
 
-  const sendAstyToPackager = () => {
-    if (!iframeRef.current?.contentWindow) return;
-    iframeRef.current.contentWindow.postMessage(
-      {
-        type: 'ASTERISK_SET_ACTIVE_ASTY',
-        asty,
-      },
+  // Translate iframe pointer coordinates into parent viewport coordinates for CustomCursor
+  useEffect(() => {
+    const handleCursorMessage = (event: MessageEvent) => {
+      const iframe = iframeRef.current;
+      if (!iframe || event.source !== iframe.contentWindow) return;
+      const data = event.data as Record<string, unknown> | null;
+      if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
+
+      if (data.type === 'ASTERISK_CURSOR_MOVE') {
+        if (typeof data.x !== 'number' || typeof data.y !== 'number') return;
+        if (!Number.isFinite(data.x) || !Number.isFinite(data.y)) return;
+        const rect = iframe.getBoundingClientRect();
+        const x = rect.left + Math.max(0, Math.min(rect.width, data.x));
+        const y = rect.top + Math.max(0, Math.min(rect.height, data.y));
+        window.dispatchEvent(
+          new CustomEvent('asterisk:cursor', {
+            detail: { phase: 'move', x, y, interactive: Boolean(data.interactive) },
+          }),
+        );
+      } else if (data.type === 'ASTERISK_CURSOR_DOWN') {
+        const hasCoords =
+          typeof data.x === 'number' &&
+          typeof data.y === 'number' &&
+          Number.isFinite(data.x) &&
+          Number.isFinite(data.y);
+        if (hasCoords) {
+          const rect = iframe.getBoundingClientRect();
+          const x = rect.left + Math.max(0, Math.min(rect.width, data.x as number));
+          const y = rect.top + Math.max(0, Math.min(rect.height, data.y as number));
+          window.dispatchEvent(
+            new CustomEvent('asterisk:cursor', {
+              detail: { phase: 'down', x, y },
+            }),
+          );
+        } else {
+          window.dispatchEvent(new CustomEvent('asterisk:cursor', { detail: { phase: 'down' } }));
+        }
+      } else if (data.type === 'ASTERISK_CURSOR_UP') {
+        window.dispatchEvent(new CustomEvent('asterisk:cursor', { detail: { phase: 'up' } }));
+      } else if (data.type === 'ASTERISK_CURSOR_LEAVE') {
+        window.dispatchEvent(new CustomEvent('asterisk:cursor', { detail: { phase: 'leave' } }));
+      }
+    };
+
+    window.addEventListener('message', handleCursorMessage);
+    return () => window.removeEventListener('message', handleCursorMessage);
+  }, []);
+
+  const syncIframeState = () => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage({ type: 'ASTERISK_SET_ACTIVE_ASTY', asty }, '*');
+    win.postMessage({ type: 'ASTERISK_CURSOR_CONFIG', enabled: Boolean(customCursor) }, '*');
+  };
+
+  useEffect(() => {
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: 'ASTERISK_CURSOR_CONFIG', enabled: Boolean(customCursor) },
       '*',
     );
-  };
+  }, [customCursor]);
 
   const handleManualInstall = () => {
     if (!lastPackaged) return;
@@ -163,7 +223,7 @@ export function GamePackagerView({
             src="/assets/aistudio/asterisk_2_game_packager__1__f67be9d7.html"
             title="Asterisk 2 Game Packager"
             className="h-full min-h-[780px] w-full flex-1 border-0"
-            onLoad={sendAstyToPackager}
+            onLoad={syncIframeState}
           />
         </main>
       </div>
