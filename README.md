@@ -1,5 +1,5 @@
 
-<img width="590" height="50" alt="svgviewer-png-output (10)" src="https://github.com/user-attachments/assets/268a2d72-0596-4fde-bbd8-17717ac70a5f" />
+<img width="390" height="50" alt="svgviewer-png-output (10)" src="https://github.com/user-attachments/assets/268a2d72-0596-4fde-bbd8-17717ac70a5f" />
 
 
 # Asterisk 2 — Codename: Kinnow
